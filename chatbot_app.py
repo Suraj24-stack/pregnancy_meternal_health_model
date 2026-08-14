@@ -67,7 +67,7 @@ if evaluate_btn:
         "Mental Health": 0.0
     }
 
-    user_msg = f"📊 Submitted vitals for assessment: Age {age}, BP {sys_bp}/{dia_bp}, BS {bs} mmol/L, BMI {bmi}"
+    user_msg = f" Submitted vitals for assessment: Age {age}, BP {sys_bp}/{dia_bp}, BS {bs} mmol/L, BMI {bmi}"
     st.session_state.messages.append({"role": "user", "content": user_msg})
     with st.chat_message("user"):
         st.markdown(user_msg)
@@ -84,20 +84,20 @@ if evaluate_btn:
 
                 if risk_status == "High Risk":
                     reply = (
-                        f"⚠️ **Clinical Alert: Elevated Risk Profile** ({conf}% confidence)\n\n"
+                        f" **Clinical Alert: Elevated Risk Profile** ({conf}% confidence)\n\n"
                         f"• **Prediction:** {risk_status}\n"
                         f"• **Clinical Action:** {guidance}\n\n"
-                        f"👉 *Please consult your obstetrician or healthcare clinic promptly.*"
+                        f" *Please consult your obstetrician or healthcare clinic promptly.*"
                     )
                 else:
                     reply = (
-                        f"🟢 **Status Normal: Low Risk Profile** ({conf}% confidence)\n\n"
+                        f" **Status Normal: Low Risk Profile** ({conf}% confidence)\n\n"
                         f"• **Prediction:** {risk_status}\n"
                         f"• **Clinical Action:** {guidance}\n\n"
-                        f"👉 *Continue regular hydration, prenatal vitamins, and routine scheduled checkups.*"
+                        f" *Continue regular hydration, prenatal vitamins, and routine scheduled checkups.*"
                     )
             except Exception as e:
-                reply = f"⚠️ Could not reach Prediction API on http://127.0.0.1:8000. Ensure your FastAPI server is running with `uvicorn app:app --reload --port 8000`."
+                reply = f" Could not reach Prediction API on http://127.0.0.1:8000. Ensure your FastAPI server is running with `uvicorn app:app --reload --port 8000`."
 
             st.markdown(reply)
             st.session_state.messages.append({"role": "assistant", "content": reply})
