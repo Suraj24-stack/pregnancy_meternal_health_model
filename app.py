@@ -1,6 +1,6 @@
 import joblib
-import numpy as np
 import pandas as pd
+import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -15,7 +15,7 @@ app = FastAPI(
 MODEL_PATH = "final_tuned_pregnancy_pipeline.joblib"
 pipeline = joblib.load(MODEL_PATH)
 
-# 2. Define the Pydantic Schema with exact feature mappings
+# 2. Pydantic schema with exact training feature aliases
 class PatientVitals(BaseModel):
     Age: float = Field(..., example=32.0)
     SystolicBP: float = Field(..., example=140.0)
@@ -57,18 +57,17 @@ def health_check():
 @app.post("/predict")
 def predict_risk(vitals: PatientVitals):
     try:
-        # Dump using actual dataset column aliases
+        # Extract dictionary with exact feature names
         data_dict = vitals.model_dump(by_alias=True)
         input_df = pd.DataFrame([data_dict])
-        
+
         # Predict using the loaded pipeline
         pred = int(pipeline.predict(input_df)[0])
         probas = pipeline.predict_proba(input_df)[0]
-        
+
         risk_label = "High Risk" if pred == 1 else "Low Risk"
         confidence = round(float(probas[pred]) * 100, 2)
-        
-        # Clinical Guidance
+
         if risk_label == "High Risk":
             guidance = "Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended."
         else:
