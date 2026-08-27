@@ -416,9 +416,36 @@ div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less"
 </style>
 """
 
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+# --- Multi-Session & Theme State Initialization ---
+if "theme_mode" not in st.session_state:
+    st.session_state.theme_mode = "Dark"
 
-# --- Multi-Session State Initialization ---
+if st.session_state.theme_mode == "Light":
+    THEME_OVERRIDE_CSS = """
+    <style>
+    .stApp { background-color: #f8fafc !important; color: #0f172a !important; }
+    section[data-testid="stSidebar"] { background-color: #f1f5f9 !important; border-right: 1px solid #e2e8f0 !important; }
+    .sidebar-brand-title, .sidebar-section-label, .profile-name, .chat-header-title { color: #0f172a !important; }
+    .chat-header-subtitle { color: #475569 !important; }
+    .profile-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
+    .risk-card-low { background: rgba(34, 197, 94, 0.08) !important; color: #0f172a !important; border: 1px solid rgba(34, 197, 94, 0.3) !important; }
+    .risk-card-high { background: rgba(239, 68, 68, 0.08) !important; color: #0f172a !important; border: 1px solid rgba(239, 68, 68, 0.3) !important; }
+    .guideline-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
+    .badge-tag { background: #e2e8f0 !important; color: #334155 !important; }
+    [data-testid="stChatInput"] { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    </style>
+    """
+else:
+    THEME_OVERRIDE_CSS = """
+    <style>
+    .stApp { background-color: #0e1117 !important; color: #f8fafc !important; }
+    section[data-testid="stSidebar"] { background-color: #14171f !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    .profile-card { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    </style>
+    """
+
+st.markdown(CUSTOM_CSS + THEME_OVERRIDE_CSS, unsafe_allow_html=True)
+
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
     "content": "Hello! I am your maternal health assistant. You can ask any pregnancy-related questions or submit vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant clinical risk evaluation."
@@ -590,6 +617,23 @@ with st.sidebar:
 
     if st.button("🩺 Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
         st.session_state.prompt_input = f"BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
+        st.rerun()
+
+    # Interface Theme Switcher
+    st.markdown('<div class="sidebar-section-label">Interface Theme</div>', unsafe_allow_html=True)
+    theme_options = ["🌙 Dark Mode", "☀️ Light Mode"]
+    current_idx = 0 if st.session_state.theme_mode == "Dark" else 1
+    selected_theme_label = st.radio(
+        "Select Theme",
+        options=theme_options,
+        index=current_idx,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="theme_radio_select"
+    )
+    new_theme = "Dark" if "Dark" in selected_theme_label else "Light"
+    if new_theme != st.session_state.theme_mode:
+        st.session_state.theme_mode = new_theme
         st.rerun()
 
     # User / Clinician Profile Card
