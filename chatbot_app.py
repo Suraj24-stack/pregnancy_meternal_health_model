@@ -113,6 +113,82 @@ div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input {
     border-radius: 6px !important;
 }
 
+/* ====================================================================
+   CLAUDE & CHATGPT STYLE: 3-DOTS (⋮) ACTION POPOVER MENU
+   ==================================================================== */
+div[data-testid="stSidebar"] div[data-testid="stPopover"] {
+    width: 100% !important;
+}
+
+/* 3-Dots Trigger Button Styling */
+div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
+div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    background: transparent !important;
+    border: 1px solid rgba(128, 128, 128, 0.25) !important;
+    box-shadow: none !important;
+    padding: 0.45rem 0.2rem !important;
+    text-align: center !important;
+    justify-content: center !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    border-radius: 8px !important;
+    transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease, transform 0.15s ease !important;
+}
+
+/* Reveal 3-dots button on consultation row hover or when active/open */
+div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:hover div[data-testid="stPopover"] > button,
+div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:focus,
+div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+    opacity: 0.8 !important;
+    visibility: visible !important;
+}
+
+/* Hover directly on 3-dots button */
+div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    background: rgba(128, 128, 128, 0.18) !important;
+    border-color: rgba(128, 128, 128, 0.45) !important;
+    transform: scale(1.05) !important;
+}
+
+/* Popover Modal / Dropdown Card Styling */
+div[data-testid="stPopoverBody"] {
+    border-radius: 12px !important;
+    padding: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+    border: 1px solid rgba(128, 128, 128, 0.22) !important;
+}
+
+/* Delete Action Button inside Popover (Red Danger Theme) */
+div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"] {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 600 !important;
+    margin-top: 4px !important;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3) !important;
+}
+
+div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"]:hover {
+    background: #dc2626 !important;
+    transform: translateY(-1px);
+}
+
+div[data-testid="stSidebar"] div.stButton > button:has(p:contains("View all")),
+div[data-testid="stSidebar"] div.stButton > button:has(p:contains("View less")),
+div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View all")),
+div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less")) {
+    font-size: 0.72rem !important;
+    padding: 0.2rem 0.35rem !important;
+    margin-top: 0.85rem !important;
+    opacity: 0.85;
+    border: 1px solid rgba(128, 128, 128, 0.2) !important;
+}
+
 /* Profile Card in Sidebar */
 .profile-card {
     display: flex;
@@ -354,6 +430,9 @@ if "sessions" not in st.session_state:
 if "active_session_id" not in st.session_state:
     st.session_state.active_session_id = "session_1"
 
+if "show_all_consultations" not in st.session_state:
+    st.session_state.show_all_consultations = False
+
 if "prompt_input" not in st.session_state:
     st.session_state.prompt_input = None
 
@@ -376,16 +455,59 @@ with st.sidebar:
         st.session_state.active_session_id = new_id
         st.rerun()
 
-    # Chat History List (Interactive Session Switching)
-    st.markdown('<div class="sidebar-section-label">Recent Consultations</div>', unsafe_allow_html=True)
+    # Chat History List Header & View All Toggle
+    h_col1, h_col2 = st.columns([0.62, 0.38])
+    with h_col1:
+        st.markdown('<div class="sidebar-section-label" style="margin-top:0.9rem;">Recent Consultations</div>', unsafe_allow_html=True)
+    with h_col2:
+        total_sessions = len(st.session_state.sessions)
+        if total_sessions > 3:
+            toggle_txt = "View less" if st.session_state.show_all_consultations else f"View all ({total_sessions})"
+            if st.button(toggle_txt, key="toggle_show_all_sessions", use_container_width=True):
+                st.session_state.show_all_consultations = not st.session_state.show_all_consultations
+                st.rerun()
     
-    for s_id, s_data in list(st.session_state.sessions.items()):
+    all_sessions = list(st.session_state.sessions.items())
+    display_sessions = all_sessions if st.session_state.show_all_consultations else all_sessions[:3]
+
+    for s_id, s_data in display_sessions:
         is_active = (s_id == st.session_state.active_session_id)
         btn_label = f"● {s_data['title']}" if is_active else f"💬 {s_data['title']}"
         
-        if st.button(btn_label, key=f"hist_btn_{s_id}", use_container_width=True, type="secondary" if not is_active else "primary"):
-            st.session_state.active_session_id = s_id
-            st.rerun()
+        c_item, c_menu = st.columns([0.82, 0.18])
+        with c_item:
+            if st.button(btn_label, key=f"hist_btn_{s_id}", use_container_width=True, type="secondary" if not is_active else "primary"):
+                st.session_state.active_session_id = s_id
+                st.rerun()
+        with c_menu:
+            with st.popover("⋮", use_container_width=True, help="Consultation options"):
+                st.markdown(f"<div style='font-size:0.85rem; font-weight:700; margin-bottom:6px;'>Consultation Settings</div>", unsafe_allow_html=True)
+                
+                # ✏️ Inline Rename
+                clean_name = s_data['title'].replace("● ", "").replace("💬 ", "").replace("🩺 ", "")
+                new_title = st.text_input("Edit Title", value=clean_name, key=f"rename_val_{s_id}")
+                if st.button("✏️ Rename", key=f"rename_btn_{s_id}", use_container_width=True):
+                    if new_title.strip():
+                        s_data['title'] = f"{new_title.strip()}"
+                        st.rerun()
+                
+                st.markdown("<hr style='margin: 8px 0; border: none; border-top: 1px solid rgba(128,128,128,0.2);'>", unsafe_allow_html=True)
+                
+                # 🗑️ Delete Option
+                if st.button("🗑️ Delete Consultation", key=f"del_btn_{s_id}", use_container_width=True, type="primary"):
+                    del st.session_state.sessions[s_id]
+                    # If deleted session was active, switch to next available or create new
+                    if st.session_state.active_session_id == s_id:
+                        if st.session_state.sessions:
+                            st.session_state.active_session_id = list(st.session_state.sessions.keys())[0]
+                        else:
+                            fresh_id = "session_" + str(uuid.uuid4())[:6]
+                            st.session_state.sessions[fresh_id] = {
+                                "title": "💬 New Consultation",
+                                "messages": [INITIAL_ASSISTANT_MSG]
+                            }
+                            st.session_state.active_session_id = fresh_id
+                    st.rerun()
 
     # Clinical Quick Prompts
     st.markdown('<div class="sidebar-section-label">Clinical Quick Prompts</div>', unsafe_allow_html=True)
