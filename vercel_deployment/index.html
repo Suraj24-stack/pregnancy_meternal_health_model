@@ -5,40 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Svasti - Maternal Health Risk & AI Clinical Assistant</title>
   <meta name="description" content="AI-Powered Maternal Health Risk Assessment & Prenatal Clinical Assistant">
-  <meta name="theme-color" content="#0e1117">
+  <meta name="theme-color" content="#0ea5e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
+    :root {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --spinner-border: rgba(14, 165, 233, 0.2);
+      --spinner-accent: #0ea5e9;
+      --subtext-color: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #0b1120;
+        --text-color: #f8fafc;
+        --spinner-border: rgba(56, 189, 248, 0.2);
+        --spinner-accent: #38bdf8;
+        --subtext-color: #94a3b8;
+      }
+    }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #0e1117;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
     }
     #loading {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: #ffffff;
-      font-size: 1.1rem;
+      color: var(--text-color);
+      font-size: 1rem;
+      font-weight: 500;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       z-index: 1;
     }
+    #loading p {
+      color: var(--subtext-color);
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
     .spinner {
-      width: 38px;
-      height: 38px;
-      border: 3px solid rgba(255, 255, 255, 0.15);
-      border-top: 3px solid #ff4b4b;
+      width: 42px;
+      height: 42px;
+      border: 3.5px solid var(--spinner-border);
+      border-top: 3.5px solid var(--spinner-accent);
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes spin {
       0% { transform: rotate(0deg); }
@@ -68,3 +91,4 @@
   </iframe>
 </body>
 </html>
+
