@@ -145,6 +145,29 @@ div[data-testid="stPopoverBody"] {
     justify-content: flex-end;
 }
 
+/* Chat Avatars Styling */
+[data-testid="stChatMessageAvatarCustom"],
+[data-testid="stChatMessageAvatar"],
+div[data-testid="stChatMessageAvatarCustom"],
+div[data-testid="stChatMessageAvatar"] {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    font-size: 1.3rem !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    margin-top: 2px !important;
+}
+
+[data-testid="stChatMessageAvatarCustom"] span,
+[data-testid="stChatMessageAvatar"] span {
+    font-size: 1.3rem !important;
+    line-height: 1 !important;
+}
+
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
 [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
     border-radius: 18px 18px 4px 18px !important;
@@ -423,6 +446,17 @@ if st.session_state.theme_mode == "Light":
         background-color: transparent !important;
         border: none !important;
         color: #1f2937 !important;
+    }
+    
+    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
+    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
+        background: #f0fdf4 !important;
+        border: 1px solid #bbf7d0 !important;
+    }
+    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
+    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
     }
     
     /* Guideline Card */
@@ -1085,15 +1119,28 @@ else:
     .profile-role { color: #a1a1aa !important; }
     
     /* Chat Bubbles */
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
+    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
         background-color: #2a2b30 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
         color: #f4f4f5 !important;
     }
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"] {
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"],
+    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageContent"] {
         background-color: transparent !important;
         border: none !important;
         color: #f4f4f5 !important;
+    }
+    
+    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
+    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
+        background: rgba(34, 197, 94, 0.12) !important;
+        border: 1px solid rgba(34, 197, 94, 0.25) !important;
+    }
+    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
+    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
     
     /* Inline Code & Badges */
@@ -1392,7 +1439,8 @@ st.markdown(
 active_messages = st.session_state.sessions[st.session_state.active_session_id]["messages"]
 
 for msg in active_messages:
-    with st.chat_message(msg["role"]):
+    user_avatar = "👩" if msg["role"] == "user" else "🤖"
+    with st.chat_message(msg["role"], avatar=user_avatar):
         st.markdown(msg["content"], unsafe_allow_html=True)
 
 # --- Vitals Parser Logic ---
@@ -1483,10 +1531,10 @@ if active_prompt:
         current_session["title"] = f"🩺 {clean_title}"
 
     current_session["messages"].append({"role": "user", "content": active_prompt})
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar="👩"):
         st.markdown(active_prompt)
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar="🤖"):
         vitals_payload = parse_vitals_from_text(active_prompt)
 
         if vitals_payload:
