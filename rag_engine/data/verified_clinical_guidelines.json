@@ -1,0 +1,193 @@
+[
+    {
+        "id": "KB-001",
+        "topic": "Maternal Complications",
+        "subtopic": "Preeclampsia Warning Signs",
+        "user_intent": "Symptom Triage",
+        "pregnancy_stage": "Second / Third Trimester (>20 weeks)",
+        "clinical_triggers": [
+            "severe headache",
+            "blurry vision",
+            "high blood pressure",
+            "epigastric pain",
+            "swelling in face"
+        ],
+        "recommendation": "Immediate emergency obstetric evaluation required. Persistent severe headache, visual disturbances, and right upper quadrant pain are critical signs of preeclampsia with severe features. Blood pressure levels >= 140/90 mmHg represent high maternal risk requiring clinical admission and continuous fetal monitoring.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020)",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
+        "verified": true
+    },
+    {
+        "id": "KB-002",
+        "topic": "Nutrition & Supplementation",
+        "subtopic": "Folic Acid & Neural Tube Defect Prevention",
+        "user_intent": "Nutritional Guidance",
+        "pregnancy_stage": "Preconception / First Trimester",
+        "clinical_triggers": [
+            "folic acid dose",
+            "prenatal vitamins",
+            "prevent birth defects",
+            "folate daily intake"
+        ],
+        "recommendation": "Consume a daily supplement containing 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid starting at least one month prior to conception and continuing through the first 12 weeks of pregnancy to significantly reduce the risk of neural tube defects.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG / USPSTF",
+        "guideline_reference": "Clinical Consensus No. 1: Folic Acid Supplementation (Reaffirmed 2023)",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/01/folic-acid-supplementation-during-pregnancy",
+        "verified": true
+    },
+    {
+        "id": "KB-003",
+        "topic": "Antenatal Care",
+        "subtopic": "Gestational Diabetes (GDM) Screening",
+        "user_intent": "Diagnostic Inquiry",
+        "pregnancy_stage": "Second Trimester (24–28 weeks)",
+        "clinical_triggers": [
+            "gestational diabetes test",
+            "glucose screening",
+            "sugar test weeks",
+            "OGTT protocol"
+        ],
+        "recommendation": "Universal screening for gestational diabetes mellitus (GDM) is standard at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour oral glucose tolerance test if blood glucose exceeds the clinical threshold (>= 130-140 mg/dL).",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "Practice Bulletin No. 190: Gestational Diabetes Mellitus (Reaffirmed 2023)",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/02/gestational-diabetes-mellitus",
+        "verified": true
+    },
+    {
+        "id": "KB-004",
+        "topic": "Nutrition & Supplementation",
+        "subtopic": "Maternal Anemia & Iron Intake",
+        "user_intent": "Nutritional Guidance",
+        "pregnancy_stage": "All Trimesters / Antenatal",
+        "clinical_triggers": [
+            "iron supplement",
+            "anemia in pregnancy",
+            "low hemoglobin",
+            "elemental iron dose"
+        ],
+        "recommendation": "Daily oral iron supplementation containing 30 to 60 mg of elemental iron combined with 400 mcg of folic acid is recommended throughout pregnancy to prevent maternal anemia, puerperal sepsis, low birth weight, and preterm birth.",
+        "evidence_level": "Strong Recommendation",
+        "source_org": "WHO",
+        "guideline_reference": "WHO Guideline: Daily iron and folic acid supplementation in pregnant women",
+        "source_url": "https://www.who.int/publications/i/item/9789241501996",
+        "verified": true
+    },
+    {
+        "id": "KB-005",
+        "topic": "Fetal Development & Monitoring",
+        "subtopic": "Fetal Movement & Kick Counts",
+        "user_intent": "Fetal Health Assessment",
+        "pregnancy_stage": "Third Trimester (>= 28 weeks)",
+        "clinical_triggers": [
+            "baby not moving",
+            "decreased fetal movement",
+            "kick counts",
+            "fetal activity slow"
+        ],
+        "recommendation": "Decreased fetal movement warrants immediate clinical assessment. While resting on your side, track kicks—expect at least 10 distinct movements within a 2-hour window. If movement is significantly reduced or absent, contact your labor and delivery unit immediately for a non-stress test (NST).",
+        "evidence_level": "Level B",
+        "source_org": "ACOG",
+        "guideline_reference": "Practice Advisory: Management of Decreased Fetal Movement",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/decreased-fetal-movement",
+        "verified": true
+    },
+    {
+        "id": "KB-006",
+        "topic": "Maternal Complications",
+        "subtopic": "Obstetric Vaginal Bleeding",
+        "user_intent": "Emergency Triage",
+        "pregnancy_stage": "All Trimesters",
+        "clinical_triggers": [
+            "vaginal bleeding",
+            "spotting bright red",
+            "blood with cramps",
+            "placenta abruption signs"
+        ],
+        "recommendation": "Any bright red vaginal bleeding during pregnancy is a critical red flag requiring urgent clinical evaluation. Early bleeding may indicate ectopic pregnancy or threatened miscarriage; late bleeding may indicate placental abruption or placenta previa. Avoid tampons and sexual activity; seek immediate emergency care.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG / WHO",
+        "guideline_reference": "WHO Maternal Health: Antepartum and Postpartum Hemorrhage Protocols",
+        "source_url": "https://www.who.int/publications/i/item/9789241548502",
+        "verified": true
+    },
+    {
+        "id": "KB-007",
+        "topic": "Labor & Delivery",
+        "subtopic": "True Labor vs. Braxton Hicks",
+        "user_intent": "Labor Assessment",
+        "pregnancy_stage": "Third Trimester / Full Term (37–41 weeks)",
+        "clinical_triggers": [
+            "contractions timing",
+            "am I in labor",
+            "Braxton Hicks vs real labor",
+            "5-1-1 rule"
+        ],
+        "recommendation": "True labor contractions occur at regular intervals, progressively become closer together, last 30 to 70 seconds, and intensify with walking. Follow the 5-1-1 rule (contractions every 5 minutes, lasting 1 minute, for at least 1 hour). Braxton Hicks contractions remain irregular, do not intensify, and subside with rest or hydration.",
+        "evidence_level": "Level B",
+        "source_org": "ACOG",
+        "guideline_reference": "Committee Opinion No. 766: Approaches to Limit Intervention During Labor (2019)",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2019/02/approaches-to-limit-intervention-during-labor-and-birth",
+        "verified": true
+    },
+    {
+        "id": "KB-008",
+        "topic": "Postpartum Care",
+        "subtopic": "Postpartum Depression (PPD) & Mental Health",
+        "user_intent": "Mental Health Support",
+        "pregnancy_stage": "Postpartum (0–12 months)",
+        "clinical_triggers": [
+            "postpartum depression",
+            "feeling sad after birth",
+            "disconnected from baby",
+            "baby blues duration"
+        ],
+        "recommendation": "Symptoms of sadness, severe anxiety, exhaustion, or detachment lasting beyond two weeks postpartum are indicative of postpartum depression rather than transient baby blues. Professional screening using the Edinburgh Postnatal Depression Scale (EPDS) and evidence-based clinical support (counseling or medication) should be initiated promptly.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "Clinical Consensus No. 4: Screening for Perinatal Depression (2023)",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/06/screening-for-perinatal-depression",
+        "verified": true
+    },
+    {
+        "id": "KB-009",
+        "topic": "Newborn Care & Feeding",
+        "subtopic": "Exclusive Breastfeeding Duration",
+        "user_intent": "Infant Feeding Guidance",
+        "pregnancy_stage": "Postpartum / Newborn (0–6 months)",
+        "clinical_triggers": [
+            "how long to breastfeed",
+            "exclusive breastfeeding months",
+            "when to start solid food",
+            "infant nutrition guidelines"
+        ],
+        "recommendation": "Exclusive breastfeeding is recommended for the first 6 months of life (180 days) to provide optimal nutrition, antibodies, and gastrointestinal protection. Complementary solid foods should be introduced at 6 months of age alongside continued breastfeeding up to 2 years or beyond.",
+        "evidence_level": "Strong Recommendation",
+        "source_org": "WHO",
+        "guideline_reference": "WHO Guideline: Infant and Young Child Feeding Practices",
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+        "verified": true
+    },
+    {
+        "id": "KB-010",
+        "topic": "Food Safety & Lifestyle",
+        "subtopic": "Dietary Restrictions & Caffeine Limits",
+        "user_intent": "Nutritional Safety",
+        "pregnancy_stage": "All Trimesters",
+        "clinical_triggers": [
+            "can I drink coffee pregnant",
+            "caffeine limit mg",
+            "can I eat sushi",
+            "foods to avoid pregnancy"
+        ],
+        "recommendation": "Limit daily caffeine consumption to under 200 mg per day (approximately one 12-ounce cup of brewed coffee). Completely avoid unpasteurized soft cheeses, unpasteurized milk, undercooked meats, raw fish, and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infections.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023)",
+        "source_url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
+        "verified": true
+    }
+]
