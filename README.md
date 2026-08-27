@@ -5,6 +5,8 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-F7931E.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Model Accuracy](https://img.shields.io/badge/Model%20Accuracy-98.72%25-brightgreen.svg)]()
+[![nbviewer](https://img.shields.io/badge/Render-nbviewer-orange.svg)](https://nbviewer.org/github/Suraj24-stack/pregnancy_meternal_health_model/blob/main/prepregnancy-model.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Suraj24-stack/pregnancy_meternal_health_model/blob/main/prepregnancy-model.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An end-to-end clinical machine learning solution designed to evaluate physiological vitals and predict pregnancy-related maternal health risks in real time. The repository encompasses complete exploratory data analysis (EDA), automated feature engineering, multi-algorithm benchmarking across 6 machine learning classifiers, stratified cross-validation, hyperparameter optimization, a production-ready **FastAPI** inference microservice, and an interactive **Streamlit** AI clinical advisor UI.
