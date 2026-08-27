@@ -1,3 +1,14 @@
+---
+title: Svasti Maternal Health AI
+emoji: 🤰
+colorFrom: purple
+colorTo: pink
+sdk: streamlit
+sdk_version: 1.30.0
+app_file: chatbot_app.py
+pinned: false
+---
+
 # 🤰 Maternal Health Risk Prediction & AI Clinical Assistant
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
