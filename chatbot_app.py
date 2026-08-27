@@ -1,120 +1,137 @@
 import streamlit as st
 import requests
-import json
+import re
+from rag_engine.retriever import retrieve_clinical_guidance
 
-# Set up page configuration
 st.set_page_config(
-    page_title="Maternal Care AI Assistant",
+    page_title="Maternal & Family Health AI Assistant",
     page_icon="🤰",
     layout="centered"
 )
 
 st.title("🤰 Maternal & Family Health AI Assistant")
-st.caption("Empathetic pregnancy support and real-time physiological risk evaluation.")
+st.caption("Evidence-based clinical guidance (ACOG & WHO) and real-time physiological risk evaluation.")
 
-# Initialize chat history in session state
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
-            "role": "assistant", 
-            "content": "Hello! I am here to support you and your family throughout your pregnancy journey. You can ask me questions or enter your vitals below for a clinical risk evaluation."
+            "role": "assistant",
+            "content": "Hello! I am your maternal health assistant. You can ask any pregnancy-related questions or submit vitals (e.g., *'BP 140/90, Sugar 8.5, Age 32'*) for an instant clinical risk evaluation."
         }
     ]
 
-# Sidebar for Quick Vitals Evaluation Input
-with st.sidebar:
-    st.header("🩺 Enter Patient Vitals")
-    age = st.number_input("Age", min_value=12, max_value=60, value=30)
-    sys_bp = st.number_input("Systolic BP (mmHg)", min_value=70.0, max_value=220.0, value=130.0)
-    dia_bp = st.number_input("Diastolic BP (mmHg)", min_value=40.0, max_value=140.0, value=85.0)
-    bs = st.number_input("Blood Glucose / BS (mmol/L)", min_value=2.0, max_value=30.0, value=7.2)
-    body_temp = st.number_input("Body Temperature (°F)", min_value=95.0, max_value=106.0, value=98.6)
-    bmi = st.number_input("BMI", min_value=14.0, max_value=60.0, value=24.5)
-    heart_rate = st.number_input("Heart Rate (bpm)", min_value=40.0, max_value=160.0, value=76.0)
-
-    evaluate_btn = st.button("Evaluate Maternal Risk", type="primary")
-
-# Display previous conversation
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# Trigger evaluation from sidebar button
-if evaluate_btn:
-    # Build payload aligned with training features
-    map_val = dia_bp + (sys_bp - dia_bp) / 3.0
-    pulse_pres = sys_bp - dia_bp
-    high_bs = 1 if bs >= 7.8 else 0
-    high_age = 1 if age >= 35 else 0
+def parse_vitals_from_text(text: str):
+    text_lower = text.lower()
+    bp_match = re.search(r'(?:bp|blood pressure)?\s*(\d{2,3})\s*/\s*(\d{2,3})', text_lower)
+    bs_match = re.search(r'(?:bs|sugar|glucose)\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)', text_lower)
+    age_match = re.search(r'(?:age)\s*(?:is|=|:)?\s*(\d{2})', text_lower)
 
-    api_payload = {
-        "Age": float(age),
-        "SystolicBP": float(sys_bp),
-        "DiastolicBP": float(dia_bp),
-        "BS": float(bs),
-        "Body Temp": float(body_temp),
-        "BMI": float(bmi),
-        "HeartRate": float(heart_rate),
-        "MAP": float(map_val),
-        "PulsePressure": float(pulse_pres),
-        "High_BS_Flag": high_bs,
-        "High_Risk_Age": high_age,
-        "Metabolic_Risk_Score": float(high_bs + (1 if bmi >= 30 else 0)),
-        "Hypertension_Risk": 1.0 if (sys_bp >= 140 or dia_bp >= 90) else 0.0,
-        "Previous Complications": 0.0,
-        "Preexisting Diabetes": 0.0,
-        "Gestational Diabetes": 0.0,
-        "Mental Health": 0.0
-    }
+    if bp_match or bs_match:
+        sys_bp = float(bp_match.group(1)) if bp_match else 120.0
+        dia_bp = float(bp_match.group(2)) if bp_match else 80.0
+        bs_val = float(bs_match.group(1)) if bs_match else 6.5
+        age_val = float(age_match.group(1)) if age_match else 28.0
 
-    user_msg = f" Submitted vitals for assessment: Age {age}, BP {sys_bp}/{dia_bp}, BS {bs} mmol/L, BMI {bmi}"
-    st.session_state.messages.append({"role": "user", "content": user_msg})
+        return {
+            "Age": age_val,
+            "SystolicBP": sys_bp,
+            "DiastolicBP": dia_bp,
+            "BS": bs_val,
+            "Body Temp": 98.6,
+            "BMI": 24.0,
+            "HeartRate": 75.0,
+            "MAP": dia_bp + (sys_bp - dia_bp) / 3.0,
+            "PulsePressure": sys_bp - dia_bp,
+            "High_BS_Flag": 1 if bs_val >= 7.8 else 0,
+            "High_Risk_Age": 1 if age_val >= 35 else 0,
+            "Metabolic_Risk_Score": 1.0 if bs_val >= 7.8 else 0.0,
+            "Hypertension_Risk": 1.0 if (sys_bp >= 140 or dia_bp >= 90) else 0.0,
+            "Previous Complications": 0.0,
+            "Preexisting Diabetes": 0.0,
+            "Gestational Diabetes": 0.0,
+            "Mental Health": 0.0
+        }
+    return None
+
+if user_input := st.chat_input("Ask a question or enter vitals..."):
+    st.session_state.messages.append({"role": "user", "content": user_input})
     with st.chat_message("user"):
-        st.markdown(user_msg)
+        st.markdown(user_input)
 
     with st.chat_message("assistant"):
-        with st.spinner("Calling Risk API Engine..."):
-            try:
-                response = requests.post("http://127.0.0.1:8000/predict", json=api_payload, timeout=5)
-                res_data = response.json()
+        vitals_payload = parse_vitals_from_text(user_input)
 
-                risk_status = res_data.get("prediction", "Low Risk")
-                conf = res_data.get("confidence_pct", 95.0)
-                guidance = res_data.get("clinical_guidance", "")
+        if vitals_payload:
+            with st.spinner("Evaluating physiological risk through ML Engine..."):
+                try:
+                    resp = requests.post("http://127.0.0.1:8000/predict", json=vitals_payload, timeout=5)
+                    data = resp.json()
+                    risk = data.get("prediction", "Low Risk")
+                    conf = data.get("confidence_pct", 95.0)
+                    guidance = data.get("clinical_guidance", "")
 
-                if risk_status == "High Risk":
+                    if risk == "High Risk":
+                        reply = (
+                            f"⚠️ **Clinical Risk Assessment: High Risk Profile** ({conf}% confidence)
+
+"
+                            f"- **Identified Vitals:** BP: {vitals_payload['SystolicBP']:.0f}/{vitals_payload['DiastolicBP']:.0f} mmHg, Sugar: {vitals_payload['BS']} mmol/L
+"
+                            f"- **Clinical Recommendation:** {guidance}
+
+"
+                            f"🚨 *Please contact your obstetrician or visit a maternity clinic immediately.*"
+                        )
+                    else:
+                        reply = (
+                            f"🟢 **Clinical Risk Assessment: Low Risk Profile** ({conf}% confidence)
+
+"
+                            f"- **Identified Vitals:** BP: {vitals_payload['SystolicBP']:.0f}/{vitals_payload['DiastolicBP']:.0f} mmHg, Sugar: {vitals_payload['BS']} mmol/L
+"
+                            f"- **Guidance:** {guidance}
+
+"
+                            f"👉 *Continue routine antenatal checkups, balanced nutrition, and hydration.*"
+                        )
+                except Exception:
+                    reply = "⚠️ Unable to connect to the Risk Prediction API. Ensure your FastAPI server is running on port 8000 (`uvicorn app:app --reload --port 8000`)."
+        else:
+            with st.spinner("Searching verified ACOG & WHO guidelines..."):
+                rag_res = retrieve_clinical_guidance(user_input)
+
+                if rag_res["status"] == "success":
+                    alert_banner = "🚨 **EMERGENCY SYMPTOM DETECTED** - Seek immediate medical care!
+
+" if rag_res["is_emergency"] else ""
                     reply = (
-                        f" **Clinical Alert: Elevated Risk Profile** ({conf}% confidence)\n\n"
-                        f"• **Prediction:** {risk_status}\n"
-                        f"• **Clinical Action:** {guidance}\n\n"
-                        f" *Please consult your obstetrician or healthcare clinic promptly.*"
+                        f"{alert_banner}"
+                        f"### 📋 {rag_res['topic']} ({rag_res['subtopic']})
+"
+                        f"**Pregnancy Stage:** {rag_res['pregnancy_stage']} | **Evidence Level:** {rag_res['evidence_level']}
+
+"
+                        f"{rag_res['recommendation']}
+
+"
+                        f"---
+"
+                        f"**Source:** {rag_res['guideline_reference']} (*{rag_res['source_org']}*)
+
+"
+                        f"[Official Clinical Guideline Link]({rag_res['source_url']})"
                     )
                 else:
                     reply = (
-                        f" **Status Normal: Low Risk Profile** ({conf}% confidence)\n\n"
-                        f"• **Prediction:** {risk_status}\n"
-                        f"• **Clinical Action:** {guidance}\n\n"
-                        f" *Continue regular hydration, prenatal vitamins, and routine scheduled checkups.*"
+                        f"💬 {rag_res['message']}
+
+"
+                        f"⚠️ *Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.*"
                     )
-            except Exception as e:
-                reply = f" Could not reach Prediction API on http://127.0.0.1:8000. Ensure your FastAPI server is running with `uvicorn app:app --reload --port 8000`."
 
-            st.markdown(reply)
-            st.session_state.messages.append({"role": "assistant", "content": reply})
-
-# User Chat Input
-if user_prompt := st.chat_input("Ask a question about pregnancy care or nutrition..."):
-    st.session_state.messages.append({"role": "user", "content": user_prompt})
-    with st.chat_message("user"):
-        st.markdown(user_prompt)
-
-    with st.chat_message("assistant"):
-        # General pregnancy guidance response
-        reply = (
-            f"Thank you for reaching out! Regarding **'{user_prompt}'**: "
-            "For general trimester care, ensure adequate hydration (8-10 glasses/day), "
-            "take 400mcg of folic acid daily, and keep track of your regular prenatal appointments. "
-            "If you are experiencing severe cramping, bleeding, or dizziness, please contact your maternity provider immediately."
-        )
         st.markdown(reply)
         st.session_state.messages.append({"role": "assistant", "content": reply})
