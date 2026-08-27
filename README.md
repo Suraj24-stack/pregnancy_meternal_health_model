@@ -4,25 +4,31 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-F7931E.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Sentence Transformers](https://img.shields.io/badge/RAG-all--MiniLM--L6--v2-orange.svg)](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
 [![Model Accuracy](https://img.shields.io/badge/Model%20Accuracy-98.72%25-brightgreen.svg)]()
 [![nbviewer](https://img.shields.io/badge/Render-nbviewer-orange.svg)](https://nbviewer.org/github/Suraj24-stack/pregnancy_meternal_health_model/blob/main/prepregnancy-model.ipynb)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Suraj24-stack/pregnancy_meternal_health_model/blob/main/prepregnancy-model.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An end-to-end clinical machine learning solution designed to evaluate physiological vitals and predict pregnancy-related maternal health risks in real time. The repository encompasses complete exploratory data analysis (EDA), automated feature engineering, multi-algorithm benchmarking across 6 machine learning classifiers, stratified cross-validation, hyperparameter optimization, a production-ready **FastAPI** inference microservice, and an interactive **Streamlit** AI clinical advisor UI.
+An end-to-end clinical machine learning & medical RAG (Retrieval-Augmented Generation) system designed to evaluate maternal physiological vitals and answer prenatal clinical queries in real time. The repository encompasses complete exploratory data analysis (EDA), automated feature engineering, multi-algorithm benchmarking across 6 machine learning classifiers, stratified cross-validation, hyperparameter optimization, a production-ready **FastAPI** inference microservice, an offline vector database embedding ACOG/WHO clinical guidelines, and an interactive **Streamlit** AI clinical assistant with an adaptive theme interface.
 
 ---
 
 ## 📑 Table of Contents
 
 - [Project Overview](#-project-overview)
+- [System Code Flow: How Everything Connects](#-system-code-flow-how-everything-connects)
 - [Folder Structure](#-folder-structure)
-- [System Flow & Architecture](#-system-flow--architecture)
+- [File Breakdown & Responsibilities](#-file-breakdown--responsibilities)
+- [How the System Works (End-to-End Deep Dive)](#-how-the-system-works-end-to-end-deep-dive)
+  - [1. Intent & Entity Extraction Routing](#1-intent--entity-extraction-routing)
+  - [2. Route A: Clinical Vitals & ML Microservice](#2-route-a-clinical-vitals--ml-microservice)
+  - [3. Route B: Medical RAG Engine & Guardrails](#3-route-b-medical-rag-engine--guardrails)
+  - [4. Response Synthesizer & Frontend Interface](#4-response-synthesizer--frontend-interface)
 - [Datasets & Preprocessing](#-datasets--preprocessing)
 - [Physiological Feature Engineering](#-physiological-feature-engineering)
 - [Machine Learning Models & Benchmark Results](#-machine-learning-models--benchmark-results)
 - [Champion Model Evaluation & Interpretability](#-champion-model-evaluation--interpretability)
-- [File Breakdown & Responsibilities](#-file-breakdown--responsibilities)
 - [API Documentation & Usage (FastAPI)](#-api-documentation--usage-fastapi)
 - [Frontend Chatbot & Clinical Assistant (Streamlit)](#-frontend-chatbot--clinical-assistant-streamlit)
 - [Installation & Quickstart Guide](#-installation--quickstart-guide)
@@ -32,12 +38,94 @@ An end-to-end clinical machine learning solution designed to evaluate physiologi
 
 ## 🌟 Project Overview
 
-Maternal complications during pregnancy (e.g., gestational hypertension, preeclampsia, gestational diabetes) remain a leading cause of maternal mortality worldwide. Early risk detection enables timely medical interventions.
+Maternal health complications during pregnancy (such as preeclampsia, gestational hypertension, and gestational diabetes) are leading global causes of maternal morbidity. Early identification of abnormal maternal vitals enables timely medical intervention and prevents acute clinical escalation.
 
-This project delivers:
-1. **Automated Risk Stratification**: Classifies patients into **Low Risk (0)** vs. **High Risk (1)** profiles using standard antenatal vital signs.
-2. **Clinical Decision Support**: Provides real-time clinical recommendations, urgency tiering, and probability confidence intervals.
-3. **Conversational Maternal Support**: A conversational AI interface to assist expectant mothers and families with prenatal care, hydration guidelines, and symptom warnings.
+This project delivers a multi-tiered clinical AI system:
+1. **Automated Risk Stratification (Route A)**: Real-time classification into **Low Risk (0)** vs. **High Risk (1)** profiles using trained gradient boosting models with probability scores.
+2. **Medical Knowledge Retrieval (Route B)**: An offline, verified clinical RAG engine powered by `sentence-transformers/all-MiniLM-L6-v2` and ACOG/WHO guidelines.
+3. **Emergency Red-Flag Guardrails**: Immediate detection and triaging of acute obstetrical emergencies (e.g., severe bleeding, preeclampsia symptoms, decreased fetal movement).
+4. **Adaptive Multimodal UI**: A sleek Streamlit assistant equipped with dual-theme compatibility (Light & Dark modes), structured sidebar vitals evaluation, and interactive chat.
+
+---
+
+## 🔄 System Code Flow: How Everything Connects
+
+The architecture follows an intelligent dual-route execution flow that dynamically distinguishes structured clinical measurements from conversational medical inquiries:
+
+### 📊 ASCII Architectural Flowchart
+
+```plaintext
+                          [ User Enters Text ]
+                                    │
+                                    ▼
+       ┌──────────────────────────────────────────────────────────┐
+       │             Phase 1: Intent & Entity Router              │
+       │                (Detects vitals vs questions)             │
+       └────────────────────────────┬─────────────────────────────┘
+                                    │
+            ┌───────────────────────┴───────────────────────┐
+            │                                               │
+            ▼                                               ▼
+┌───────────────────────────────────────┐ ┌──────────────────────────────────────────────┐
+│ Route A: Clinical Vitals              │ │ Route B: Medical RAG                         │
+│ "BP is 150/95, Age 32, BS 9.5"        │ │ "How much folic acid should I take?"         │
+├───────────────────────────────────────┤ ├──────────────────────────────────────────────┤
+│ 1. Regex extracts vitals / entities   │ │ 1. Vectorizes query with MiniLM-L6-v2        │
+│ 2. Calculates MAP, PP, Metabolic Score│ │ 2. Queries Vector Store (Cosine similarity)  │
+│ 3. Calls FastAPI POST /predict (8000) │ │ 3. Clinical guardrail validates match (>0.35)│
+│ 4. Scikit-Learn Pipeline evaluates    │ │ 4. Retrieves ACOG/WHO verified guideline     │
+│ 5. Returns High/Low Risk & Confidence │ │                                              │
+└───────────────────┬───────────────────┘ └──────────────────────┬───────────────────────┘
+                    │                                            │
+                    └─────────────────────┬──────────────────────┘
+                                          │
+                                          ▼
+       ┌──────────────────────────────────────────────────────────┐
+       │               Phase 3: Response Synthesizer              │
+       │ - Formats clinical guidelines & risk prediction cards    │
+       │ - Adds ACOG/WHO citations & official source URLs         │
+       │ - Triggers red-flag clinical emergency warnings          │
+       └────────────────────────────┬─────────────────────────────┘
+                                    │
+                                    ▼
+                          [ Streamlit UI Output ]
+```
+
+### 📈 Interactive Mermaid Sequence & Architecture
+
+```mermaid
+flowchart TD
+    User(["👤 User Enters Text / Submits Form"]) --> Phase1["Phase 1: Intent & Entity Router\n(Detects vitals vs questions)"]
+
+    %% Route A
+    Phase1 -->|"Contains Vitals (e.g. BP 150/95, Age 32)"| RouteA["Route A: Clinical Vitals Pipeline"]
+    subgraph RouteA_Engine ["Route A: Clinical Machine Learning"]
+        RouteA --> Extractor["1. Entity Extractor & Feature Engineering\n(Derives MAP, Pulse Pressure, Metabolic Score)"]
+        Extractor --> APICall["2. Calls FastAPI POST /predict (Port 8000)"]
+        APICall --> MLModel["3. Scikit-Learn Pipeline (final_tuned_pregnancy_pipeline.joblib)"]
+        MLModel --> RiskOut["4. Returns Risk Tier (High/Low) & Confidence %"]
+    end
+
+    %% Route B
+    Phase1 -->|"Medical Question (e.g. Folic acid dosage)"| RouteB["Route B: Clinical RAG Engine"]
+    subgraph RouteB_Engine ["Route B: Knowledge Retrieval"]
+        RouteB --> RedFlagCheck{"Emergency Red-Flag Check\n(Bleeding, Seizures, etc.)"}
+        RedFlagCheck -->|"Emergency Detected"| FlagAlert["Trigger High-Priority Clinical Alert"]
+        RedFlagCheck -->|"Standard Query"| EmbedQuery["1. Vectorize Query via all-MiniLM-L6-v2"]
+        EmbedQuery --> CosineMatch["2. Query Vector Store (Cosine Similarity)"]
+        CosineMatch --> Guardrail{"3. Guardrail Threshold\nScore >= 0.35?"}
+        Guardrail -->|"Yes"| FetchGuideline["4. Retrieve ACOG/WHO Guideline & Meta"]
+        Guardrail -->|"No"| FallbackGuidance["Fallback to Provider Consultation Advice"]
+    end
+
+    %% Phase 3
+    RiskOut --> Phase3["Phase 3: Response Synthesizer\n- Formats clinical recommendations\n- Adds official citations & URLs\n- Injects red-flag warnings"]
+    FlagAlert --> Phase3
+    FetchGuideline --> Phase3
+    FallbackGuidance --> Phase3
+
+    Phase3 --> UIOutput(["🖥️ Streamlit UI Output (Chat & Badges)"])
+```
 
 ---
 
@@ -45,6 +133,18 @@ This project delivers:
 
 ```plaintext
 pregnancy_meternal_health_model/
+│
+├── 🚀 Applications & Microservices
+│   ├── app.py                                    # Production FastAPI REST microservice (port 8000)
+│   └── chatbot_app.py                            # Streamlit web UI & Conversational Assistant (port 8501)
+│
+├── 🧠 Clinical RAG Engine (`rag_engine/`)
+│   ├── __init__.py                               # Package initialization
+│   ├── retriever.py                              # Vector search, cosine matching & guardrail logic
+│   ├── data/
+│   │   └── verified_clinical_guidelines.json     # ACOG & WHO curated maternal health guidelines
+│   └── vectorstore/
+│       └── guidelines_embeddings.joblib          # Precomputed MiniLM-L6-v2 guideline embeddings
 │
 ├── 📊 Datasets & Reports
 │   ├── Dataset - Updated.csv                     # Primary dataset (1,205 records, 12 clinical attributes)
@@ -56,51 +156,83 @@ pregnancy_meternal_health_model/
 │   ├── pregnancy_risk_pipeline.joblib            # Baseline exported pipeline (Standard Gradient Boosting)
 │   └── final_tuned_pregnancy_pipeline.joblib     # Champion production pipeline (GridSearchCV tuned)
 │
-├── 🚀 Applications & Microservices
-│   ├── app.py                                    # Production FastAPI REST microservice
-│   └── chatbot_app.py                            # Streamlit web UI & Conversational Assistant
-│
-├── 📜 Project Configuration & Docs
-│   ├── README.md                                 # Comprehensive project documentation
-│   ├── LICENSE                                   # MIT License
-│   └── venv/                                     # Python isolated virtual environment
+├── 📜 Project Configuration & Environment
+│   ├── .streamlit/
+│   │   └── config.toml                           # Streamlit server & custom theme configuration
+│   ├── requirements.txt                          # Frozen Python project dependencies
+│   ├── README.md                                 # Comprehensive technical documentation
+│   ├── LICENSE                                   # MIT open-source license
+│   └── venv/                                     # Isolated Python virtual environment
 ```
 
 ---
 
-## 🔄 System Flow & Architecture
+## 📄 File Breakdown & Responsibilities
 
-```mermaid
-flowchart TD
-    subgraph Data Layer
-        A1["Primary Dataset (1,205 rows)"]
-        A2["Fallback Dataset (1,014 rows)"]
-    end
+| File / Folder | Role & Description |
+| :--- | :--- |
+| [`app.py`](app.py) | **FastAPI Backend API**: Exposes REST endpoints (`/predict`, `/health`, `/`). Validates requests against the Pydantic `PatientVitals` schema, feeds payloads to the champion scikit-learn pipeline, and returns risk classifications with confidence probabilities. |
+| [`chatbot_app.py`](chatbot_app.py) | **Streamlit AI Assistant**: Full-featured user interface supporting adaptive light/dark themes, regex-based vitals extraction from user prompts, sidebar manual vitals assessment, chat history management, and response synthesis. |
+| [`rag_engine/retriever.py`](rag_engine/retriever.py) | **Semantic Retrieval Module**: Vectorizes user queries using `all-MiniLM-L6-v2`, computes cosine similarity against precomputed embeddings in `guidelines_embeddings.joblib`, applies a $0.35$ guardrail threshold, and catches emergency red-flag symptoms. |
+| [`rag_engine/data/verified_clinical_guidelines.json`](rag_engine/data/verified_clinical_guidelines.json) | **Clinical Knowledge Base**: Curated evidence-based guidelines from ACOG (American College of Obstetricians and Gynecologists) and WHO covering nutrition, hypertension, diabetes, exercise, and emergency signs. |
+| [`rag_engine/vectorstore/guidelines_embeddings.joblib`](rag_engine/vectorstore/guidelines_embeddings.joblib) | **Precomputed Vector Store**: Serialized embedding dictionary containing normalized vectors and metadata for sub-millisecond offline retrieval without external API latency. |
+| [`final_tuned_pregnancy_pipeline.joblib`](final_tuned_pregnancy_pipeline.joblib) | **Champion Model Artifact**: Tuned `GradientBoostingClassifier` with `ColumnTransformer` (median imputation, scaling) achieving 98.72% test accuracy. |
+| [`pregnancy_risk_pipeline.joblib`](pregnancy_risk_pipeline.joblib) | **Baseline Model Artifact**: Untuned gradient boosting pipeline used as a reference benchmark. |
+| [`prepregnancy-model.ipynb`](prepregnancy-model.ipynb) | **Data Science Notebook**: Complete workflow covering exploratory data analysis (EDA), data cleaning, 6-model benchmarking, 5-fold cross-validation, GridSearchCV tuning, and feature importance analysis. |
+| [`Dataset - Updated.csv`](Dataset%20-%20Updated.csv) | Primary clinical dataset (1,205 samples, 12 attributes including BMI, mental health, preexisting/gestational diabetes, previous complications). |
+| [`Maternal Health Risk Data Set.csv`](Maternal%20Health%20Risk%20Data%20Set.csv) | Secondary dataset (1,014 samples, 7 attributes) used to benchmark model generalization across varying feature sets. |
+| [`requirements.txt`](requirements.txt) | Environment manifest pinning versions for FastAPI, Streamlit, Scikit-Learn, PyTorch, Sentence-Transformers, and Uvicorn. |
 
-    subgraph Feature & Preprocessing Engine
-        B["Column Standardization & Deduplication"]
-        C["Median / Mode Missing Imputation"]
-        D["Physiological Feature Engineering (MAP, Pulse Pressure, Metabolic Score)"]
-        E["ColumnTransformer (StandardScaler + SimpleImputer + OneHotEncoder)"]
-    end
+---
 
-    subgraph Model Training & Optimization
-        F["6-Algorithm Evaluation (RF, XGB, LGBM, GB, SVM, LR)"]
-        G["Stratified 5-Fold Cross Validation"]
-        H["GridSearchCV Optimization (270 fits)"]
-        I["Serialized Production Pipeline (.joblib)"]
-    end
+## 🔬 How the System Works (End-to-End Deep Dive)
 
-    subgraph Production & Deployment
-        J["FastAPI Microservice (app.py:8000)"]
-        K["Streamlit Interactive UI (chatbot_app.py:8501)"]
-    end
+### 1. Intent & Entity Extraction Routing
+When a user submits text in the chat bar:
+- The system evaluates the input using regular expressions for physiological entities:
+  - **Blood Pressure**: `r'(?:bp|blood pressure)\s*(?:is|:)?\s*(\d{2,3})[/\s](\d{2,3})'`
+  - **Age**: `r'(?:age|years old)\s*(?:is|:)?\s*(\d{1,2})'`
+  - **Blood Sugar (BS)**: `r'(?:bs|blood sugar|glucose)\s*(?:is|:)?\s*(\d+(?:\.\d+)?)'`
+  - **BMI**: `r'(?:bmi|body mass index)\s*(?:is|:)?\s*(\d+(?:\.\d+)?)'`
+- **If vitals are detected**: The message is routed to **Route A** (Clinical Vitals Pipeline).
+- **If conversational inquiry is detected**: The message is routed to **Route B** (Clinical RAG Engine).
 
-    A1 --> B
-    A2 --> B
-    B --> C --> D --> E --> F --> G --> H --> I
-    I --> J --> K
-```
+---
+
+### 2. Route A: Clinical Vitals & ML Microservice
+1. **Dynamic Feature Synthesis**:
+   Missing attributes are filled with safe clinical defaults (e.g., $98.6^\circ\text{F}$ body temperature, $80\text{ bpm}$ heart rate), and physiological markers are dynamically calculated:
+   - $\text{MAP} = \text{DiastolicBP} + \frac{\text{SystolicBP} - \text{DiastolicBP}}{3}$
+   - $\text{Pulse Pressure} = \text{SystolicBP} - \text{DiastolicBP}$
+   - $\text{Metabolic Risk Score} = \mathbb{I}(\text{BS} \ge 7.8) + \mathbb{I}(\text{BMI} \ge 30)$
+   - $\text{Hypertension Risk} = \mathbb{I}(\text{SystolicBP} \ge 140 \lor \text{DiastolicBP} \ge 90)$
+2. **Microservice Inference**:
+   The payload is sent via HTTP POST to `http://localhost:8000/predict`.
+3. **Model Prediction**:
+   The tuned production pipeline standardizes features and executes inference via `final_tuned_pregnancy_pipeline.joblib`, returning the risk class (`High Risk` vs. `Low Risk`), class probabilities, and urgency guidance.
+
+---
+
+### 3. Route B: Medical RAG Engine & Guardrails
+1. **Emergency Interception**:
+   Queries are cross-referenced against `RED_FLAG_KEYWORDS` (`"heavy bleeding"`, `"seizure"`, `"baby not moving"`, `"severe headache"`, `"blurry vision"`). If detected, an emergency alert banner is immediately raised.
+2. **Dense Vector Search**:
+   The user query is encoded into a 384-dimensional dense vector using `SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")`.
+3. **Cosine Similarity**:
+   Dot product comparison against pre-embedded ACOG/WHO clinical documents is performed:
+   $$\text{Similarity}(q, d) = \frac{\mathbf{q} \cdot \mathbf{d}}{\|\mathbf{q}\| \|\mathbf{d}\|}$$
+4. **Clinical Guardrail Validation**:
+   - If similarity score $\ge 0.35$: Returns verified clinical recommendations, evidence levels, guideline citations, and official URLs.
+   - If similarity score $< 0.35$: Triggers a fallback guardrail advising direct consultation with an obstetrician to prevent hallucinated advice.
+
+---
+
+### 4. Response Synthesizer & Frontend Interface
+The response synthesizer renders:
+- High-contrast **Risk Indicator Badges** (`High Risk` in red/amber, `Low Risk` in emerald).
+- Structured **Clinical Breakdown Metrics** (Systolic/Diastolic, MAP, Pulse Pressure, Metabolic Risk).
+- **ACOG/WHO Citation Footnotes** with direct links to verified guidelines.
+- **Red-Flag Warning Boxes** with immediate emergency contact recommendations.
 
 ---
 
@@ -116,8 +248,8 @@ flowchart TD
 - **Features**: 7 standard vitals (`Age`, `SystolicBP`, `DiastolicBP`, `BS`, `BodyTemp`, `HeartRate`, `RiskLevel`).
 
 ### Preprocessing Strategy
-1. **Standardization**: Column names unified to clean camel/snake format (`Systolic BP` $\rightarrow$ `SystolicBP`, `Diastolic` $\rightarrow$ `DiastolicBP`, `BodyTemp` $\rightarrow$ `Body Temp`).
-2. **Missing Target Elimination**: Rows missing target labels (18 instances) dropped.
+1. **Standardization**: Column names unified to clean format (`Systolic BP` $\rightarrow$ `SystolicBP`, `Diastolic` $\rightarrow$ `DiastolicBP`, `BodyTemp` $\rightarrow$ `Body Temp`).
+2. **Missing Target Elimination**: Rows missing target labels dropped.
 3. **Median & Mode Imputation**: Missing numeric values filled with feature medians; binary and categorical features imputed with mode.
 4. **Deduplication**: Duplicate rows removed to prevent training leakage.
 
@@ -197,22 +329,6 @@ Gestational Diabetes    ▎                                  0.45%
 
 ---
 
-## 📄 File Breakdown & Responsibilities
-
-| File | Description & Purpose |
-| :--- | :--- |
-| [`app.py`](app.py) | **FastAPI Backend Microservice**: Exposes high-throughput `/predict` and `/health` REST endpoints with automatic Pydantic data validation and triage advice. |
-| [`chatbot_app.py`](chatbot_app.py) | **Streamlit UI Application**: Provides an interactive clinical calculator sidebar, payload construction, visual risk badges, and conversational chatbot for maternal advice. |
-| [`final_tuned_pregnancy_pipeline.joblib`](final_tuned_pregnancy_pipeline.joblib) | **Champion Production Pipeline**: Bundles `ColumnTransformer` (median imputation + scaling) and tuned `GradientBoostingClassifier`. |
-| [`pregnancy_risk_pipeline.joblib`](pregnancy_risk_pipeline.joblib) | **Baseline Pipeline**: Baseline untuned model artifact for benchmarking. |
-| [`prepregnancy-model.ipynb`](prepregnancy-model.ipynb) | **Data Science Lifecycle Notebook**: Contains EDA, visual distributions, multi-dataset benchmarking, GridSearch tuning, and model monitoring drift detectors. |
-| [`Dataset - Updated.csv`](Dataset%20-%20Updated.csv) | Primary clinical dataset containing 1,205 entries. |
-| [`Maternal Health Risk Data Set.csv`](Maternal%20Health%20Risk%20Data%20Set.csv) | Secondary comparative dataset containing 1,014 entries. |
-| [`Comparing Primary Dataset... .html`](Comparing%20Primary%20Dataset%20(df1)%20and%20Fallback%20Dataset%20(df2).html) | Interactive HTML data profiling report comparing both datasets. |
-| [`LICENSE`](LICENSE) | MIT open-source license. |
-
----
-
 ## 🔌 API Documentation & Usage (FastAPI)
 
 ### Start the REST API Server
@@ -220,7 +336,7 @@ Gestational Diabetes    ▎                                  0.45%
 ```bash
 uvicorn app:app --reload --port 8000
 ```
-Interactive Swagger API docs will be available at: `http://127.0.0.1:8000/docs`
+Interactive Swagger documentation is available at: `http://127.0.0.1:8000/docs`
 
 ### `POST /predict` Endpoint
 
@@ -296,10 +412,12 @@ Launch the Streamlit interactive UI:
 streamlit run chatbot_app.py --server.port 8501
 ```
 
-### UI Capabilities:
-1. **Interactive Vitals Input**: Input Age, Blood Pressure, Blood Sugar, BMI, Body Temp, and Heart Rate.
-2. **Instant Risk Assessment**: Automatically constructs derived clinical indices (MAP, Pulse Pressure, Metabolic Risk) and calls the FastAPI backend.
-3. **Conversational Assistant**: Chat with the assistant for prenatal guidelines, hydration, nutrition advice, and emergency warning symptoms.
+### UI Features:
+1. **Adaptive Dual-Theme Interface**: Seamlessly supports Light, Dark, and System modes with polished glassmorphism cards and custom typography.
+2. **Interactive Sidebar Vitals Form**: Input Age, Blood Pressure, Glucose, BMI, Body Temp, and Heart Rate with live feedback.
+3. **Conversational Entity Extractor**: Automatically parses vitals directly from conversational messages (e.g., *"My BP is 145/95, Age 34, BS 8.2"*).
+4. **Offline Verified Medical RAG**: Queries local vector embeddings of ACOG and WHO guidelines for prenatal questions.
+5. **Red-Flag Emergency Interceptor**: Flags high-risk warning symptoms with urgent triage notices.
 
 ---
 
@@ -322,23 +440,23 @@ venv\Scripts\activate
 
 ### 3. Install Dependencies
 ```bash
-pip install fastapi uvicorn streamlit scikit-learn pandas numpy pydantic requests joblib
+pip install -r requirements.txt
 ```
 
 ### 4. Run the Full Stack
 Open two terminal windows:
 
-**Terminal 1 (Backend API):**
+**Terminal 1 (FastAPI Backend Microservice):**
 ```bash
 uvicorn app:app --reload --port 8000
 ```
 
-**Terminal 2 (Frontend Chatbot UI):**
+**Terminal 2 (Streamlit AI Clinical UI):**
 ```bash
 streamlit run chatbot_app.py
 ```
 
-Visit `http://localhost:8501` to use the interactive application!
+Open your browser at `http://localhost:8501` to start using the system!
 
 ---
 
