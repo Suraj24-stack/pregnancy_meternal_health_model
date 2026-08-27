@@ -413,7 +413,6 @@ div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less"
     opacity: 0.6;
     margin-top: 1rem;
 }
-</style>
 """
 
 # --- Multi-Session & Theme State Initialization ---
@@ -422,7 +421,6 @@ if "theme_mode" not in st.session_state:
 
 if st.session_state.theme_mode == "Light":
     THEME_OVERRIDE_CSS = """
-    <style>
     .stApp { background-color: #f8fafc !important; color: #0f172a !important; }
     section[data-testid="stSidebar"] { background-color: #f1f5f9 !important; border-right: 1px solid #e2e8f0 !important; }
     .sidebar-brand-title, .sidebar-section-label, .profile-name, .chat-header-title { color: #0f172a !important; }
@@ -433,18 +431,15 @@ if st.session_state.theme_mode == "Light":
     .guideline-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
     .badge-tag { background: #e2e8f0 !important; color: #334155 !important; }
     [data-testid="stChatInput"] { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
-    </style>
     """
 else:
     THEME_OVERRIDE_CSS = """
-    <style>
     .stApp { background-color: #0e1117 !important; color: #f8fafc !important; }
     section[data-testid="stSidebar"] { background-color: #14171f !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important; }
     .profile-card { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; }
-    </style>
     """
 
-st.markdown(CUSTOM_CSS + THEME_OVERRIDE_CSS, unsafe_allow_html=True)
+st.markdown(f"{CUSTOM_CSS}\n{THEME_OVERRIDE_CSS}\n</style>", unsafe_allow_html=True)
 
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
