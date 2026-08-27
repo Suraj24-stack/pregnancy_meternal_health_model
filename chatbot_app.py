@@ -45,6 +45,32 @@ div[data-testid="stDecoration"] {
     display: none !important;
 }
 
+/* Hide 'Built with Streamlit' footer & 'Fullscreen' toolbar elements */
+footer,
+[data-testid="stFooter"],
+.stFooter,
+footer[data-testid="stFooter"],
+div[data-testid="stFooter"],
+div[data-testid="stViewerBadge"],
+.viewerBadge_container__1QSob,
+.viewerBadge_link__1S137,
+div[class*="viewerBadge"],
+button[data-testid="stFullScreenButton"],
+[data-testid="stFullScreenButton"],
+div:has(> button[data-testid="stFullScreenButton"]),
+div:has(> a[href*="streamlit.io"]),
+a[href*="streamlit.io"],
+[data-testid="stToolbar"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+
 /* Transparent Header */
 header[data-testid="stHeader"] {
     background: transparent !important;

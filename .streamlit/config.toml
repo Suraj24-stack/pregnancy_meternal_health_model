@@ -3,7 +3,9 @@ headless = true
 fileWatcherType = "poll"
 
 [client]
-toolbarMode = "viewer"
+toolbarMode = "minimal"
+showErrorDetails = false
+
 
 [theme]
 base = "light"
