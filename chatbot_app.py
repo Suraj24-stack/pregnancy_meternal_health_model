@@ -2,6 +2,8 @@ import streamlit as st
 import requests
 import re
 import uuid
+import joblib
+import pandas as pd
 from rag_engine.retriever import retrieve_clinical_guidance
 
 # --- Page Configuration ---
@@ -664,6 +666,41 @@ def parse_vitals_from_text(text: str):
         }
     return None
 
+@st.cache_resource
+def get_ml_pipeline():
+    try:
+        return joblib.load("final_tuned_pregnancy_pipeline.joblib")
+    except Exception:
+        return None
+
+def evaluate_vitals_prediction(vitals_payload):
+    # 1. Try local FastAPI microservice if running
+    try:
+        resp = requests.post("http://127.0.0.1:8000/predict", json=vitals_payload, timeout=1.5)
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception:
+        pass
+
+    # 2. In-Process Pipeline Inference (Production Cloud Mode)
+    pipeline = get_ml_pipeline()
+    if pipeline is not None:
+        input_df = pd.DataFrame([vitals_payload])
+        pred = int(pipeline.predict(input_df)[0])
+        probas = pipeline.predict_proba(input_df)[0]
+        risk_label = "High Risk" if pred == 1 else "Low Risk"
+        confidence = round(float(probas[pred]) * 100, 2)
+        if risk_label == "High Risk":
+            guidance = "Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended."
+        else:
+            guidance = "Vitals are within expected ranges. Continue standard antenatal care routine."
+        return {
+            "prediction": risk_label,
+            "confidence_pct": confidence,
+            "clinical_guidance": guidance
+        }
+    return None
+
 # --- User Input Handling (Chat Input or Quick Prompts) ---
 user_input = st.chat_input("Ask a question or enter vitals (e.g., BP 140/90, Sugar 8.5)...")
 
@@ -691,9 +728,8 @@ if active_prompt:
 
         if vitals_payload:
             with st.spinner("Evaluating physiological risk through ML Engine..."):
-                try:
-                    resp = requests.post("http://127.0.0.1:8000/predict", json=vitals_payload, timeout=5)
-                    data = resp.json()
+                data = evaluate_vitals_prediction(vitals_payload)
+                if data:
                     risk = data.get("prediction", "Low Risk")
                     conf = data.get("confidence_pct", 95.0)
                     guidance = data.get("clinical_guidance", "")
@@ -734,8 +770,8 @@ if active_prompt:
     </div>
 </div>
 """
-                except Exception:
-                    reply = "⚠️ **Unable to connect to the Risk Prediction API.** Ensure your FastAPI server is running on port 8000 (`uvicorn app:app --reload --port 8000`)."
+                else:
+                    reply = "⚠️ **Unable to evaluate vitals.** Ensure the model pipeline file `final_tuned_pregnancy_pipeline.joblib` is present."
         else:
             with st.spinner("Searching verified ACOG & WHO guidelines..."):
                 rag_res = retrieve_clinical_guidance(active_prompt)
