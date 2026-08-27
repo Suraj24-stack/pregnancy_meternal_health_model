@@ -127,8 +127,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
 }
 
 /* Base button structural sizing & alignments */
-div[data-testid="stSidebar"] div.stButton > button,
-div[data-testid="stSidebar"] button {
+[data-testid="stSidebar"] div.stButton > button,
+[data-testid="stSidebar"] .stButton > button,
+[data-testid="stSidebar"] button {
     border-radius: 9px !important;
     font-size: 0.84rem !important;
     font-weight: 500 !important;
@@ -144,8 +145,10 @@ div[data-testid="stSidebar"] button {
 }
 
 /* Primary Action Buttons (+ New Consultation, Evaluate Vitals) structure */
-div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
-div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
+[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+[data-testid="stSidebar"] .stButton > button[kind="primary"],
+[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"],
+[data-testid="stSidebar"] button[data-testid*="baseButton-primary"] {
     font-weight: 600 !important;
     font-size: 0.88rem !important;
     border-radius: 10px !important;
@@ -153,13 +156,16 @@ div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
 }
 
 /* 3-Dots Action Popover Button */
-div[data-testid="stSidebar"] div[data-testid="stPopover"] {
+[data-testid="stSidebar"] div[data-testid="stPopover"],
+[data-testid="stSidebar"] [data-testid="stPopover"] {
     width: 100% !important;
 }
 
-div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
-div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
-    opacity: 0.8 !important;
+[data-testid="stSidebar"] [data-testid="stPopover"] > button,
+[data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"],
+[data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"],
+[data-testid="stSidebar"] button[data-testid*="baseButton-popover"] {
+    opacity: 0.9 !important;
     border-radius: 8px !important;
     padding: 0.45rem 0.2rem !important;
     text-align: center !important;
@@ -169,15 +175,17 @@ div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="
     line-height: 1 !important;
     transition: all 0.15s ease !important;
     min-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
 }
 
-div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:hover div[data-testid="stPopover"] > button,
-div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:focus,
-div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:hover [data-testid="stPopover"] > button,
+[data-testid="stSidebar"] [data-testid="stPopover"] > button:focus,
+[data-testid="stSidebar"] [data-testid="stPopover"] > button[aria-expanded="true"] {
     opacity: 1 !important;
 }
 
-div[data-testid="stSidebar"] div[data-testid="stPopoverBody"] {
+div[data-testid="stPopoverBody"] {
     border-radius: 12px !important;
     padding: 14px !important;
     max-width: 280px !important;
@@ -384,7 +392,7 @@ div[data-testid="stSidebar"] div[data-testid="stPopoverBody"] {
 if st.session_state.theme_mode == "Light":
     THEME_CSS = """
     /* ====================================================================
-       LIGHT THEME (100% Pure White App & Sidebar + Light Gray Hover)
+       LIGHT THEME (100% Pure White Architecture & Light Blue Accent)
        ==================================================================== */
     .stApp, [data-testid="stAppViewContainer"], .main {
         background-color: #ffffff !important;
@@ -429,9 +437,10 @@ if st.session_state.theme_mode == "Light":
     }
     .chat-footer-disclaimer { color: #9ca3af !important; }
     
-    /* 100% Pure White Sidebar Layout */
+    /* Pure White Sidebar Layout */
     section[data-testid="stSidebar"],
-    section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
+    [data-testid="stSidebar"],
+    [data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
         border-right: 1px solid #e5e7eb !important;
@@ -446,13 +455,43 @@ if st.session_state.theme_mode == "Light":
     .sidebar-brand-sub { color: #6b7280 !important; }
     .sidebar-section-label { color: #6b7280 !important; }
     
-    /* Sidebar Standard Buttons & Quick Prompts (Clean Box with Light Gray Hover and Light Blue Left Highlight) */
-    div[data-testid="stSidebar"] button,
-    div[data-testid="stSidebar"] button[kind="secondary"],
-    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"],
-    div[data-testid="stSidebar"] div.stButton > button,
-    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
-    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
+    /* Primary Action Buttons in Light Mode */
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"],
+    [data-testid="stSidebar"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] button[data-testid*="baseButton-primary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+        background-color: #0ea5e9 !important;
+        color: #ffffff !important;
+        border: 1px solid #0284c7 !important;
+        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25) !important;
+    }
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"] p,
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"] span,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] p,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] span {
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="baseButton-primary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"]:hover {
+        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+        background-color: #0284c7 !important;
+        color: #ffffff !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 3px 8px rgba(14, 165, 233, 0.35) !important;
+    }
+
+    /* Sidebar Standard Buttons & Quick Prompts */
+    [data-testid="stSidebar"] button,
+    [data-testid="stSidebar"] button[kind="secondary"],
+    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
+    [data-testid="stSidebar"] div.stButton > button,
+    [data-testid="stSidebar"] .stButton > button,
+    [data-testid="stSidebar"] div.stButton > button[kind="secondary"],
+    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
         background-color: #ffffff !important;
         background: #ffffff !important;
         color: #374151 !important;
@@ -460,12 +499,18 @@ if st.session_state.theme_mode == "Light":
         border-left: 3px solid transparent !important;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
     }
-    div[data-testid="stSidebar"] button:hover,
-    div[data-testid="stSidebar"] button[kind="secondary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"]:hover,
-    div[data-testid="stSidebar"] div.stButton > button:hover,
-    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
-    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
+    [data-testid="stSidebar"] button p,
+    [data-testid="stSidebar"] button span,
+    [data-testid="stSidebar"] button div {
+        color: inherit !important;
+    }
+    [data-testid="stSidebar"] button:hover,
+    [data-testid="stSidebar"] button[kind="secondary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
+    [data-testid="stSidebar"] div.stButton > button:hover,
+    [data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
+    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
         background-color: #f1f5f9 !important;
         background: #f1f5f9 !important;
         color: #0f172a !important;
@@ -474,81 +519,75 @@ if st.session_state.theme_mode == "Light":
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
     }
 
-    /* Active Consultation Button Style (Light Gray Background with Light Blue Accent on Left) */
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"] {
-        background-color: #f8fafc !important;
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        border-left: 4px solid #0ea5e9 !important;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    /* Active Consultation Button Style */
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+        background-color: #0ea5e9 !important;
+        color: #ffffff !important;
+        border: 1px solid #0284c7 !important;
+        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25) !important;
         font-weight: 700 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"]:hover {
-        background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-        border-color: #94a3b8 !important;
-        border-left: 4px solid #0284c7 !important;
-        transform: translateY(-1px) !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"] p,
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"] span {
+        color: #ffffff !important;
     }
     
     /* Number Inputs & Stepper Buttons */
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
         color: #4b5563 !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
         color: #111827 !important;
         border-color: #d1d5db !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepDown"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepUp"] {
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
         color: #374151 !important;
         border-color: #d1d5db !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
         fill: #374151 !important;
         stroke: #374151 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
+    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
         background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
         color: #111827 !important;
     }
     
     /* 3-Dots Popover Toggle Button */
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         color: #6b7280 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button:hover,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"]:hover,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[aria-expanded="true"] {
         background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
         color: #0ea5e9 !important;
         border-color: #cbd5e1 !important;
     }
     
-    /* Popover Body & Dropdown Option Buttons (Clean Light Box with Light Gray Hover) */
+    /* Popover Body */
     div[data-testid="stPopoverBody"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
@@ -589,15 +628,15 @@ if st.session_state.theme_mode == "Light":
     }
     
     /* Radio Theme Toggle */
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] {
+    [data-testid="stSidebar"] div[data-testid="stRadio"] {
         background: #ffffff;
         padding: 4px 8px;
         border-radius: 10px;
         border: 1px solid #e2e8f0;
     }
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] label,
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
+    [data-testid="stSidebar"] div[data-testid="stRadio"] label,
+    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
+    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
         color: #374151 !important;
         font-weight: 500 !important;
         font-size: 0.84rem !important;
@@ -737,7 +776,9 @@ else:
     
     /* Sidebar Layout */
     section[data-testid="stSidebar"],
-    section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
+    [data-testid="stSidebar"],
+    [data-testid="stSidebar"] div[data-testid="stSidebarContent"],
+    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
         background-color: #18181b !important;
         background: #18181b !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -751,38 +792,43 @@ else:
     .sidebar-brand-sub { color: #a1a1aa !important; }
     .sidebar-section-label { color: #a1a1aa !important; }
     
-    /* Primary Action Buttons (+ New Consultation, Evaluate Vitals) */
-    div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
-    div[data-testid="stSidebar"] button[data-testid*="baseButton-primary"],
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
-        background-color: #28282d !important;
-        background: #28282d !important;
-        color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        border-left: 4px solid #38bdf8 !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
-    }
-    div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid*="baseButton-primary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"]:hover {
-        background-color: #333339 !important;
-        background: #333339 !important;
+    /* Primary Action Buttons in Sidebar (+ New Consultation, Evaluate Vitals) */
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"],
+    [data-testid="stSidebar"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] button[data-testid*="baseButton-primary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+        background-color: #0ea5e9 !important;
         color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.24) !important;
-        border-left: 4px solid #7dd3fc !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35) !important;
+    }
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"] p,
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"] span,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] p,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] span {
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="baseButton-primary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"]:hover {
+        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+        background-color: #0284c7 !important;
+        color: #ffffff !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4) !important;
+        box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45) !important;
     }
 
     /* Claude-Style Secondary Buttons & Quick Prompts */
-    div[data-testid="stSidebar"] button,
-    div[data-testid="stSidebar"] button[kind="secondary"],
-    div[data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
-    div[data-testid="stSidebar"] div.stButton > button,
-    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
-    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
+    [data-testid="stSidebar"] button,
+    [data-testid="stSidebar"] button[kind="secondary"],
+    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
+    [data-testid="stSidebar"] div.stButton > button,
+    [data-testid="stSidebar"] .stButton > button,
+    [data-testid="stSidebar"] div.stButton > button[kind="secondary"],
+    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
         background-color: #242427 !important;
         background: #242427 !important;
         color: #d4d4d8 !important;
@@ -790,111 +836,197 @@ else:
         border-left: 3px solid transparent !important;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
     }
-    div[data-testid="stSidebar"] button:hover,
-    div[data-testid="stSidebar"] button[kind="secondary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
-    div[data-testid="stSidebar"] div.stButton > button:hover,
-    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
-    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
+    
+    /* Ensure Button text/markdown inherits proper readable color */
+    [data-testid="stSidebar"] button p,
+    [data-testid="stSidebar"] button span,
+    [data-testid="stSidebar"] button div,
+    [data-testid="stSidebar"] button [data-testid="stMarkdownContainer"] p {
+        color: inherit !important;
+    }
+    
+    [data-testid="stSidebar"] button:hover,
+    [data-testid="stSidebar"] button[kind="secondary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"]:hover,
+    [data-testid="stSidebar"] div.stButton > button:hover,
+    [data-testid="stSidebar"] .stButton > button:hover,
+    [data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
+    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
         background-color: #2f2f34 !important;
         background: #2f2f34 !important;
         color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.16) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
         border-left: 3.5px solid #38bdf8 !important;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
     }
 
-    /* Active Consultation Item in Dark Mode */
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
-        background-color: #2c2d33 !important;
-        background: #2c2d33 !important;
+    [data-testid="stSidebar"] button:hover p,
+    [data-testid="stSidebar"] button:hover span,
+    [data-testid="stSidebar"] button:hover div {
         color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        border-left: 4px solid #38bdf8 !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    /* Active Consultation Item in Dark Mode */
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+        background-color: #0ea5e9 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35) !important;
         font-weight: 600 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"]:hover {
-        background-color: #33343c !important;
-        background: #33343c !important;
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"] p,
+    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"] span {
         color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.24) !important;
-        border-left: 4px solid #7dd3fc !important;
-        transform: translateY(-1px) !important;
     }
     
     /* Vitals Number Inputs & Containers */
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] label,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] label p {
         color: #a1a1aa !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] input,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
         background-color: #222225 !important;
         background: #222225 !important;
         color: #ffffff !important;
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"] {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid*="stNumberInputStep"] {
         background-color: #2a2a2e !important;
         background: #2a2a2e !important;
         color: #d4d4d8 !important;
         border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button svg,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
         fill: #d4d4d8 !important;
         stroke: #d4d4d8 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:hover,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover {
         background-color: #35353b !important;
         background: #35353b !important;
         color: #ffffff !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover svg,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover svg {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:hover svg,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover svg {
         fill: #ffffff !important;
         stroke: #ffffff !important;
     }
     
-    /* 3-Dots Popover Button */
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid*="PopoverButton"],
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"] {
+    /* 3-Dots Popover Button in Sidebar */
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"],
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"],
+    [data-testid="stSidebar"] button[data-testid*="baseButton-popover"] {
         background-color: #242427 !important;
         background: #242427 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
         color: #a1a1aa !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid*="PopoverButton"]:hover,
-    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button:hover,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"]:hover,
+    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"]:hover,
+    [data-testid="stSidebar"] [data-testid="stPopover"] > button[aria-expanded="true"] {
         background-color: #2f2f34 !important;
         background: #2f2f34 !important;
         color: #38bdf8 !important;
         border-color: rgba(56, 189, 248, 0.4) !important;
     }
     
-    /* Popover Modal / Body */
-    div[data-testid="stPopoverBody"] {
+    /* Popover Body, BaseWeb Dropdown Menus & Top-Right Streamlit Menu */
+    div[data-testid="stPopoverBody"],
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] > div,
+    div[data-baseweb="menu"],
+    ul[role="menu"],
+    ul[data-baseweb="menu"],
+    div[data-testid="stMainMenu"] div[data-baseweb="popover"],
+    div[data-testid="stMainMenu"] ul[role="menu"] {
         background-color: #222225 !important;
         background: #222225 !important;
         color: #f4f4f5 !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
     }
+    
+    div[data-baseweb="menu"] li,
+    ul[role="menu"] li,
+    li[role="menuitem"],
+    div[data-baseweb="menu"] [role="option"],
+    div[data-baseweb="menu"] [role="menuitem"] {
+        background-color: transparent !important;
+        color: #f4f4f5 !important;
+    }
+
+    div[data-baseweb="menu"] li:hover,
+    ul[role="menu"] li:hover,
+    li[role="menuitem"]:hover,
+    div[data-baseweb="menu"] [role="option"]:hover,
+    div[data-baseweb="menu"] [role="menuitem"]:hover,
+    div[data-baseweb="menu"] li[aria-selected="true"],
+    ul[role="menu"] li[aria-selected="true"] {
+        background-color: #2f2f34 !important;
+        background: #2f2f34 !important;
+        color: #ffffff !important;
+    }
+
+    div[data-baseweb="menu"] li span,
+    ul[role="menu"] li span,
+    div[data-baseweb="menu"] li p,
+    ul[role="menu"] li p {
+        color: inherit !important;
+    }
+
+    /* Tooltips on Hover (e.g. Consultation options) */
+    div[data-testid="stTooltipContent"],
+    div[data-baseweb="tooltip"],
+    div[data-baseweb="tooltip"] > div {
+        background-color: #222225 !important;
+        background: #222225 !important;
+        color: #f4f4f5 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+        font-size: 0.78rem !important;
+    }
+    div[data-testid="stTooltipContent"] p,
+    div[data-testid="stTooltipContent"] span {
+        color: #f4f4f5 !important;
+    }
+    
+    /* Top-Right Header 3-Dots Button */
+    button[data-testid="baseButton-header"],
+    button[data-testid="stBaseButton-header"],
+    [data-testid="stHeader"] button,
+    div[data-testid="stMainMenu"] > button {
+        background-color: #222225 !important;
+        background: #222225 !important;
+        color: #a1a1aa !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 8px !important;
+    }
+    button[data-testid="baseButton-header"]:hover,
+    button[data-testid="stBaseButton-header"]:hover,
+    [data-testid="stHeader"] button:hover,
+    div[data-testid="stMainMenu"] > button:hover {
+        background-color: #2f2f34 !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    
+    /* Popover inputs and buttons */
     div[data-testid="stPopoverBody"] input,
     div[data-testid="stPopoverBody"] div[data-baseweb="input"] {
         background-color: #18181b !important;
@@ -905,8 +1037,9 @@ else:
     
     div[data-testid="stPopoverBody"] button,
     div[data-testid="stPopoverBody"] div.stButton > button,
-    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"],
-    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"] {
+    div[data-testid="stPopoverBody"] .stButton > button,
+    div[data-testid="stPopoverBody"] button[kind="primary"],
+    div[data-testid="stPopoverBody"] button[kind="secondary"] {
         background-color: #2c2c31 !important;
         background: #2c2c31 !important;
         color: #f4f4f5 !important;
@@ -917,7 +1050,8 @@ else:
         transition: all 0.15s ease !important;
     }
     div[data-testid="stPopoverBody"] button:hover,
-    div[data-testid="stPopoverBody"] div.stButton > button:hover {
+    div[data-testid="stPopoverBody"] div.stButton > button:hover,
+    div[data-testid="stPopoverBody"] .stButton > button:hover {
         background-color: #38383f !important;
         background: #38383f !important;
         color: #ffffff !important;
@@ -926,15 +1060,15 @@ else:
     }
     
     /* Radio Theme Toggle */
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] {
+    [data-testid="stSidebar"] div[data-testid="stRadio"] {
         background: #222225;
         padding: 4px 8px;
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] label,
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
-    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
+    [data-testid="stSidebar"] div[data-testid="stRadio"] label,
+    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
+    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
         color: #d4d4d8 !important;
         font-weight: 500 !important;
         font-size: 0.84rem !important;
