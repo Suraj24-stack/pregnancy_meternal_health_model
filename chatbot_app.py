@@ -126,50 +126,30 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
     margin: 1.25rem 0 0.5rem 0.25rem;
 }
 
-/* Sidebar Action Buttons (+ New Consultation, Evaluate Vitals, Session items) */
-div[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #1f2937 !important;
-    border: 1px solid #e2e8f0 !important;
-    border-left: 4px solid #0ea5e9 !important;
+/* Base button structural sizing & alignments */
+div[data-testid="stSidebar"] div.stButton > button,
+div[data-testid="stSidebar"] button {
+    border-radius: 9px !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    padding: 0.48rem 0.75rem !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Primary Action Buttons (+ New Consultation, Evaluate Vitals) structure */
+div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
     font-weight: 600 !important;
     font-size: 0.88rem !important;
     border-radius: 10px !important;
     padding: 0.55rem 0.85rem !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-}
-
-div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-    background: #f1f5f9 !important;
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-    border-left: 4px solid #0284c7 !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06) !important;
-}
-
-div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {
-    transform: translateY(0px) !important;
-}
-
-/* Base button styling */
-div[data-testid="stSidebar"] div.stButton > button {
-    border-radius: 9px !important;
-    font-size: 0.84rem !important;
-    font-weight: 500 !important;
-    padding: 0.45rem 0.75rem !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    transition: all 0.15s ease !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
 }
 
 /* 3-Dots Action Popover Button */
@@ -710,116 +690,147 @@ if st.session_state.theme_mode == "Light":
 else:
     THEME_CSS = """
     /* ====================================================================
-       DARK THEME (Deep Charcoal with Light Blue Accents)
+       CLAUDE-STYLE PREMIUM DARK THEME (Warm Slate & Deep Charcoal Architecture)
        ==================================================================== */
     .stApp, [data-testid="stAppViewContainer"], .main {
-        background-color: #181816 !important;
-        color: #f4f4f2 !important;
+        background-color: #1e1e1e !important;
+        background: #1e1e1e !important;
+        color: #f4f4f5 !important;
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #383834;
+        background: #323236;
     }
     ::-webkit-scrollbar-thumb:hover {
-        background: #4c4c47;
+        background: #424248;
     }
     
     /* Bottom Fixed Container */
     div[data-testid="stBottom"],
     div[data-testid="stBottomBlockContainer"],
     footer {
-        background-color: #181816 !important;
-        background: #181816 !important;
+        background-color: #1e1e1e !important;
+        background: #1e1e1e !important;
     }
     
-    /* Typography & Content */
+    /* Typography & Hierarchy */
     p, span, div, label, h1, h2, h3, h4, h5, h6,
     div[data-testid="stMarkdownContainer"] > p,
     [data-testid="stChatMessageContent"] p,
     [data-testid="stChatMessageContent"] span {
-        color: #f4f4f2 !important;
+        color: #f4f4f5 !important;
     }
     
     .chat-header-container {
-        background: #222220;
-        border: 1px solid #333330;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        background: #222225;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
-    .chat-header-title { color: #f4f4f2 !important; }
-    .chat-header-subtitle { color: #a3a39e !important; }
+    .chat-header-title { color: #f4f4f5 !important; }
+    .chat-header-subtitle { color: #a1a1aa !important; }
     .system-badge {
         background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.35);
+        border: 1px solid rgba(16, 185, 129, 0.3);
         color: #34d399;
     }
-    .chat-footer-disclaimer { color: #73736c !important; }
+    .chat-footer-disclaimer { color: #71717a !important; }
     
     /* Sidebar Layout */
-    section[data-testid="stSidebar"] {
-        background-color: #141413 !important;
-        border-right: 1px solid #282825 !important;
-        color: #f4f4f2 !important;
+    section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
+        background-color: #18181b !important;
+        background: #18181b !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f4f4f5 !important;
     }
     .sidebar-brand {
-        background: #222220;
-        border: 1px solid #333330;
+        background: #222225;
+        border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .sidebar-brand-title { color: #f4f4f2 !important; }
-    .sidebar-brand-sub { color: #a3a39e !important; }
-    .sidebar-section-label { color: #a3a39e !important; }
+    .sidebar-brand-title { color: #f4f4f5 !important; }
+    .sidebar-brand-sub { color: #a1a1aa !important; }
+    .sidebar-section-label { color: #a1a1aa !important; }
     
-    /* Sidebar Standard Secondary Buttons & Quick Prompts */
+    /* Primary Action Buttons (+ New Consultation, Evaluate Vitals) */
+    div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+    div[data-testid="stSidebar"] button[data-testid*="baseButton-primary"],
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"] {
+        background-color: #28282d !important;
+        background: #28282d !important;
+        color: #f4f4f5 !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-left: 4px solid #38bdf8 !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    }
+    div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid*="baseButton-primary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-primary"]:hover {
+        background-color: #333339 !important;
+        background: #333339 !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.24) !important;
+        border-left: 4px solid #7dd3fc !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* Claude-Style Secondary Buttons & Quick Prompts */
     div[data-testid="stSidebar"] button,
     div[data-testid="stSidebar"] button[kind="secondary"],
-    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"],
+    div[data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
     div[data-testid="stSidebar"] div.stButton > button,
     div[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
     div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
-        background-color: #222220 !important;
-        background: #222220 !important;
-        color: #d6d6d0 !important;
-        border: 1px solid #333330 !important;
+        background-color: #242427 !important;
+        background: #242427 !important;
+        color: #d4d4d8 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
         border-left: 3px solid transparent !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
     }
     div[data-testid="stSidebar"] button:hover,
     div[data-testid="stSidebar"] button[kind="secondary"]:hover,
-    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
     div[data-testid="stSidebar"] div.stButton > button:hover,
     div[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
     div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
-        background-color: #2c2c28 !important;
-        background: #2c2c28 !important;
+        background-color: #2f2f34 !important;
+        background: #2f2f34 !important;
         color: #ffffff !important;
-        border-color: #444440 !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
         border-left: 3.5px solid #38bdf8 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
     }
 
-    /* Primary Action & Active Consultation in Dark Mode (Charcoal Box with Light Blue Left Accent) */
-    div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+    /* Active Consultation Item in Dark Mode */
     div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"] {
-        background-color: #222220 !important;
-        background: #222220 !important;
-        color: #f4f4f2 !important;
-        border: 1px solid #333330 !important;
-        border-left: 4px solid #0ea5e9 !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
+        background-color: #2c2d33 !important;
+        background: #2c2d33 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-left: 4px solid #38bdf8 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
         font-weight: 600 !important;
     }
-    div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
     div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"]:hover,
-    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"]:hover {
-        background-color: #2c2c28 !important;
-        background: #2c2c28 !important;
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"]:hover {
+        background-color: #33343c !important;
+        background: #33343c !important;
         color: #ffffff !important;
-        border-color: #444440 !important;
-        border-left: 4px solid #38bdf8 !important;
+        border-color: rgba(255, 255, 255, 0.24) !important;
+        border-left: 4px solid #7dd3fc !important;
         transform: translateY(-1px) !important;
     }
     
-    /* Number Inputs in Sidebar */
+    /* Vitals Number Inputs & Containers */
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
-        color: #a3a39e !important;
+        color: #a1a1aa !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
@@ -827,125 +838,133 @@ else:
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
-        background-color: #222220 !important;
-        background: #222220 !important;
+        background-color: #222225 !important;
+        background: #222225 !important;
         color: #ffffff !important;
-        border-color: #383834 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
     }
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepDown"],
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepUp"] {
-        background-color: #2c2c28 !important;
-        background: #2c2c28 !important;
-        color: #d6d6d0 !important;
-        border-color: #383834 !important;
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"] {
+        background-color: #2a2a2e !important;
+        background: #2a2a2e !important;
+        color: #d4d4d8 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
     }
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
     div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
-        fill: #d6d6d0 !important;
-        stroke: #d6d6d0 !important;
+        fill: #d4d4d8 !important;
+        stroke: #d4d4d8 !important;
     }
-    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
-        background-color: #383834 !important;
-        background: #383834 !important;
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover {
+        background-color: #35353b !important;
+        background: #35353b !important;
         color: #ffffff !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover svg,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
     }
     
-    /* 3-Dots Popover */
+    /* 3-Dots Popover Button */
     div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
-        background-color: #222220 !important;
-        background: #222220 !important;
-        border: 1px solid #333330 !important;
-        color: #a3a39e !important;
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid*="PopoverButton"],
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"] {
+        background-color: #242427 !important;
+        background: #242427 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #a1a1aa !important;
     }
     div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover,
-    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid*="PopoverButton"]:hover,
+    div[data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"]:hover,
     div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
-        background-color: rgba(14, 165, 233, 0.2) !important;
-        background: rgba(14, 165, 233, 0.2) !important;
+        background-color: #2f2f34 !important;
+        background: #2f2f34 !important;
         color: #38bdf8 !important;
-        border-color: #0ea5e9 !important;
+        border-color: rgba(56, 189, 248, 0.4) !important;
     }
+    
+    /* Popover Modal / Body */
     div[data-testid="stPopoverBody"] {
-        background-color: #222220 !important;
-        background: #222220 !important;
-        color: #f4f4f2 !important;
-        border: 1px solid #383834 !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+        background-color: #222225 !important;
+        background: #222225 !important;
+        color: #f4f4f5 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
     }
-    div[data-testid="stPopoverBody"] input {
-        background-color: #141413 !important;
+    div[data-testid="stPopoverBody"] input,
+    div[data-testid="stPopoverBody"] div[data-baseweb="input"] {
+        background-color: #18181b !important;
         color: #ffffff !important;
-        border: 1px solid #383834 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
     }
-    div[data-testid="stPopoverBody"] label { color: #a3a39e !important; }
+    div[data-testid="stPopoverBody"] label { color: #a1a1aa !important; }
     
     div[data-testid="stPopoverBody"] button,
     div[data-testid="stPopoverBody"] div.stButton > button,
     div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"],
     div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"] {
-        background-color: #2c2c28 !important;
-        background: #2c2c28 !important;
-        color: #f4f4f2 !important;
-        border: 1px solid #383834 !important;
+        background-color: #2c2c31 !important;
+        background: #2c2c31 !important;
+        color: #f4f4f5 !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 8px !important;
         font-weight: 600 !important;
         font-size: 0.84rem !important;
         transition: all 0.15s ease !important;
     }
     div[data-testid="stPopoverBody"] button:hover,
-    div[data-testid="stPopoverBody"] div.stButton > button:hover,
-    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"]:hover,
-    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"]:hover {
-        background-color: #383834 !important;
-        background: #383834 !important;
+    div[data-testid="stPopoverBody"] div.stButton > button:hover {
+        background-color: #38383f !important;
+        background: #38383f !important;
         color: #ffffff !important;
-        border-color: #4c4c47 !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
         transform: translateY(-1px) !important;
     }
     
     /* Radio Theme Toggle */
     div[data-testid="stSidebar"] div[data-testid="stRadio"] {
-        background: #222220;
+        background: #222225;
         padding: 4px 8px;
         border-radius: 10px;
-        border: 1px solid #333330;
+        border: 1px solid rgba(255, 255, 255, 0.08);
     }
     div[data-testid="stSidebar"] div[data-testid="stRadio"] label,
     div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
     div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
-        color: #d6d6d0 !important;
+        color: #d4d4d8 !important;
         font-weight: 500 !important;
         font-size: 0.84rem !important;
     }
     
     /* Profile Card */
     .profile-card {
-        background: #222220 !important;
-        border: 1px solid #333330 !important;
+        background: #222225 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
-    .profile-name { color: #f4f4f2 !important; }
-    .profile-role { color: #a3a39e !important; }
+    .profile-name { color: #f4f4f5 !important; }
+    .profile-role { color: #a1a1aa !important; }
     
     /* Chat Bubbles */
     [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
-        background-color: #2c2c28 !important;
-        border: 1px solid #383834 !important;
-        color: #f4f4f2 !important;
+        background-color: #2a2b30 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f4f4f5 !important;
     }
     [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"] {
         background-color: transparent !important;
         border: none !important;
-        color: #f4f4f2 !important;
+        color: #f4f4f5 !important;
     }
     
     /* Inline Code & Badges */
     code {
-        background: rgba(14, 165, 233, 0.15) !important;
+        background: rgba(56, 189, 248, 0.12) !important;
         color: #38bdf8 !important;
-        border: 1px solid rgba(14, 165, 233, 0.3) !important;
+        border: 1px solid rgba(56, 189, 248, 0.25) !important;
         padding: 2px 7px !important;
         border-radius: 6px !important;
         font-weight: 600 !important;
@@ -953,52 +972,53 @@ else:
     }
     .badge-tag {
         background: rgba(255, 255, 255, 0.06) !important;
-        color: #a3a39e !important;
+        color: #a1a1aa !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
     
     /* Clinical Assessment & Guidance Cards */
     .risk-card-high {
-        background: rgba(225, 29, 72, 0.14) !important;
-        border: 1px solid rgba(225, 29, 72, 0.38) !important;
+        background: #341920 !important;
+        border: 1px solid rgba(244, 63, 94, 0.35) !important;
         border-left: 4px solid #f43f5e !important;
         color: #fecdd3 !important;
     }
     .risk-card-high strong { color: #ffffff !important; }
     .risk-card-low {
-        background: rgba(34, 197, 94, 0.14) !important;
-        border: 1px solid rgba(34, 197, 94, 0.38) !important;
-        border-left: 4px solid #4ade80 !important;
+        background: #152e23 !important;
+        border: 1px solid rgba(52, 211, 153, 0.35) !important;
+        border-left: 4px solid #34d399 !important;
         color: #bbf7d0 !important;
     }
     .risk-card-low strong { color: #ffffff !important; }
     
     .guideline-card {
-        background: #222220 !important;
-        border: 1px solid #333330 !important;
-        color: #f4f4f2 !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+        background: #242428 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f4f4f5 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
     }
     .guideline-card strong { color: #ffffff !important; }
     
-    /* Floating Chat Input */
+    /* Claude-Style Floating Chat Input */
     [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div,
     [data-testid="stChatInput"] div[data-baseweb="base-input"],
     [data-testid="stChatInput"] div[data-baseweb="textarea"] {
-        background-color: #222220 !important;
-        background: #222220 !important;
-        border: 1px solid #383834 !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+        background-color: #242427 !important;
+        background: #242427 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
     }
     [data-testid="stChatInput"]:focus-within {
         border-color: #38bdf8 !important;
-        box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25) !important;
+        box-shadow: 0 8px 32px rgba(56, 189, 248, 0.18) !important;
     }
     [data-testid="stChatInput"] textarea {
-        color: #f4f4f2 !important;
+        color: #f4f4f5 !important;
         background: transparent !important;
     }
-    [data-testid="stChatInput"] textarea::placeholder { color: #73736c !important; }
+    [data-testid="stChatInput"] textarea::placeholder { color: #71717a !important; }
     [data-testid="stChatInput"] button { color: #38bdf8 !important; }
     [data-testid="stChatInput"] button svg { fill: #38bdf8 !important; }
     """
