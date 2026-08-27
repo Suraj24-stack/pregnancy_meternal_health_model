@@ -78,7 +78,7 @@ div[data-testid="stSidebar"] div.stButton > button {
     transition: all 0.15s ease !important;
 }
 
-/* Primary "New Chat" button */
+/* Primary "New Chat" and "Evaluate Vitals" button */
 div[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
     color: #ffffff !important;
@@ -90,6 +90,27 @@ div[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
 div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
     opacity: 0.92 !important;
     transform: translateY(-1px);
+}
+
+/* Sidebar Vitals Form Styling */
+.vitals-form-box {
+    background: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.16);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
+
+div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 2px !important;
+}
+
+div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input {
+    font-size: 0.85rem !important;
+    border-radius: 6px !important;
 }
 
 /* Profile Card in Sidebar */
@@ -381,6 +402,25 @@ with st.sidebar:
         if st.button("🟢 Normal", key="qp_normal", use_container_width=True):
             st.session_state.prompt_input = "BP 115/75, Sugar 5.2, Age 27"
 
+    # Patient Vitals Input Section (Direct Triage)
+    st.markdown('<div class="sidebar-section-label">Enter Patient Vitals</div>', unsafe_allow_html=True)
+    
+    v_col1, v_col2 = st.columns(2)
+    with v_col1:
+        input_sys = st.number_input("Systolic BP", min_value=60, max_value=240, value=140, step=5, key="sb_sys_bp")
+    with v_col2:
+        input_dia = st.number_input("Diastolic BP", min_value=40, max_value=160, value=90, step=5, key="sb_dia_bp")
+        
+    v_col3, v_col4 = st.columns(2)
+    with v_col3:
+        input_bs = st.number_input("Sugar (mmol/L)", min_value=2.0, max_value=30.0, value=8.5, step=0.1, format="%.1f", key="sb_sugar")
+    with v_col4:
+        input_age = st.number_input("Age (Years)", min_value=12, max_value=70, value=32, step=1, key="sb_age")
+
+    if st.button("🩺 Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
+        st.session_state.prompt_input = f"BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
+        st.rerun()
+
     # User / Clinician Profile Card
     st.markdown(
         """
@@ -425,8 +465,8 @@ for msg in active_messages:
 def parse_vitals_from_text(text: str):
     text_lower = text.lower()
     bp_match = re.search(r'(?:bp|blood pressure)?\s*(\d{2,3})\s*/\s*(\d{2,3})', text_lower)
-    bs_match = re.search(r'(?:bs|sugar|glucose)\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)', text_lower)
-    age_match = re.search(r'(?:age)\s*(?:is|=|:)?\s*(\d{2})', text_lower)
+    bs_match = re.search(r'(?:bs|blood sugar|sugar|glucose)\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)', text_lower)
+    age_match = re.search(r'(?:age)\s*(?:is|=|:)?\s*(\d{1,2})', text_lower)
 
     if bp_match or bs_match:
         sys_bp = float(bp_match.group(1)) if bp_match else 120.0
@@ -456,14 +496,14 @@ def parse_vitals_from_text(text: str):
     return None
 
 # --- User Input Handling (Chat Input or Quick Prompts) ---
+user_input = st.chat_input("Ask a question or enter vitals (e.g., BP 140/90, Sugar 8.5)...")
+
 active_prompt = None
 if st.session_state.prompt_input:
     active_prompt = st.session_state.prompt_input
     st.session_state.prompt_input = None
-else:
-    user_input = st.chat_input("Ask a question or enter vitals (e.g., BP 140/90, Sugar 8.5)...")
-    if user_input:
-        active_prompt = user_input
+elif user_input:
+    active_prompt = user_input
 
 if active_prompt:
     current_session = st.session_state.sessions[st.session_state.active_session_id]
