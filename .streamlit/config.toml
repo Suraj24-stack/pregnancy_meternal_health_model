@@ -4,3 +4,11 @@ fileWatcherType = "poll"
 
 [client]
 toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#0ea5e9"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2937"
+font = "sans serif"

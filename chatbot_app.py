@@ -14,19 +14,29 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- Dynamic Adaptive Theme CSS (Supports Light, Dark, & System Modes) ---
-CUSTOM_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+# --- Theme State Synchronization ---
+if "theme_radio_select" in st.session_state:
+    st.session_state.theme_mode = "Dark" if "Dark" in st.session_state.theme_radio_select else "Light"
+elif "theme_mode" not in st.session_state:
+    st.session_state.theme_mode = "Light"
 
-/* Apply clean modern typography */
-html, body, [class*="css"], .stMarkdown, .stButton, .stTextInput, .stChatInput {
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+# --- Light Blue & Clean Pure White Architecture ---
+BASE_CORE_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+/* Typography standard */
+html, body, [class*="css"], .stMarkdown, .stButton, .stTextInput, .stNumberInput, .stChatInput, input, textarea, button {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* ====================================================================
-   1. HIDE ONLY STREAMLIT DEPLOY BUTTON (KEEP 3-DOT THEME MENU ACCESSIBLE)
-   ==================================================================== */
+code, kbd, samp, pre {
+    font-family: 'JetBrains Mono', 'Menlo', monospace !important;
+}
+
+/* Hide deploy button and top decoration */
 .stDeployButton,
 [data-testid="stDeployButton"],
 .stAppDeployButton,
@@ -35,40 +45,43 @@ div[data-testid="stDecoration"] {
     display: none !important;
 }
 
-/* Ensure 3-dot menu button is visible, sleek & accessible on top right */
+/* Sleek transparent header */
 header[data-testid="stHeader"] {
     background: transparent !important;
     z-index: 99 !important;
 }
 
-/* Main Container max width */
+/* Main Container width & spacing */
 .main .block-container {
-    max-width: 860px !important;
-    padding-top: 2rem !important;
-    padding-bottom: 6rem !important;
+    max-width: 880px !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 7.5rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
 }
 
-/* ====================================================================
-   2. ADAPTIVE SIDEBAR STYLING (LIGHT & DARK MODE)
-   ==================================================================== */
+/* Sidebar structure */
 section[data-testid="stSidebar"] {
-    border-right: 1px solid rgba(128, 128, 128, 0.2) !important;
+    width: 320px !important;
+    min-width: 300px !important;
 }
 
-/* Remove excessive top gap above sidebar brand / content */
 section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
-    padding: 0.35rem 0.75rem 0rem 0.75rem !important;
+    padding: 0.5rem 1rem 0 1rem !important;
     min-height: unset !important;
     height: auto !important;
 }
 
 section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
-    padding-top: 0.1rem !important;
+    padding-top: 0.25rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    padding-bottom: 2rem !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
     padding-top: 0.25rem !important;
-    padding-bottom: 1.5rem !important;
+    padding-bottom: 2rem !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
@@ -77,158 +90,130 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
 
 /* Sidebar Brand Header */
 .sidebar-brand {
-    margin-top: 0 !important;
-    margin-bottom: 0.85rem !important;
-    padding-top: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0 0 1rem 0 !important;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    transition: all 0.2s ease;
 }
 
 .sidebar-brand-title {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
-    line-height: 1.25;
-    margin: 0 0 2px 0;
+    line-height: 1.3;
+    margin: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    letter-spacing: -0.01em;
 }
 
 .sidebar-brand-sub {
     font-size: 0.76rem;
-    opacity: 0.7;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.25;
     margin: 0;
 }
 
 /* Sidebar Section Headers */
 .sidebar-section-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.7;
-    margin: 1.2rem 0 0.5rem 0.2rem;
+    letter-spacing: 0.08em;
+    margin: 1.25rem 0 0.5rem 0.25rem;
 }
 
-/* History Item Button Styling */
-div[data-testid="stSidebar"] div.stButton > button {
-    border-radius: 8px !important;
-    font-size: 0.85rem !important;
-    padding: 0.5rem 0.75rem !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    transition: all 0.15s ease !important;
-}
-
-/* Primary "New Chat" and "Evaluate Vitals" button */
+/* Sidebar Action Buttons (+ New Consultation, Evaluate Vitals, Session items) */
 div[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-    color: #ffffff !important;
-    border: none !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #0ea5e9 !important;
     font-weight: 600 !important;
-    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25) !important;
+    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+    padding: 0.55rem 0.85rem !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
 }
 
 div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-    opacity: 0.92 !important;
-    transform: translateY(-1px);
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    border-left: 4px solid #0284c7 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* Sidebar Vitals Form Styling */
-.vitals-form-box {
-    background: rgba(128, 128, 128, 0.05);
-    border: 1px solid rgba(128, 128, 128, 0.16);
-    border-radius: 10px;
-    padding: 10px;
-    margin-top: 4px;
-    margin-bottom: 6px;
+div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {
+    transform: translateY(0px) !important;
 }
 
-div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-    margin-bottom: 2px !important;
+/* Base button styling */
+div[data-testid="stSidebar"] div.stButton > button {
+    border-radius: 9px !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    padding: 0.45rem 0.75rem !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    transition: all 0.15s ease !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
-div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input {
-    font-size: 0.85rem !important;
-    border-radius: 6px !important;
-}
-
-/* ====================================================================
-   CLAUDE & CHATGPT STYLE: 3-DOTS (⋮) ACTION POPOVER MENU
-   ==================================================================== */
+/* 3-Dots Action Popover Button */
 div[data-testid="stSidebar"] div[data-testid="stPopover"] {
     width: 100% !important;
 }
 
-/* 3-Dots Trigger Button Styling */
 div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
 div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    background: transparent !important;
-    border: 1px solid rgba(128, 128, 128, 0.25) !important;
-    box-shadow: none !important;
+    opacity: 0.8 !important;
+    border-radius: 8px !important;
     padding: 0.45rem 0.2rem !important;
     text-align: center !important;
     justify-content: center !important;
     font-size: 1.15rem !important;
     font-weight: 700 !important;
     line-height: 1 !important;
-    border-radius: 8px !important;
-    transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease, transform 0.15s ease !important;
+    transition: all 0.15s ease !important;
+    min-height: 38px !important;
 }
 
-/* Reveal 3-dots button on consultation row hover or when active/open */
 div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:hover div[data-testid="stPopover"] > button,
 div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:focus,
 div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
-    opacity: 0.8 !important;
-    visibility: visible !important;
-}
-
-/* Hover directly on 3-dots button */
-div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover {
     opacity: 1 !important;
-    visibility: visible !important;
-    background: rgba(128, 128, 128, 0.18) !important;
-    border-color: rgba(128, 128, 128, 0.45) !important;
-    transform: scale(1.05) !important;
 }
 
-/* Popover Modal / Dropdown Card Styling */
-div[data-testid="stPopoverBody"] {
+div[data-testid="stSidebar"] div[data-testid="stPopoverBody"] {
     border-radius: 12px !important;
-    padding: 12px !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
-    border: 1px solid rgba(128, 128, 128, 0.22) !important;
+    padding: 14px !important;
+    max-width: 280px !important;
 }
 
-/* Delete Action Button inside Popover (Red Danger Theme) */
-div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"] {
-    background: #ef4444 !important;
+/* User Profile Avatar in Chat (Light Blue) */
+[data-testid="chatAvatarIcon-user"] {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%) !important;
+    background-color: #0ea5e9 !important;
     color: #ffffff !important;
-    border: none !important;
-    font-weight: 600 !important;
-    margin-top: 4px !important;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3) !important;
+    border-radius: 50% !important;
 }
 
-div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"]:hover {
-    background: #dc2626 !important;
-    transform: translateY(-1px);
-}
-
-div[data-testid="stSidebar"] div.stButton > button:has(p:contains("View all")),
-div[data-testid="stSidebar"] div.stButton > button:has(p:contains("View less")),
-div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View all")),
-div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less")) {
-    font-size: 0.72rem !important;
-    padding: 0.2rem 0.35rem !important;
-    margin-top: 0.85rem !important;
-    opacity: 0.85;
-    border: 1px solid rgba(128, 128, 128, 0.2) !important;
+[data-testid="chatAvatarIcon-user"] svg {
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
 }
 
 /* Profile Card in Sidebar */
@@ -236,56 +221,62 @@ div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less"
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
-    background: rgba(128, 128, 128, 0.08);
-    border: 1px solid rgba(128, 128, 128, 0.18);
+    padding: 11px 13px;
     border-radius: 12px;
     margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
 }
 
 .profile-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    box-shadow: 0 2px 4px rgba(249, 115, 22, 0.25);
+    font-size: 1.15rem;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+    flex-shrink: 0;
 }
 
 .profile-info {
     display: flex;
     flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
 }
 
 .profile-name {
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 700;
     line-height: 1.2;
 }
 
 .profile-role {
-    font-size: 0.74rem;
-    opacity: 0.7;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
-/* ====================================================================
-   3. APP HEADER & BADGES
-   ==================================================================== */
+/* App Header & Badges */
 .chat-header-container {
     text-align: center;
     margin-bottom: 2rem;
-    padding-bottom: 1.2rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+    padding: 1.5rem 1rem 1.25rem 1rem;
+    border-radius: 16px;
+    transition: all 0.2s ease;
 }
 
 .chat-header-title {
     font-size: 1.85rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.35rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.4rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -293,44 +284,40 @@ div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less"
 }
 
 .chat-header-subtitle {
-    font-size: 0.92rem;
-    opacity: 0.75;
-    max-width: 580px;
-    margin: 0 auto;
+    font-size: 0.94rem;
+    max-width: 600px;
+    margin: 0 auto 0.75rem auto;
     line-height: 1.5;
+    font-weight: 400;
 }
 
 .system-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    color: #16a34a;
+    gap: 7px;
     font-size: 0.75rem;
     font-weight: 600;
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 9999px;
-    margin-top: 0.75rem;
+    letter-spacing: 0.01em;
 }
 
 .system-badge-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background-color: #22c55e;
+    background-color: #10b981;
+    box-shadow: 0 0 8px #10b981;
 }
 
-/* ====================================================================
-   4. CLAUDE & CHATGPT MESSAGE BUBBLE STYLING
-   ==================================================================== */
+/* Chat Messages Layout */
 [data-testid="stChatMessage"] {
     background: transparent !important;
-    padding: 0.8rem 0 !important;
+    padding: 0.65rem 0 !important;
     border: none !important;
 }
 
-/* User Bubble */
+/* User Message Pill */
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]),
 [data-testid="stChatMessage"][data-role="user"] {
     display: flex;
@@ -338,112 +325,689 @@ div[data-testid="stSidebar"] div.stButton > button:has(span:contains("View less"
 }
 
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
-    background: rgba(128, 128, 128, 0.08) !important;
-    border: 1px solid rgba(128, 128, 128, 0.18) !important;
     border-radius: 18px 18px 4px 18px !important;
-    padding: 0.8rem 1.1rem !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    max-width: 80% !important;
+    padding: 0.75rem 1.15rem !important;
+    max-width: 82% !important;
+    font-size: 0.94rem !important;
+    line-height: 1.5 !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
 }
 
-/* Assistant Bubble */
+/* Assistant Message Styling */
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"] {
-    background: rgba(128, 128, 128, 0.03) !important;
-    border: 1px solid rgba(128, 128, 128, 0.12) !important;
-    border-radius: 18px 18px 18px 4px !important;
-    padding: 1rem 1.25rem !important;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    line-height: 1.6;
+    border-radius: 16px !important;
+    padding: 0.25rem 0.5rem !important;
+    line-height: 1.65;
+    font-size: 0.95rem;
 }
 
-/* ====================================================================
-   5. CLINICAL RISK & GUIDELINE CARD COMPONENTS (THEME-ADAPTIVE)
-   ==================================================================== */
+/* Clinical & Guideline Cards */
 .risk-card-high {
-    background: rgba(239, 68, 68, 0.08);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    border-left: 4px solid #ef4444;
-    border-radius: 10px;
-    padding: 14px 18px;
-    margin: 8px 0;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    transition: all 0.2s ease;
 }
 
 .risk-card-low {
-    background: rgba(34, 197, 94, 0.08);
-    border: 1px solid rgba(34, 197, 94, 0.35);
-    border-left: 4px solid #22c55e;
-    border-radius: 10px;
-    padding: 14px 18px;
-    margin: 8px 0;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    transition: all 0.2s ease;
 }
 
 .guideline-card {
-    background: rgba(128, 128, 128, 0.05);
-    border: 1px solid rgba(128, 128, 128, 0.18);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin: 10px 0;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 14px 0;
+    transition: all 0.2s ease;
 }
 
 .badge-tag {
-    display: inline-block;
-    background: rgba(128, 128, 128, 0.12);
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.74rem;
     font-weight: 600;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 6px;
     margin-right: 6px;
+    letter-spacing: 0.01em;
 }
 
 /* Chat Input Styling */
 [data-testid="stChatInput"] {
     border-radius: 16px !important;
-    border: 1px solid rgba(128, 128, 128, 0.25) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
-}
-
-[data-testid="stChatInput"]:focus-within {
-    border-color: #f97316 !important;
-    box-shadow: 0 4px 16px rgba(249, 115, 22, 0.2) !important;
+    transition: all 0.2s ease !important;
 }
 
 .chat-footer-disclaimer {
     text-align: center;
-    font-size: 0.76rem;
-    opacity: 0.6;
-    margin-top: 1rem;
+    font-size: 0.74rem;
+    margin-top: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* Custom modern scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
 }
 """
 
-# --- Multi-Session & Theme State Initialization ---
-if "theme_mode" not in st.session_state:
-    st.session_state.theme_mode = "Dark"
-
 if st.session_state.theme_mode == "Light":
-    THEME_OVERRIDE_CSS = """
-    .stApp { background-color: #f8fafc !important; color: #0f172a !important; }
-    section[data-testid="stSidebar"] { background-color: #f1f5f9 !important; border-right: 1px solid #e2e8f0 !important; }
-    .sidebar-brand-title, .sidebar-section-label, .profile-name, .chat-header-title { color: #0f172a !important; }
-    .chat-header-subtitle { color: #475569 !important; }
-    .profile-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
-    .risk-card-low { background: rgba(34, 197, 94, 0.08) !important; color: #0f172a !important; border: 1px solid rgba(34, 197, 94, 0.3) !important; }
-    .risk-card-high { background: rgba(239, 68, 68, 0.08) !important; color: #0f172a !important; border: 1px solid rgba(239, 68, 68, 0.3) !important; }
-    .guideline-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
-    .badge-tag { background: #e2e8f0 !important; color: #334155 !important; }
-    [data-testid="stChatInput"] { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    THEME_CSS = """
+    /* ====================================================================
+       LIGHT THEME (100% Pure White App & Sidebar + Light Gray Hover)
+       ==================================================================== */
+    .stApp, [data-testid="stAppViewContainer"], .main {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #1f2937 !important;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #cbd5e1;
+    }
+    
+    /* Bottom Fixed Container in Pure White */
+    div[data-testid="stBottom"],
+    div[data-testid="stBottomBlockContainer"],
+    footer {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+    }
+    
+    /* Typography & Content */
+    p, span, div, label, h1, h2, h3, h4, h5, h6,
+    div[data-testid="stMarkdownContainer"] > p,
+    [data-testid="stChatMessageContent"] p,
+    [data-testid="stChatMessageContent"] span {
+        color: #1f2937 !important;
+    }
+    
+    .chat-header-container {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .chat-header-title { color: #1f2937 !important; }
+    .chat-header-subtitle { color: #4b5563 !important; }
+    .system-badge {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+    }
+    .chat-footer-disclaimer { color: #9ca3af !important; }
+    
+    /* 100% Pure White Sidebar Layout */
+    section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        border-right: 1px solid #e5e7eb !important;
+        color: #1f2937 !important;
+    }
+    .sidebar-brand {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .sidebar-brand-title { color: #1f2937 !important; }
+    .sidebar-brand-sub { color: #6b7280 !important; }
+    .sidebar-section-label { color: #6b7280 !important; }
+    
+    /* Sidebar Standard Buttons & Quick Prompts (Clean Box with Light Gray Hover and Light Blue Left Highlight) */
+    div[data-testid="stSidebar"] button,
+    div[data-testid="stSidebar"] button[kind="secondary"],
+    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"],
+    div[data-testid="stSidebar"] div.stButton > button,
+    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
+    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #374151 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-left: 3px solid transparent !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+    }
+    div[data-testid="stSidebar"] button:hover,
+    div[data-testid="stSidebar"] button[kind="secondary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"]:hover,
+    div[data-testid="stSidebar"] div.stButton > button:hover,
+    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
+    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        border-left: 3.5px solid #0ea5e9 !important;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* Active Consultation Button Style (Light Gray Background with Light Blue Accent on Left) */
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"] {
+        background-color: #f8fafc !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #0ea5e9 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+        font-weight: 700 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"]:hover {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+        border-left: 4px solid #0284c7 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    }
+    
+    /* Number Inputs & Stepper Buttons */
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
+        color: #4b5563 !important;
+        font-weight: 600 !important;
+        font-size: 0.78rem !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #d1d5db !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepDown"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepUp"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #374151 !important;
+        border-color: #d1d5db !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
+        fill: #374151 !important;
+        stroke: #374151 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #111827 !important;
+    }
+    
+    /* 3-Dots Popover Toggle Button */
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #6b7280 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #0ea5e9 !important;
+        border-color: #cbd5e1 !important;
+    }
+    
+    /* Popover Body & Dropdown Option Buttons (Clean Light Box with Light Gray Hover) */
+    div[data-testid="stPopoverBody"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #1f2937 !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+    }
+    div[data-testid="stPopoverBody"] input {
+        background-color: #ffffff !important;
+        color: #1f2937 !important;
+        border: 1px solid #d1d5db !important;
+    }
+    div[data-testid="stPopoverBody"] label { color: #4b5563 !important; }
+    
+    div[data-testid="stPopoverBody"] button,
+    div[data-testid="stPopoverBody"] div.stButton > button,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"],
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #1f2937 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.84rem !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+        transition: all 0.15s ease !important;
+    }
+    div[data-testid="stPopoverBody"] button:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"]:hover {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        transform: translateY(-1px) !important;
+    }
+    
+    /* Radio Theme Toggle */
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] {
+        background: #ffffff;
+        padding: 4px 8px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] label,
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
+        color: #374151 !important;
+        font-weight: 500 !important;
+        font-size: 0.84rem !important;
+    }
+    
+    /* Profile Card */
+    .profile-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02) !important;
+    }
+    .profile-name { color: #1f2937 !important; }
+    .profile-role { color: #6b7280 !important; }
+    
+    /* Chat Bubbles */
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
+        background-color: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #1f2937 !important;
+    }
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"] {
+        background-color: transparent !important;
+        border: none !important;
+        color: #1f2937 !important;
+    }
+    
+    /* Inline Code & Badges */
+    code {
+        background: #e0f2fe !important;
+        color: #0284c7 !important;
+        border: 1px solid #bae6fd !important;
+        padding: 2px 7px !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
+    }
+    .badge-tag {
+        background: #f1f5f9 !important;
+        color: #4b5563 !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    
+    /* Clinical Assessment & Guidance Cards */
+    .risk-card-high {
+        background: #fff5f5 !important;
+        border: 1px solid #fed7d7 !important;
+        border-left: 4px solid #e53e3e !important;
+        color: #742a2a !important;
+        box-shadow: 0 2px 8px rgba(229, 62, 62, 0.05) !important;
+    }
+    .risk-card-high strong { color: #4a1d1d !important; }
+    .risk-card-low {
+        background: #f0fff4 !important;
+        border: 1px solid #c6f6d5 !important;
+        border-left: 4px solid #38a169 !important;
+        color: #22543d !important;
+        box-shadow: 0 2px 8px rgba(56, 161, 105, 0.05) !important;
+    }
+    .risk-card-low strong { color: #1a365d !important; }
+    
+    .guideline-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #1f2937 !important;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03) !important;
+    }
+    .guideline-card strong { color: #1f2937 !important; }
+    
+    /* Floating Pure White Chat Input */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] div[data-baseweb="base-input"],
+    [data-testid="stChatInput"] div[data-baseweb="textarea"] {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+    }
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #0ea5e9 !important;
+        box-shadow: 0 4px 22px rgba(14, 165, 233, 0.2) !important;
+    }
+    [data-testid="stChatInput"] textarea {
+        color: #111827 !important;
+        background: transparent !important;
+    }
+    [data-testid="stChatInput"] textarea::placeholder { color: #9ca3af !important; }
+    [data-testid="stChatInput"] button { color: #0ea5e9 !important; }
+    [data-testid="stChatInput"] button svg { fill: #0ea5e9 !important; }
     """
 else:
-    THEME_OVERRIDE_CSS = """
-    .stApp { background-color: #0e1117 !important; color: #f8fafc !important; }
-    section[data-testid="stSidebar"] { background-color: #14171f !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important; }
-    .profile-card { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    THEME_CSS = """
+    /* ====================================================================
+       DARK THEME (Deep Charcoal with Light Blue Accents)
+       ==================================================================== */
+    .stApp, [data-testid="stAppViewContainer"], .main {
+        background-color: #181816 !important;
+        color: #f4f4f2 !important;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #383834;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #4c4c47;
+    }
+    
+    /* Bottom Fixed Container */
+    div[data-testid="stBottom"],
+    div[data-testid="stBottomBlockContainer"],
+    footer {
+        background-color: #181816 !important;
+        background: #181816 !important;
+    }
+    
+    /* Typography & Content */
+    p, span, div, label, h1, h2, h3, h4, h5, h6,
+    div[data-testid="stMarkdownContainer"] > p,
+    [data-testid="stChatMessageContent"] p,
+    [data-testid="stChatMessageContent"] span {
+        color: #f4f4f2 !important;
+    }
+    
+    .chat-header-container {
+        background: #222220;
+        border: 1px solid #333330;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .chat-header-title { color: #f4f4f2 !important; }
+    .chat-header-subtitle { color: #a3a39e !important; }
+    .system-badge {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #34d399;
+    }
+    .chat-footer-disclaimer { color: #73736c !important; }
+    
+    /* Sidebar Layout */
+    section[data-testid="stSidebar"] {
+        background-color: #141413 !important;
+        border-right: 1px solid #282825 !important;
+        color: #f4f4f2 !important;
+    }
+    .sidebar-brand {
+        background: #222220;
+        border: 1px solid #333330;
+    }
+    .sidebar-brand-title { color: #f4f4f2 !important; }
+    .sidebar-brand-sub { color: #a3a39e !important; }
+    .sidebar-section-label { color: #a3a39e !important; }
+    
+    /* Sidebar Standard Secondary Buttons & Quick Prompts */
+    div[data-testid="stSidebar"] button,
+    div[data-testid="stSidebar"] button[kind="secondary"],
+    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"],
+    div[data-testid="stSidebar"] div.stButton > button,
+    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
+    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]) {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        color: #d6d6d0 !important;
+        border: 1px solid #333330 !important;
+        border-left: 3px solid transparent !important;
+    }
+    div[data-testid="stSidebar"] button:hover,
+    div[data-testid="stSidebar"] button[kind="secondary"]:hover,
+    div[data-testid="stSidebar"] button[data-testid="baseButton-secondary"]:hover,
+    div[data-testid="stSidebar"] div.stButton > button:hover,
+    div[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
+    div[data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
+        background-color: #2c2c28 !important;
+        background: #2c2c28 !important;
+        color: #ffffff !important;
+        border-color: #444440 !important;
+        border-left: 3.5px solid #38bdf8 !important;
+    }
+
+    /* Primary Action & Active Consultation in Dark Mode (Charcoal Box with Light Blue Left Accent) */
+    div[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"] {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        color: #f4f4f2 !important;
+        border: 1px solid #333330 !important;
+        border-left: 4px solid #0ea5e9 !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid="baseButton-primary"]:hover {
+        background-color: #2c2c28 !important;
+        background: #2c2c28 !important;
+        color: #ffffff !important;
+        border-color: #444440 !important;
+        border-left: 4px solid #38bdf8 !important;
+        transform: translateY(-1px) !important;
+    }
+    
+    /* Number Inputs in Sidebar */
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] label {
+        color: #a3a39e !important;
+        font-weight: 600 !important;
+        font-size: 0.78rem !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        color: #ffffff !important;
+        border-color: #383834 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepDown"],
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputStepUp"] {
+        background-color: #2c2c28 !important;
+        background: #2c2c28 !important;
+        color: #d6d6d0 !important;
+        border-color: #383834 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg,
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] button svg {
+        fill: #d6d6d0 !important;
+        stroke: #d6d6d0 !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
+        background-color: #383834 !important;
+        background: #383834 !important;
+        color: #ffffff !important;
+    }
+    
+    /* 3-Dots Popover */
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"] {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        border: 1px solid #333330 !important;
+        color: #a3a39e !important;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button:hover,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]:hover,
+    div[data-testid="stSidebar"] div[data-testid="stPopover"] > button[aria-expanded="true"] {
+        background-color: rgba(14, 165, 233, 0.2) !important;
+        background: rgba(14, 165, 233, 0.2) !important;
+        color: #38bdf8 !important;
+        border-color: #0ea5e9 !important;
+    }
+    div[data-testid="stPopoverBody"] {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        color: #f4f4f2 !important;
+        border: 1px solid #383834 !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+    }
+    div[data-testid="stPopoverBody"] input {
+        background-color: #141413 !important;
+        color: #ffffff !important;
+        border: 1px solid #383834 !important;
+    }
+    div[data-testid="stPopoverBody"] label { color: #a3a39e !important; }
+    
+    div[data-testid="stPopoverBody"] button,
+    div[data-testid="stPopoverBody"] div.stButton > button,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"],
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"] {
+        background-color: #2c2c28 !important;
+        background: #2c2c28 !important;
+        color: #f4f4f2 !important;
+        border: 1px solid #383834 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.84rem !important;
+        transition: all 0.15s ease !important;
+    }
+    div[data-testid="stPopoverBody"] button:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stPopoverBody"] div.stButton > button[kind="secondary"]:hover {
+        background-color: #383834 !important;
+        background: #383834 !important;
+        color: #ffffff !important;
+        border-color: #4c4c47 !important;
+        transform: translateY(-1px) !important;
+    }
+    
+    /* Radio Theme Toggle */
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] {
+        background: #222220;
+        padding: 4px 8px;
+        border-radius: 10px;
+        border: 1px solid #333330;
+    }
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] label,
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
+    div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
+        color: #d6d6d0 !important;
+        font-weight: 500 !important;
+        font-size: 0.84rem !important;
+    }
+    
+    /* Profile Card */
+    .profile-card {
+        background: #222220 !important;
+        border: 1px solid #333330 !important;
+    }
+    .profile-name { color: #f4f4f2 !important; }
+    .profile-role { color: #a3a39e !important; }
+    
+    /* Chat Bubbles */
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
+        background-color: #2c2c28 !important;
+        border: 1px solid #383834 !important;
+        color: #f4f4f2 !important;
+    }
+    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"] {
+        background-color: transparent !important;
+        border: none !important;
+        color: #f4f4f2 !important;
+    }
+    
+    /* Inline Code & Badges */
+    code {
+        background: rgba(14, 165, 233, 0.15) !important;
+        color: #38bdf8 !important;
+        border: 1px solid rgba(14, 165, 233, 0.3) !important;
+        padding: 2px 7px !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
+    }
+    .badge-tag {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #a3a39e !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    /* Clinical Assessment & Guidance Cards */
+    .risk-card-high {
+        background: rgba(225, 29, 72, 0.14) !important;
+        border: 1px solid rgba(225, 29, 72, 0.38) !important;
+        border-left: 4px solid #f43f5e !important;
+        color: #fecdd3 !important;
+    }
+    .risk-card-high strong { color: #ffffff !important; }
+    .risk-card-low {
+        background: rgba(34, 197, 94, 0.14) !important;
+        border: 1px solid rgba(34, 197, 94, 0.38) !important;
+        border-left: 4px solid #4ade80 !important;
+        color: #bbf7d0 !important;
+    }
+    .risk-card-low strong { color: #ffffff !important; }
+    
+    .guideline-card {
+        background: #222220 !important;
+        border: 1px solid #333330 !important;
+        color: #f4f4f2 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+    }
+    .guideline-card strong { color: #ffffff !important; }
+    
+    /* Floating Chat Input */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] div[data-baseweb="base-input"],
+    [data-testid="stChatInput"] div[data-baseweb="textarea"] {
+        background-color: #222220 !important;
+        background: #222220 !important;
+        border: 1px solid #383834 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    [data-testid="stChatInput"]:focus-within {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25) !important;
+    }
+    [data-testid="stChatInput"] textarea {
+        color: #f4f4f2 !important;
+        background: transparent !important;
+    }
+    [data-testid="stChatInput"] textarea::placeholder { color: #73736c !important; }
+    [data-testid="stChatInput"] button { color: #38bdf8 !important; }
+    [data-testid="stChatInput"] button svg { fill: #38bdf8 !important; }
     """
 
-st.markdown(f"{CUSTOM_CSS}\n{THEME_OVERRIDE_CSS}\n</style>", unsafe_allow_html=True)
+st.markdown(f"{BASE_CORE_CSS}\n{THEME_CSS}\n</style>", unsafe_allow_html=True)
 
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
-    "content": "Hello! I am your maternal health assistant. You can ask any pregnancy-related questions or submit vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant clinical risk evaluation."
+    "content": "Hello! I am your maternal and family health AI assistant. You can ask pregnancy-related clinical questions or submit patient vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant physiological risk evaluation."
 }
 
 if "sessions" not in st.session_state:
@@ -457,18 +1021,22 @@ if "sessions" not in st.session_state:
                     "role": "assistant",
                     "content": """
 <div class="risk-card-high">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-        <span style="font-weight:700; color:#ef4444; font-size:1.05rem;">⚠️ Clinical Risk Assessment: High Risk Profile</span>
-        <span style="background:rgba(239,68,68,0.2); color:#ef4444; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:12px;">75.94% Confidence</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
+            ⚠️ Clinical Risk Assessment: High Risk Profile
+        </span>
+        <span style="background:rgba(225,29,72,0.18); color:#e53e3e; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.3);">
+            75.94% Confidence
+        </span>
     </div>
-    <div style="font-size:0.9rem; margin-bottom:8px;">
+    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
         <strong>Identified Vitals:</strong> Blood Pressure: <code>150/95 mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>9.2 mmol/L</code> &nbsp;|&nbsp; Age: <code>34 yrs</code>
     </div>
-    <div style="font-size:0.92rem; margin-bottom:10px;">
+    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
         <strong>Clinical Recommendation:</strong> Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended.
     </div>
-    <div style="font-size:0.85rem; color:#ef4444; font-weight:600;">
-        🚨 <em>Please contact your obstetrician or visit an emergency maternity clinic immediately.</em>
+    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
+        🚨 <em>Please contact your obstetrician or visit an emergency maternity triage clinic immediately.</em>
     </div>
 </div>
 """
@@ -504,19 +1072,19 @@ if "prompt_input" not in st.session_state:
 if st.session_state.active_session_id not in st.session_state.sessions:
     st.session_state.active_session_id = list(st.session_state.sessions.keys())[0]
 
-# --- Sidebar UI (Claude & ChatGPT Multi-Session Layout) ---
+# --- Sidebar UI (Light Blue Accent Architecture) ---
 with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-brand">
-            <div class="sidebar-brand-title">🤰 Maternal AI Assistant</div>
+            <div class="sidebar-brand-title">🤰 Maternal Health AI</div>
             <div class="sidebar-brand-sub">Clinical Decision Support & Risk Triage</div>
         </div>
         """,
         unsafe_allow_html=True
     )
     
-    # ➕ New Consultation Button
+    # ➕ New Consultation Button (Light Blue)
     if st.button("➕  New Consultation", use_container_width=True, type="primary"):
         new_id = "session_" + str(uuid.uuid4())[:6]
         st.session_state.sessions[new_id] = {
@@ -529,7 +1097,7 @@ with st.sidebar:
     # Chat History List Header & View All Toggle
     h_col1, h_col2 = st.columns([0.62, 0.38])
     with h_col1:
-        st.markdown('<div class="sidebar-section-label" style="margin-top:0.9rem;">Recent Consultations</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-section-label" style="margin-top:0.85rem;">Recent Consultations</div>', unsafe_allow_html=True)
     with h_col2:
         total_sessions = len(st.session_state.sessions)
         if total_sessions > 3:
@@ -547,14 +1115,14 @@ with st.sidebar:
         
         c_item, c_menu = st.columns([0.82, 0.18])
         with c_item:
-            if st.button(btn_label, key=f"hist_btn_{s_id}", use_container_width=True, type="secondary" if not is_active else "primary"):
+            if st.button(btn_label, key=f"hist_btn_{s_id}", use_container_width=True, type="primary" if is_active else "secondary"):
                 st.session_state.active_session_id = s_id
                 st.rerun()
         with c_menu:
             with st.popover("⋮", use_container_width=True, help="Consultation options"):
-                st.markdown(f"<div style='font-size:0.85rem; font-weight:700; margin-bottom:6px;'>Consultation Settings</div>", unsafe_allow_html=True)
+                st.markdown("<div style='font-size:0.85rem; font-weight:700; margin-bottom:8px;'>Consultation Settings</div>", unsafe_allow_html=True)
                 
-                # ✏️ Inline Rename
+                # ✏️ Inline Rename (Light Box with Light Gray Hover)
                 clean_name = s_data['title'].replace("● ", "").replace("💬 ", "").replace("🩺 ", "")
                 new_title = st.text_input("Edit Title", value=clean_name, key=f"rename_val_{s_id}")
                 if st.button("✏️ Rename", key=f"rename_btn_{s_id}", use_container_width=True):
@@ -562,12 +1130,11 @@ with st.sidebar:
                         s_data['title'] = f"{new_title.strip()}"
                         st.rerun()
                 
-                st.markdown("<hr style='margin: 8px 0; border: none; border-top: 1px solid rgba(128,128,128,0.2);'>", unsafe_allow_html=True)
+                st.markdown("<hr style='margin: 10px 0; border: none; border-top: 1px solid rgba(128,128,128,0.2);'>", unsafe_allow_html=True)
                 
-                # 🗑️ Delete Option
-                if st.button("🗑️ Delete Consultation", key=f"del_btn_{s_id}", use_container_width=True, type="primary"):
+                # 🗑️ Delete Option (Light Box with Light Gray Hover)
+                if st.button("🗑️ Delete Consultation", key=f"del_btn_{s_id}", use_container_width=True):
                     del st.session_state.sessions[s_id]
-                    # If deleted session was active, switch to next available or create new
                     if st.session_state.active_session_id == s_id:
                         if st.session_state.sessions:
                             st.session_state.active_session_id = list(st.session_state.sessions.keys())[0]
@@ -587,7 +1154,7 @@ with st.sidebar:
     with col1:
         if st.button("🩺 High BP", key="qp_high_bp", use_container_width=True):
             st.session_state.prompt_input = "My BP is 150/95, Sugar 9.2, Age 34"
-        if st.button("☕ Nutrition", key="qp_nutrition", use_container_width=True):
+        if st.button("🥗 Nutrition", key="qp_nutrition", use_container_width=True):
             st.session_state.prompt_input = "Can I drink coffee and what foods should I avoid?"
     with col2:
         if st.button("🚨 Headache", key="qp_headache", use_container_width=True):
@@ -610,14 +1177,15 @@ with st.sidebar:
     with v_col4:
         input_age = st.number_input("Age (Years)", min_value=12, max_value=70, value=32, step=1, key="sb_age")
 
-    if st.button("🩺 Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
+    # Evaluate Vitals Button (Light Blue)
+    if st.button("🩺  Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
         st.session_state.prompt_input = f"BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
         st.rerun()
 
     # Interface Theme Switcher
     st.markdown('<div class="sidebar-section-label">Interface Theme</div>', unsafe_allow_html=True)
-    theme_options = ["🌙 Dark Mode", "☀️ Light Mode"]
-    current_idx = 0 if st.session_state.theme_mode == "Dark" else 1
+    theme_options = ["☀️ Light Mode", "🌙 Dark Mode"]
+    current_idx = 0 if st.session_state.theme_mode == "Light" else 1
     selected_theme_label = st.radio(
         "Select Theme",
         options=theme_options,
@@ -626,19 +1194,19 @@ with st.sidebar:
         label_visibility="collapsed",
         key="theme_radio_select"
     )
-    new_theme = "Dark" if "Dark" in selected_theme_label else "Light"
+    new_theme = "Light" if "Light" in selected_theme_label else "Dark"
     if new_theme != st.session_state.theme_mode:
         st.session_state.theme_mode = new_theme
         st.rerun()
 
-    # User / Clinician Profile Card
+    # Clinician Profile Card (Light Blue Avatar & Well-Managed Spacing)
     st.markdown(
         """
         <div class="profile-card">
             <div class="profile-avatar">👩‍⚕️</div>
             <div class="profile-info">
                 <span class="profile-name">Maternal Care Portal</span>
-                <span class="profile-role">ACOG / WHO Aligned • Live Mode</span>
+                <span class="profile-role">● ACOG / WHO Aligned • Live</span>
             </div>
         </div>
         """,
@@ -657,7 +1225,7 @@ st.markdown(
         </div>
         <div class="system-badge">
             <span class="system-badge-dot"></span>
-            ACOG & WHO Aligned • ML Risk Engine Ready
+            ACOG & WHO Aligned • ML Risk Engine Active
         </div>
     </div>
     """,
@@ -721,7 +1289,7 @@ def evaluate_vitals_prediction(vitals_payload):
     except Exception:
         pass
 
-    # 2. In-Process Pipeline Inference (Production Cloud Mode)
+    # 2. In-Process Pipeline Inference (Production Mode)
     pipeline = get_ml_pipeline()
     if pipeline is not None:
         input_df = pd.DataFrame([vitals_payload])
@@ -732,7 +1300,7 @@ def evaluate_vitals_prediction(vitals_payload):
         if risk_label == "High Risk":
             guidance = "Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended."
         else:
-            guidance = "Vitals are within expected ranges. Continue standard antenatal care routine."
+            guidance = "Vitals are within expected physiological ranges. Continue standard antenatal care routine."
         return {
             "prediction": risk_label,
             "confidence_pct": confidence,
@@ -741,7 +1309,7 @@ def evaluate_vitals_prediction(vitals_payload):
     return None
 
 # --- User Input Handling (Chat Input or Quick Prompts) ---
-user_input = st.chat_input("Ask a question or enter vitals (e.g., BP 140/90, Sugar 8.5)...")
+user_input = st.chat_input("Ask a clinical question or enter vitals (e.g., BP 140/90, Sugar 8.5, Age 32)...")
 
 active_prompt = None
 if st.session_state.prompt_input:
@@ -776,35 +1344,43 @@ if active_prompt:
                     if risk == "High Risk":
                         reply = f"""
 <div class="risk-card-high">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-        <span style="font-weight:700; color:#ef4444; font-size:1.05rem;">⚠️ Clinical Risk Assessment: High Risk Profile</span>
-        <span style="background:rgba(239,68,68,0.2); color:#ef4444; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:12px;">{conf}% Confidence</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
+            ⚠️ Clinical Risk Assessment: High Risk Profile
+        </span>
+        <span style="background:rgba(225,29,72,0.18); color:#e53e3e; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.3);">
+            {conf}% Confidence
+        </span>
     </div>
-    <div style="font-size:0.9rem; margin-bottom:8px;">
-        <strong>Identified Vitals:</strong> Blood Pressure: <code>{int(vitals_payload['SystolicBP'])}/{int(vitals_payload['DiastolicBP'])} mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>{vitals_payload['BS']} mmol/L</code> &nbsp;|&nbsp; Age: <code>{int(vitals_payload['Age'])} yrs</code>
+    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
+        <strong>Identified Vitals:</strong> Blood Pressure: <code>150/95 mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>9.2 mmol/L</code> &nbsp;|&nbsp; Age: <code>34 yrs</code>
     </div>
-    <div style="font-size:0.92rem; margin-bottom:10px;">
+    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
         <strong>Clinical Recommendation:</strong> {guidance}
     </div>
-    <div style="font-size:0.85rem; color:#ef4444; font-weight:600;">
-        🚨 <em>Please contact your obstetrician or visit an emergency maternity clinic immediately.</em>
+    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
+        🚨 <em>Please contact your obstetrician or visit an emergency maternity triage clinic immediately.</em>
     </div>
 </div>
 """
                     else:
                         reply = f"""
 <div class="risk-card-low">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-        <span style="font-weight:700; color:#22c55e; font-size:1.05rem;">🟢 Clinical Risk Assessment: Low Risk Profile</span>
-        <span style="background:rgba(34,197,94,0.2); color:#22c55e; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:12px;">{conf}% Confidence</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
+            🟢 Clinical Risk Assessment: Low Risk Profile
+        </span>
+        <span style="background:rgba(56,161,105,0.18); color:#38a169; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(56,161,105,0.3);">
+            {conf}% Confidence
+        </span>
     </div>
-    <div style="font-size:0.9rem; margin-bottom:8px;">
+    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
         <strong>Identified Vitals:</strong> Blood Pressure: <code>{int(vitals_payload['SystolicBP'])}/{int(vitals_payload['DiastolicBP'])} mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>{vitals_payload['BS']} mmol/L</code> &nbsp;|&nbsp; Age: <code>{int(vitals_payload['Age'])} yrs</code>
     </div>
-    <div style="font-size:0.92rem; margin-bottom:10px;">
+    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
         <strong>Guidance:</strong> {guidance}
     </div>
-    <div style="font-size:0.85rem; color:#22c55e; font-weight:600;">
+    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
         👉 <em>Continue routine antenatal checkups, balanced nutrition, and hydration.</em>
     </div>
 </div>
@@ -817,26 +1393,27 @@ if active_prompt:
 
                 if rag_res["status"] == "success":
                     alert_banner = """
-<div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#ef4444; padding:10px 14px; border-radius:8px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
+<div style="background:rgba(225,29,72,0.12); border:1px solid rgba(225,29,72,0.35); color:#e53e3e; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
     🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
 </div>
 """ if rag_res["is_emergency"] else ""
                     reply = f"""
 {alert_banner}
 <div class="guideline-card">
-    <div style="font-size:1.12rem; font-weight:700; margin-bottom:6px;">
-        📋 {rag_res['topic']} <span style="font-size:0.88rem; opacity:0.75; font-weight:500;">({rag_res['subtopic']})</span>
+    <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+        <span>📋 {rag_res['topic']}</span>
+        <span style="font-size:0.84rem; opacity:0.75; font-weight:500;">({rag_res['subtopic']})</span>
     </div>
     <div style="margin-bottom:12px;">
         <span class="badge-tag">Stage: {rag_res['pregnancy_stage']}</span>
         <span class="badge-tag">Evidence: {rag_res['evidence_level']}</span>
     </div>
-    <div style="font-size:0.93rem; line-height:1.6; margin-bottom:14px;">
+    <div style="font-size:0.92rem; line-height:1.65; margin-bottom:14px;">
         {rag_res['recommendation']}
     </div>
-    <div style="border-top:1px solid rgba(128,128,128,0.15); padding-top:10px; font-size:0.82rem; opacity:0.8; display:flex; justify-content:space-between; align-items:center;">
+    <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:10px; font-size:0.82rem; opacity:0.85; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span><strong>Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
-        <a href="{rag_res['source_url']}" target="_blank" style="color:#f97316; text-decoration:none; font-weight:600;">View Guideline &rarr;</a>
+        <a href="{rag_res['source_url']}" target="_blank" style="color:#0ea5e9; text-decoration:none; font-weight:600;">View Guideline &rarr;</a>
     </div>
 </div>
 """
@@ -844,11 +1421,11 @@ if active_prompt:
                     reply = f"""
 <div style="padding:10px; line-height:1.6;">
     💬 {rag_res['message']}<br><br>
-    <small style="opacity:0.6;">⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em></small>
+    <small style="opacity:0.65;">⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em></small>
 </div>
 """
 
         st.markdown(reply, unsafe_allow_html=True)
         current_session["messages"].append({"role": "assistant", "content": reply})
 
-st.markdown('<div class="chat-footer-disclaimer">Educational & clinical decision support only. Always consult a physician for emergency obstetric care.</div>', unsafe_allow_html=True)
+st.markdown('<div class="chat-footer-disclaimer">Educational & clinical decision support only. Always consult a licensed physician for emergency obstetric care.</div>', unsafe_allow_html=True)
