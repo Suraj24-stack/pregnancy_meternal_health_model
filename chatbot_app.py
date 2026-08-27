@@ -946,51 +946,203 @@ else:
         border-color: rgba(56, 189, 248, 0.4) !important;
     }
     
-    /* Popover Body, BaseWeb Dropdown Menus & Top-Right Streamlit Menu */
-    div[data-testid="stPopoverBody"],
+    /* ====================================================================
+       STREAMLIT HEADER, TOOLBAR & TOP-RIGHT 3-DOTS BUTTON
+       ==================================================================== */
+    header[data-testid="stHeader"],
+    [data-testid="stHeader"],
+    div[data-testid="stToolbar"],
+    div[data-testid="stDecoration"] {
+        background-color: transparent !important;
+        background: transparent !important;
+    }
+    
+    button[data-testid="baseButton-header"],
+    button[data-testid="stBaseButton-header"],
+    [data-testid="stHeader"] button,
+    div[data-testid="stMainMenu"] > button,
+    button[data-testid="stToolbarActionButton"] {
+        background-color: #222225 !important;
+        background: #222225 !important;
+        color: #a1a1aa !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 8px !important;
+        transition: all 0.15s ease !important;
+    }
+    button[data-testid="baseButton-header"]:hover,
+    button[data-testid="stBaseButton-header"]:hover,
+    [data-testid="stHeader"] button:hover,
+    div[data-testid="stMainMenu"] > button:hover,
+    button[data-testid="stToolbarActionButton"]:hover {
+        background-color: #2f2f34 !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    div[data-testid="stStatusWidget"] {
+        background-color: #222225 !important;
+        color: #f4f4f5 !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 8px !important;
+    }
+
+    /* ====================================================================
+       BASEWEB POPOVERS, DROPDOWNS & STREAMLIT MAIN MENU (100% Comprehensive Dark Theme)
+       ==================================================================== */
     div[data-baseweb="popover"],
     div[data-baseweb="popover"] > div,
+    div[data-baseweb="popover"] > div > div,
+    div[data-baseweb="popover"] div,
+    div[data-baseweb="popover"] ul,
+    div[data-baseweb="popover"] ul[data-baseweb="menu"],
+    div[data-baseweb="popover"] ul[role="menu"],
+    div[data-baseweb="popover"] [data-testid*="MainMenu"],
+    div[data-baseweb="popover"] [data-testid*="main-menu"],
+    [data-testid="stMainMenuPopover"],
+    [data-testid="stMainMenuPopover"] > div,
+    [data-testid="stMainMenuPopover"] div,
+    [data-testid="stMainMenuPopover"] ul,
     div[data-baseweb="menu"],
-    ul[role="menu"],
     ul[data-baseweb="menu"],
-    div[data-testid="stMainMenu"] div[data-baseweb="popover"],
-    div[data-testid="stMainMenu"] ul[role="menu"] {
+    ul[role="menu"],
+    [data-testid="main-menu-list"],
+    div[data-testid="stPopoverBody"] {
         background-color: #222225 !important;
         background: #222225 !important;
         color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
     }
     
+    div[data-baseweb="popover"] > div,
+    [data-testid="stMainMenuPopover"] > div {
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
+        overflow: hidden !important;
+    }
+
+    /* Search / Filter Input inside Top-Right Main Menu Popover */
+    div[data-baseweb="popover"] input,
+    div[data-baseweb="popover"] div[data-baseweb="input"],
+    div[data-baseweb="popover"] div[data-baseweb="base-input"],
+    div[data-baseweb="popover"] [data-baseweb="input"] *,
+    div[data-baseweb="popover"] [data-baseweb="base-input"] *,
+    [data-testid="stMainMenuPopover"] input,
+    [data-testid="stMainMenuPopover"] div[data-baseweb="input"],
+    [data-testid="stMainMenuPopover"] div[data-baseweb="base-input"],
+    [data-testid="stMainMenuPopover"] [data-baseweb="input"] *,
+    [data-testid="stMainMenuPopover"] [data-baseweb="base-input"] * {
+        background-color: #18181b !important;
+        background: #18181b !important;
+        color: #f4f4f5 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        border-radius: 8px !important;
+    }
+
+    div[data-baseweb="popover"] input::placeholder,
+    [data-testid="stMainMenuPopover"] input::placeholder {
+        color: #71717a !important;
+    }
+
+    /* Menu Items & List Elements inside Popovers */
+    div[data-baseweb="popover"] li,
+    div[data-baseweb="popover"] li *,
+    div[data-baseweb="popover"] li[role="menuitem"],
+    div[data-baseweb="popover"] li[data-baseweb="menu-item"],
+    div[data-baseweb="popover"] [role="option"],
+    div[data-baseweb="popover"] [role="menuitem"],
+    div[data-baseweb="popover"] [data-testid*="item"],
+    [data-testid="stMainMenuPopover"] li,
+    [data-testid="stMainMenuPopover"] li *,
     div[data-baseweb="menu"] li,
+    div[data-baseweb="menu"] li *,
     ul[role="menu"] li,
-    li[role="menuitem"],
-    div[data-baseweb="menu"] [role="option"],
-    div[data-baseweb="menu"] [role="menuitem"] {
+    ul[role="menu"] li * {
         background-color: transparent !important;
+        background: transparent !important;
         color: #f4f4f5 !important;
     }
 
+    div[data-baseweb="popover"] li,
+    div[data-baseweb="popover"] li[role="menuitem"],
+    [data-testid="stMainMenuPopover"] li,
+    div[data-baseweb="menu"] li,
+    ul[role="menu"] li {
+        padding: 8px 14px !important;
+        transition: all 0.15s ease !important;
+    }
+
+    /* Hover States for Menu Items */
+    div[data-baseweb="popover"] li:hover,
+    div[data-baseweb="popover"] li:hover *,
+    div[data-baseweb="popover"] li[role="menuitem"]:hover,
+    div[data-baseweb="popover"] li[role="menuitem"]:hover *,
+    div[data-baseweb="popover"] li[data-baseweb="menu-item"]:hover,
+    div[data-baseweb="popover"] [role="option"]:hover,
+    div[data-baseweb="popover"] [role="menuitem"]:hover,
+    div[data-baseweb="popover"] li[aria-selected="true"],
+    div[data-baseweb="popover"] li[aria-selected="true"] *,
+    [data-testid="stMainMenuPopover"] li:hover,
+    [data-testid="stMainMenuPopover"] li:hover *,
     div[data-baseweb="menu"] li:hover,
+    div[data-baseweb="menu"] li:hover *,
     ul[role="menu"] li:hover,
-    li[role="menuitem"]:hover,
-    div[data-baseweb="menu"] [role="option"]:hover,
-    div[data-baseweb="menu"] [role="menuitem"]:hover,
-    div[data-baseweb="menu"] li[aria-selected="true"],
-    ul[role="menu"] li[aria-selected="true"] {
+    ul[role="menu"] li:hover * {
         background-color: #2f2f34 !important;
         background: #2f2f34 !important;
         color: #ffffff !important;
     }
 
-    div[data-baseweb="menu"] li span,
-    ul[role="menu"] li span,
-    div[data-baseweb="menu"] li p,
-    ul[role="menu"] li p {
-        color: inherit !important;
+    /* Typography inside Popover */
+    div[data-baseweb="popover"] span,
+    div[data-baseweb="popover"] p,
+    div[data-baseweb="popover"] div,
+    [data-testid="stMainMenuPopover"] span,
+    [data-testid="stMainMenuPopover"] p {
+        color: #f4f4f5 !important;
     }
 
-    /* Tooltips on Hover (e.g. Consultation options) */
+    div[data-baseweb="popover"] li:hover span,
+    div[data-baseweb="popover"] li:hover p,
+    div[data-baseweb="popover"] li:hover div,
+    [data-testid="stMainMenuPopover"] li:hover span,
+    [data-testid="stMainMenuPopover"] li:hover p {
+        color: #ffffff !important;
+    }
+
+    /* Footer branding text like "Made with Streamlit v1.62.0" */
+    div[data-baseweb="popover"] li:last-child span,
+    div[data-baseweb="popover"] li[disabled] span,
+    [data-testid="stMainMenuPopover"] li:last-child span {
+        color: #a1a1aa !important;
+    }
+
+    div[data-baseweb="popover"] svg,
+    [data-testid="stMainMenuPopover"] svg,
+    div[data-baseweb="menu"] svg,
+    ul[role="menu"] svg {
+        fill: #a1a1aa !important;
+        stroke: #a1a1aa !important;
+    }
+    div[data-baseweb="popover"] li:hover svg,
+    [data-testid="stMainMenuPopover"] li:hover svg,
+    div[data-baseweb="menu"] li:hover svg,
+    ul[role="menu"] li:hover svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+    }
+
+    div[data-baseweb="popover"] hr,
+    div[data-baseweb="popover"] div[role="separator"],
+    div[data-baseweb="menu"] hr,
+    ul[role="menu"] hr,
+    div[role="separator"],
+    div[data-baseweb="menu"] [role="separator"] {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        margin: 4px 0 !important;
+    }
+
+    /* Tooltips on Hover */
     div[data-testid="stTooltipContent"],
     div[data-baseweb="tooltip"],
     div[data-baseweb="tooltip"] > div {
@@ -999,31 +1151,161 @@ else:
         color: #f4f4f5 !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+        border-radius: 8px !important;
         font-size: 0.78rem !important;
     }
     div[data-testid="stTooltipContent"] p,
     div[data-testid="stTooltipContent"] span {
         color: #f4f4f5 !important;
     }
-    
-    /* Top-Right Header 3-Dots Button */
-    button[data-testid="baseButton-header"],
-    button[data-testid="stBaseButton-header"],
-    [data-testid="stHeader"] button,
-    div[data-testid="stMainMenu"] > button {
+
+    /* ====================================================================
+       STREAMLIT MODALS, SETTINGS DIALOGS & PAGES
+       ==================================================================== */
+    div[data-baseweb="backdrop"] {
+        background-color: rgba(0, 0, 0, 0.75) !important;
+        backdrop-filter: blur(5px) !important;
+    }
+
+    div[data-baseweb="modal"],
+    div[data-baseweb="modal-container"],
+    div[data-baseweb="modal-body"],
+    div[data-testid="stModal"],
+    div[data-testid="stDialog"],
+    section[role="dialog"],
+    div[role="dialog"],
+    div[data-testid="stModal"] > div {
         background-color: #222225 !important;
         background: #222225 !important;
+        color: #f4f4f5 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+
+    div[data-baseweb="modal"] > div,
+    div[data-testid="stModal"] > div:first-child,
+    div[data-testid="stDialog"] > div:first-child,
+    section[role="dialog"] {
+        background-color: #222225 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    div[data-baseweb="modal"] h1,
+    div[data-baseweb="modal"] h2,
+    div[data-baseweb="modal"] h3,
+    div[data-baseweb="modal"] h4,
+    div[data-baseweb="modal"] p,
+    div[data-baseweb="modal"] span,
+    div[data-baseweb="modal"] label,
+    div[data-testid="stModal"] h1,
+    div[data-testid="stModal"] h2,
+    div[data-testid="stModal"] h3,
+    div[data-testid="stModal"] p,
+    div[data-testid="stModal"] span,
+    div[data-testid="stModal"] label,
+    div[data-testid="stDialog"] h1,
+    div[data-testid="stDialog"] h2,
+    div[data-testid="stDialog"] p,
+    div[data-testid="stDialog"] span,
+    div[data-testid="stDialog"] label {
+        color: #f4f4f5 !important;
+    }
+
+    /* Modal Close Button */
+    div[data-baseweb="modal"] button[aria-label="Close"],
+    div[data-testid="stModal"] button[aria-label="Close"],
+    div[data-testid="stDialog"] button[aria-label="Close"],
+    button[data-testid="stModalCloseButton"],
+    button[data-testid="stBaseButton-modal"] {
         color: #a1a1aa !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 6px !important;
+        transition: all 0.15s ease !important;
+    }
+    div[data-baseweb="modal"] button[aria-label="Close"]:hover,
+    div[data-testid="stModal"] button[aria-label="Close"]:hover,
+    div[data-testid="stDialog"] button[aria-label="Close"]:hover,
+    button[data-testid="stModalCloseButton"]:hover {
+        color: #ffffff !important;
+        background-color: #2f2f34 !important;
+    }
+    div[data-baseweb="modal"] button[aria-label="Close"] svg,
+    div[data-testid="stModal"] button[aria-label="Close"] svg {
+        fill: currentColor !important;
+        stroke: currentColor !important;
+    }
+
+    /* Modal Tabs (e.g. Settings dialog tabs) */
+    div[data-baseweb="modal"] div[data-baseweb="tab-list"],
+    div[data-testid="stModal"] div[data-baseweb="tab-list"],
+    div[data-baseweb="tab-list"] {
+        background-color: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    div[data-baseweb="modal"] div[data-baseweb="tab"],
+    div[data-testid="stModal"] div[data-baseweb="tab"],
+    div[data-baseweb="tab"] {
+        background-color: transparent !important;
+        color: #a1a1aa !important;
+        font-weight: 500 !important;
+    }
+    div[data-baseweb="modal"] div[data-baseweb="tab"]:hover,
+    div[data-testid="stModal"] div[data-baseweb="tab"]:hover,
+    div[data-baseweb="tab"]:hover {
+        color: #ffffff !important;
+    }
+    div[data-baseweb="modal"] div[data-baseweb="tab"][aria-selected="true"],
+    div[data-testid="stModal"] div[data-baseweb="tab"][aria-selected="true"],
+    div[data-baseweb="tab"][aria-selected="true"] {
+        color: #38bdf8 !important;
+        font-weight: 600 !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        background-color: #38bdf8 !important;
+    }
+
+    /* Modal Form Inputs, Selects, Checkboxes & Buttons */
+    div[data-baseweb="modal"] div[data-baseweb="select"],
+    div[data-testid="stModal"] div[data-baseweb="select"],
+    div[data-baseweb="select"] > div {
+        background-color: #18181b !important;
+        color: #f4f4f5 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    div[data-baseweb="modal"] input,
+    div[data-testid="stModal"] input,
+    div[data-testid="stDialog"] input {
+        background-color: #18181b !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+
+    div[data-baseweb="modal"] button,
+    div[data-testid="stModal"] button,
+    div[data-testid="stDialog"] button {
+        background-color: #2c2c31 !important;
+        background: #2c2c31 !important;
+        color: #f4f4f5 !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 8px !important;
     }
-    button[data-testid="baseButton-header"]:hover,
-    button[data-testid="stBaseButton-header"]:hover,
-    [data-testid="stHeader"] button:hover,
-    div[data-testid="stMainMenu"] > button:hover {
-        background-color: #2f2f34 !important;
+    div[data-baseweb="modal"] button:hover,
+    div[data-testid="stModal"] button:hover,
+    div[data-testid="stDialog"] button:hover {
+        background-color: #38383f !important;
+        background: #38383f !important;
         color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    div[data-baseweb="modal"] button[kind="primary"],
+    div[data-testid="stModal"] button[kind="primary"],
+    div[data-testid="stDialog"] button[kind="primary"] {
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+        background-color: #0ea5e9 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
     }
     
     /* Popover inputs and buttons */
