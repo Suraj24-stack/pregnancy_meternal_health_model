@@ -1,0 +1,19 @@
+# Python / Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Checkpoints & Cache
+.ipynb_checkpoints/
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.env
+
+# OS / Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
