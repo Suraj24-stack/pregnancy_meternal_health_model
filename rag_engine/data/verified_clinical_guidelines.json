@@ -189,5 +189,46 @@
         "guideline_reference": "Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023)",
         "source_url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
         "verified": true
+    },
+    {
+        "id": "KB-011",
+        "topic": "Pregnancy Milestones & Development",
+        "subtopic": "Early Pregnancy & First Weeks (Weeks 1 to 4)",
+        "user_intent": "General Inquiry",
+        "pregnancy_stage": "First Trimester (Weeks 1–4)",
+        "clinical_triggers": [
+            "first week of pregnancy",
+            "early pregnancy signs",
+            "week 1 pregnancy",
+            "week 2 pregnancy",
+            "implantation",
+            "conception timeline",
+            "what to expect early"
+        ],
+        "recommendation": "In obstetric practice, pregnancy dating begins from the first day of your last menstrual period (LMP), meaning weeks 1-2 represent conception preparation and ovulation. By week 3-4, fertilization and implantation occur. Key early steps include taking 400-800 mcg of daily folic acid, confirming pregnancy with a urine hCG test, scheduling your first prenatal visit (usually around 8 weeks), and avoiding alcohol, smoking, and unpasteurized foods.",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "ACOG Patient Education: Having a Baby - Weeks 1 to 4",
+        "source_url": "https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy",
+        "verified": true
+    },
+    {
+        "id": "KB-012",
+        "topic": "Early Pregnancy Symptoms",
+        "subtopic": "Morning Sickness & Nausea",
+        "user_intent": "Symptom Guidance",
+        "pregnancy_stage": "First Trimester (Weeks 4–12)",
+        "clinical_triggers": [
+            "morning sickness",
+            "nausea in pregnancy",
+            "vomiting early pregnancy",
+            "first trimester sickness"
+        ],
+        "recommendation": "Mild to moderate nausea and vomiting ('morning sickness') is common in the first trimester. Recommended initial management includes eating small, frequent meals rich in protein and complex carbohydrates, staying hydrated, taking Vitamin B6 (pyridoxine) with doxylamine if advised by your provider, and avoiding triggers. Seek medical evaluation if unable to keep fluids down for 24 hours (hyperemesis gravidarum).",
+        "evidence_level": "Level A",
+        "source_org": "ACOG",
+        "guideline_reference": "Practice Bulletin No. 189: Nausea and Vomiting of Pregnancy",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/01/nausea-and-vomiting-of-pregnancy",
+        "verified": true
     }
 ]

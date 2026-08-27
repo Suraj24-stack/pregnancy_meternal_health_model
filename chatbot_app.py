@@ -16,7 +16,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
-            "content": "Hello! I am your maternal health assistant. You can ask any pregnancy-related questions or submit vitals (e.g., *'BP 140/90, Sugar 8.5, Age 32'*) for an instant clinical risk evaluation."
+            "content": "Hello! I am your maternal health assistant. You can ask any pregnancy-related questions or submit vitals (e.g., BP 140/90, Sugar 8.5, Age 32) for an instant clinical risk evaluation."
         }
     ]
 
@@ -76,27 +76,17 @@ if user_input := st.chat_input("Ask a question or enter vitals..."):
 
                     if risk == "High Risk":
                         reply = (
-                            f"⚠️ **Clinical Risk Assessment: High Risk Profile** ({conf}% confidence)
-
-"
-                            f"- **Identified Vitals:** BP: {vitals_payload['SystolicBP']:.0f}/{vitals_payload['DiastolicBP']:.0f} mmHg, Sugar: {vitals_payload['BS']} mmol/L
-"
-                            f"- **Clinical Recommendation:** {guidance}
-
-"
-                            f"🚨 *Please contact your obstetrician or visit a maternity clinic immediately.*"
+                            "⚠️ **Clinical Risk Assessment: High Risk Profile** (" + str(conf) + "% confidence)\n\n"
+                            "- **Identified Vitals:** BP: " + str(int(vitals_payload['SystolicBP'])) + "/" + str(int(vitals_payload['DiastolicBP'])) + " mmHg, Sugar: " + str(vitals_payload['BS']) + " mmol/L\n"
+                            "- **Clinical Recommendation:** " + str(guidance) + "\n\n"
+                            "🚨 *Please contact your obstetrician or visit a maternity clinic immediately.*"
                         )
                     else:
                         reply = (
-                            f"🟢 **Clinical Risk Assessment: Low Risk Profile** ({conf}% confidence)
-
-"
-                            f"- **Identified Vitals:** BP: {vitals_payload['SystolicBP']:.0f}/{vitals_payload['DiastolicBP']:.0f} mmHg, Sugar: {vitals_payload['BS']} mmol/L
-"
-                            f"- **Guidance:** {guidance}
-
-"
-                            f"👉 *Continue routine antenatal checkups, balanced nutrition, and hydration.*"
+                            "🟢 **Clinical Risk Assessment: Low Risk Profile** (" + str(conf) + "% confidence)\n\n"
+                            "- **Identified Vitals:** BP: " + str(int(vitals_payload['SystolicBP'])) + "/" + str(int(vitals_payload['DiastolicBP'])) + " mmHg, Sugar: " + str(vitals_payload['BS']) + " mmol/L\n"
+                            "- **Guidance:** " + str(guidance) + "\n\n"
+                            "👉 *Continue routine antenatal checkups, balanced nutrition, and hydration.*"
                         )
                 except Exception:
                     reply = "⚠️ Unable to connect to the Risk Prediction API. Ensure your FastAPI server is running on port 8000 (`uvicorn app:app --reload --port 8000`)."
@@ -105,32 +95,20 @@ if user_input := st.chat_input("Ask a question or enter vitals..."):
                 rag_res = retrieve_clinical_guidance(user_input)
 
                 if rag_res["status"] == "success":
-                    alert_banner = "🚨 **EMERGENCY SYMPTOM DETECTED** - Seek immediate medical care!
-
-" if rag_res["is_emergency"] else ""
+                    alert_banner = "🚨 **EMERGENCY SYMPTOM DETECTED** - Seek immediate medical care!\n\n" if rag_res["is_emergency"] else ""
                     reply = (
-                        f"{alert_banner}"
-                        f"### 📋 {rag_res['topic']} ({rag_res['subtopic']})
-"
-                        f"**Pregnancy Stage:** {rag_res['pregnancy_stage']} | **Evidence Level:** {rag_res['evidence_level']}
-
-"
-                        f"{rag_res['recommendation']}
-
-"
-                        f"---
-"
-                        f"**Source:** {rag_res['guideline_reference']} (*{rag_res['source_org']}*)
-
-"
-                        f"[Official Clinical Guideline Link]({rag_res['source_url']})"
+                        alert_banner +
+                        "### 📋 " + str(rag_res['topic']) + " (" + str(rag_res['subtopic']) + ")\n" +
+                        "**Pregnancy Stage:** " + str(rag_res['pregnancy_stage']) + " | **Evidence Level:** " + str(rag_res['evidence_level']) + "\n\n" +
+                        str(rag_res['recommendation']) + "\n\n" +
+                        "---\n" +
+                        "**Source:** " + str(rag_res['guideline_reference']) + " (*" + str(rag_res['source_org']) + "*)\n\n" +
+                        "[Official Clinical Guideline Link](" + str(rag_res['source_url']) + ")"
                     )
                 else:
                     reply = (
-                        f"💬 {rag_res['message']}
-
-"
-                        f"⚠️ *Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.*"
+                        "💬 " + str(rag_res['message']) + "\n\n" +
+                        "⚠️ *Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.*"
                     )
 
         st.markdown(reply)
