@@ -53,9 +53,49 @@ section[data-testid="stSidebar"] {
     border-right: 1px solid rgba(128, 128, 128, 0.2) !important;
 }
 
+/* Remove excessive top gap above sidebar brand / content */
+section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
+    padding: 0.35rem 0.75rem 0rem 0.75rem !important;
+    min-height: unset !important;
+    height: auto !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
+    padding-top: 0.1rem !important;
+}
+
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 1.5rem !important;
-    padding-bottom: 2rem !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding-top: 0 !important;
+}
+
+/* Sidebar Brand Header */
+.sidebar-brand {
+    margin-top: 0 !important;
+    margin-bottom: 0.85rem !important;
+    padding-top: 0 !important;
+}
+
+.sidebar-brand-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 2px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.76rem;
+    opacity: 0.7;
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0;
 }
 
 /* Sidebar Section Headers */
@@ -442,8 +482,15 @@ if st.session_state.active_session_id not in st.session_state.sessions:
 
 # --- Sidebar UI (Claude & ChatGPT Multi-Session Layout) ---
 with st.sidebar:
-    st.markdown("### 🤰 Maternal AI Assistant")
-    st.caption("Clinical Decision Support & Risk Triage")
+    st.markdown(
+        """
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-title">🤰 Maternal AI Assistant</div>
+            <div class="sidebar-brand-sub">Clinical Decision Support & Risk Triage</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
     
     # ➕ New Consultation Button
     if st.button("➕  New Consultation", use_container_width=True, type="primary"):
