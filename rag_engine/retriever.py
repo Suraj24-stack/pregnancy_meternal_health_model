@@ -1,25 +1,58 @@
 import os
+import json
 import joblib
 import numpy as np
+import re
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 STORE_PATH = os.path.join(os.path.dirname(__file__), "vectorstore", "guidelines_embeddings.joblib")
+GUIDELINES_JSON_PATH = os.path.join(os.path.dirname(__file__), "data", "verified_clinical_guidelines.json")
 
 _model = None
 _store = None
+_store_mtime = None
+_guidelines_dict = None
+_guidelines_mtime = None
+
+def reload_rag_store():
+    global _store, _store_mtime, _guidelines_dict, _guidelines_mtime
+    _store = None
+    _store_mtime = None
+    _guidelines_dict = None
+    _guidelines_mtime = None
+    get_guidelines_data()
+    get_rag_resources()
+
+def get_guidelines_data():
+    global _guidelines_dict, _guidelines_mtime
+    mtime = os.path.getmtime(GUIDELINES_JSON_PATH) if os.path.exists(GUIDELINES_JSON_PATH) else None
+    if _guidelines_dict is None or _guidelines_mtime != mtime:
+        try:
+            with open(GUIDELINES_JSON_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                _guidelines_dict = {item.get("id", f"KB-{i+1:03d}"): item for i, item in enumerate(data)}
+                _guidelines_dict["_list"] = data
+                _guidelines_mtime = mtime
+        except Exception as e:
+            print(f"Warning loading guidelines json: {e}")
+            _guidelines_dict = {}
+    return _guidelines_dict
 
 def get_rag_resources():
-    global _model, _store
+    global _model, _store, _store_mtime
     if _model is None:
         try:
             _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
         except Exception as e:
             print(f"Warning loading embedding model: {e}")
             _model = None
-    if _store is None:
+            
+    mtime = os.path.getmtime(STORE_PATH) if os.path.exists(STORE_PATH) else None
+    if _store is None or _store_mtime != mtime:
         try:
             _store = joblib.load(STORE_PATH)
+            _store_mtime = mtime
         except Exception as e:
             print(f"Warning loading store: {e}")
             _store = None
@@ -30,8 +63,6 @@ RED_FLAG_KEYWORDS = [
     "baby not moving", "no movement", "loss of fluid", "water broke early",
     "severe headache", "blurry vision", "unbearable pain"
 ]
-
-import re
 
 SIMPLE_GREETING_PATTERNS = [
     r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day)|howdy)(?:\s+there|\s+svasti)?[\s!.,?]*$",
@@ -140,17 +171,38 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         }
 
     best_meta = store["metadatas"][best_idx]
+    
+    # Dynamically bind fresh structured data from verified_clinical_guidelines.json
+    g_data = get_guidelines_data()
+    meta_id = best_meta.get("id")
+    if meta_id and meta_id in g_data:
+        fresh_item = g_data[meta_id]
+    elif "_list" in g_data and best_idx < len(g_data["_list"]):
+        fresh_item = g_data["_list"][best_idx]
+    else:
+        fresh_item = best_meta
+
+    # If query matches emergency red flags or guideline status is emergency
+    effective_emergency = is_emergency or (fresh_item.get("status_type") == "emergency")
 
     return {
         "status": "success",
-        "is_emergency": is_emergency,
-        "topic": best_meta["topic"],
-        "subtopic": best_meta["subtopic"],
-        "pregnancy_stage": best_meta["pregnancy_stage"],
-        "evidence_level": best_meta["evidence_level"],
-        "recommendation": best_meta["recommendation"],
-        "source_org": best_meta["source_org"],
-        "guideline_reference": best_meta["guideline_reference"],
-        "source_url": best_meta["source_url"],
+        "is_emergency": effective_emergency,
+        "status_type": fresh_item.get("status_type", "emergency" if effective_emergency else "routine"),
+        "status_label": fresh_item.get("status_label", "🚨 Urgent Clinical Triage" if effective_emergency else "🟢 Routine Prenatal Care"),
+        "topic": fresh_item.get("topic", "Clinical Guidance"),
+        "subtopic": fresh_item.get("subtopic", ""),
+        "pregnancy_stage": fresh_item.get("pregnancy_stage", "All Trimesters"),
+        "evidence_level": fresh_item.get("evidence_level", "Level A"),
+        "summary": fresh_item.get("summary", ""),
+        "immediate_actions": fresh_item.get("immediate_actions", []),
+        "warning_signs": fresh_item.get("warning_signs", []),
+        "recommendations": fresh_item.get("recommendations", []),
+        "recommendation": fresh_item.get("recommendation", ""),
+        "source_org": fresh_item.get("source_org", "ACOG / WHO"),
+        "guideline_reference": fresh_item.get("guideline_reference", ""),
+        "source_url": fresh_item.get("source_url", "#"),
         "confidence_score": round(best_score * 100, 2)
     }
+
+

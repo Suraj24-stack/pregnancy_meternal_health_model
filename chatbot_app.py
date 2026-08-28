@@ -4,7 +4,13 @@ import re
 import uuid
 import joblib
 import pandas as pd
-from rag_engine.retriever import retrieve_clinical_guidance
+import importlib
+import rag_engine.retriever
+importlib.reload(rag_engine.retriever)
+from rag_engine.retriever import retrieve_clinical_guidance, reload_rag_store
+
+# Ensure latest store on app refresh
+reload_rag_store()
 
 # --- Page Configuration ---
 st.set_page_config(
@@ -584,48 +590,115 @@ if st.session_state.theme_mode == "Light":
         stroke: #FFFFFF !important;
     }
     
-    /* Clinical Result & Guideline Cards in Light Mode */
-    .risk-card-high {
-        background: #FEF2F2 !important;
-        border: 1px solid #FECACA !important;
-        border-left: 4px solid #EF4444 !important;
+    /* Clinical Card & Healthcare Decision Support System */
+    .clinical-card {
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
         border-radius: 14px;
-        padding: 16px 18px;
-        color: #991B1B !important;
-        box-shadow: 0 1px 3px rgba(239, 68, 68, 0.06) !important;
+        padding: 18px 20px;
+        color: #1E293B !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+        margin-bottom: 8px;
     }
-    .risk-card-high strong { color: #991B1B !important; }
-    
-    .risk-card-low {
-        background: #F0FDF4 !important;
-        border: 1px solid #BBF7D0 !important;
-        border-left: 4px solid #22C55E !important;
-        border-radius: 14px;
-        padding: 16px 18px;
-        color: #166534 !important;
-        box-shadow: 0 1px 3px rgba(34, 197, 94, 0.06) !important;
+    .clinical-card-urgent {
+        border-left: 5px solid #EF4444 !important;
+        background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 14%) !important;
     }
-    .risk-card-low strong { color: #166534 !important; }
+    .clinical-card-caution {
+        border-left: 5px solid #F59E0B !important;
+        background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 14%) !important;
+    }
+    .clinical-card-routine {
+        border-left: 5px solid #10B981 !important;
+        background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 14%) !important;
+    }
     
-    .risk-badge-high {
-        background: #FEE2E2 !important;
-        color: #991B1B !important;
-        font-size: 0.75rem;
+    .status-pill {
+        font-size: 0.76rem;
         font-weight: 700;
         padding: 3px 10px;
         border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .status-pill-urgent {
+        background: #FEE2E2 !important;
+        color: #B91C1C !important;
         border: 1px solid #FCA5A5 !important;
     }
-    
-    .risk-badge-low {
+    .status-pill-caution {
+        background: #FEF3C7 !important;
+        color: #B45309 !important;
+        border: 1px solid #FCD34D !important;
+    }
+    .status-pill-routine {
         background: #DCFCE7 !important;
-        color: #166534 !important;
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 12px;
+        color: #15803D !important;
         border: 1px solid #86EFAC !important;
     }
+    
+    .urgent-action-box {
+        background: #FEF2F2 !important;
+        border: 1.5px solid #F87171 !important;
+        color: #991B1B !important;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 6px rgba(239,68,68,0.08) !important;
+    }
+    .urgent-action-title {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: #DC2626 !important;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .urgent-action-box strong { color: #7F1D1D !important; }
+    
+    .clinical-summary-box {
+        font-size: 0.91rem;
+        line-height: 1.6;
+        margin-bottom: 12px;
+        color: #334155 !important;
+    }
+    .clinical-summary-box strong { color: #0F172A !important; }
+    
+    .clinical-section {
+        margin-bottom: 12px;
+    }
+    .clinical-section-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .clinical-bullets {
+        margin: 0 0 10px 0;
+        padding-left: 20px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+    }
+    .clinical-bullets strong { color: #0F172A !important; }
+    
+    .clinical-source-footer {
+        border-top: 1px solid #E2E8F0;
+        padding-top: 10px;
+        margin-top: 12px;
+        font-size: 0.80rem;
+        opacity: 0.85;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .guideline-link { color: #0284C7 !important; text-decoration: none; font-weight: 600; }
+    .guideline-link:hover { text-decoration: underline; }
     
     .guideline-card {
         background: #FFFFFF !important;
@@ -637,8 +710,6 @@ if st.session_state.theme_mode == "Light":
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
     }
     .guideline-card strong { color: #0F172A !important; }
-    .guideline-subhead { color: #0369A1 !important; }
-    .guideline-link { color: #0284C7 !important; }
     
     .emergency-alert-banner {
         background: #FEF2F2 !important;
@@ -952,45 +1023,114 @@ else:
     }
     
     /* Clinical Assessment & Guidance Cards in Dark Mode */
-    .risk-card-high {
-        background: #2b1318 !important;
-        border: 1px solid rgba(244, 63, 94, 0.35) !important;
-        border-left: 4px solid #f43f5e !important;
+    .clinical-card {
+        background: #18181b !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
         border-radius: 14px;
-        padding: 16px 18px;
+        padding: 18px 20px;
+        color: #f4f4f6 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+        margin-bottom: 8px;
+    }
+    .clinical-card-urgent {
+        border-left: 5px solid #ef4444 !important;
+        background: linear-gradient(180deg, rgba(239, 68, 68, 0.1) 0%, #18181b 16%) !important;
+    }
+    .clinical-card-caution {
+        border-left: 5px solid #f59e0b !important;
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, #18181b 16%) !important;
+    }
+    .clinical-card-routine {
+        border-left: 5px solid #10b981 !important;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, #18181b 16%) !important;
+    }
+    
+    .status-pill {
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .status-pill-urgent {
+        background: rgba(239, 68, 68, 0.22) !important;
+        color: #fca5a5 !important;
+        border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    }
+    .status-pill-caution {
+        background: rgba(245, 158, 11, 0.22) !important;
+        color: #fcd34d !important;
+        border: 1px solid rgba(245, 158, 11, 0.45) !important;
+    }
+    .status-pill-routine {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #6ee7b7 !important;
+        border: 1px solid rgba(16, 185, 129, 0.4) !important;
+    }
+    
+    .urgent-action-box {
+        background: rgba(239, 68, 68, 0.16) !important;
+        border: 1.5px solid rgba(239, 68, 68, 0.5) !important;
         color: #fecdd3 !important;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15) !important;
     }
-    .risk-card-high strong { color: #ffffff !important; }
-    
-    .risk-card-low {
-        background: #10261c !important;
-        border: 1px solid rgba(52, 211, 153, 0.35) !important;
-        border-left: 4px solid #34d399 !important;
-        border-radius: 14px;
-        padding: 16px 18px;
-        color: #bbf7d0 !important;
+    .urgent-action-title {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: #f87171 !important;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
-    .risk-card-low strong { color: #ffffff !important; }
+    .urgent-action-box strong { color: #ffffff !important; }
     
-    .risk-badge-high {
-        background: rgba(225,29,72,0.2) !important;
-        color: #fb7185 !important;
-        font-size: 0.75rem;
+    .clinical-summary-box {
+        font-size: 0.91rem;
+        line-height: 1.6;
+        margin-bottom: 12px;
+        color: #e2e8f0 !important;
+    }
+    .clinical-summary-box strong { color: #ffffff !important; }
+    
+    .clinical-section {
+        margin-bottom: 12px;
+    }
+    .clinical-section-title {
+        font-size: 0.88rem;
         font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 12px;
-        border: 1px solid rgba(225,29,72,0.4) !important;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
+    .clinical-bullets {
+        margin: 0 0 10px 0;
+        padding-left: 20px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+    }
+    .clinical-bullets strong { color: #ffffff !important; }
     
-    .risk-badge-low {
-        background: rgba(52,211,153,0.18) !important;
-        color: #34d399 !important;
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 12px;
-        border: 1px solid rgba(52,211,153,0.35) !important;
+    .clinical-source-footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 10px;
+        margin-top: 12px;
+        font-size: 0.80rem;
+        opacity: 0.85;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
     }
+    .guideline-link { color: #38bdf8 !important; text-decoration: none; font-weight: 600; }
+    .guideline-link:hover { text-decoration: underline; }
     
     .guideline-card {
         background: #1e1e22 !important;
@@ -1002,8 +1142,6 @@ else:
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
     }
     .guideline-card strong { color: #ffffff !important; }
-    .guideline-subhead { color: #38bdf8 !important; }
-    .guideline-link { color: #38bdf8 !important; }
     
     .emergency-alert-banner {
         background: rgba(225,29,72,0.14) !important;
@@ -1019,6 +1157,12 @@ else:
 
 st.markdown(f"{BASE_CORE_CSS}\n{THEME_CSS}\n</style>", unsafe_allow_html=True)
 
+def sanitize_html(html_str: str) -> str:
+    """Strips leading whitespace from every line so Markdown does not treat indented HTML as code blocks."""
+    if not html_str or not isinstance(html_str, str):
+        return html_str
+    return "\n".join(line.strip() for line in html_str.strip().splitlines() if line.strip())
+
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
     "content": "Hello! I am **Svasti AI Assistant**, your dedicated maternal and family health companion. You can ask pregnancy-related clinical questions, explore nutrition guidelines, or submit patient vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant physiological risk evaluation."
@@ -1033,27 +1177,54 @@ if "sessions" not in st.session_state:
                 {"role": "user", "content": "My BP is 150/95, Sugar 9.2, Age 34"},
                 {
                     "role": "assistant",
-                    "content": """
-<div class="risk-card-high">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
-            ⚠️ Clinical Risk Assessment: High Risk Profile
-        </span>
-        <span class="risk-badge-high">
-            75.94% Confidence
-        </span>
+                    "content": sanitize_html("""
+<div class="emergency-alert-banner">
+    🚨 <strong>ELEVATED PHYSIOLOGICAL RISK DETECTED</strong> — Clinical assessment recommended!
+</div>
+<div class="clinical-card clinical-card-urgent">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>🩺 Maternal Vitals Risk Evaluation</span>
+        </div>
+        <span class="status-pill status-pill-urgent">🚨 High Risk Profile (75.94% Confidence)</span>
     </div>
-    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
-        <strong>Identified Vitals:</strong> Blood Pressure: <code>150/95 mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>9.2 mmol/L</code> &nbsp;|&nbsp; Age: <code>34 yrs</code>
+    
+    <div class="urgent-action-box">
+        <div class="urgent-action-title">
+            🩺 What You Should Do Right Now:
+        </div>
+        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Contact your obstetrician, midwife, or visit emergency maternity triage immediately</strong> for in-person evaluation.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Rest quietly on your left side</strong> and re-verify blood pressure readings with a calibrated clinical monitor.</li>
+        </ul>
     </div>
-    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
-        <strong>Clinical Recommendation:</strong> Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended.
+    
+    <div style="margin-bottom:12px;">
+        <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px; opacity:0.9;">📊 Recorded Patient Vitals:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge-tag" style="font-weight:600;">Blood Pressure: <code style="color:#DC2626;">150/95 mmHg</code></span>
+            <span class="badge-tag" style="font-weight:600;">Blood Sugar: <code style="color:#DC2626;">9.2 mmol/L</code></span>
+            <span class="badge-tag" style="font-weight:600;">Age: <code>34 yrs</code></span>
+            <span class="badge-tag" style="font-weight:600;">MAP: <code>113.3 mmHg</code></span>
+        </div>
     </div>
-    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
-        🚨 <em>Please contact your obstetrician or visit an emergency maternity triage clinic immediately.</em>
+    
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color:#EF4444;">
+            ⚠️ Identified Clinical Risk Flags:
+        </div>
+        <ul class="clinical-bullets">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Hypertension Risk:</strong> Systolic >= 140 mmHg or Diastolic >= 90 mmHg requires immediate rule-out of gestational hypertension / preeclampsia.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Metabolic Risk:</strong> Blood glucose >= 7.8 mmol/L indicates potential gestational hyperglycemia.</li>
+        </ul>
+    </div>
+    
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Protocol:</strong> ML Physiological Risk Classifier (ACOG & WHO Aligned)</span>
+        <span style="opacity:0.8; font-size:0.78rem;">Model Confidence: 75.94%</span>
     </div>
 </div>
-"""
+""")
                 }
             ]
         },
@@ -1061,14 +1232,102 @@ if "sessions" not in st.session_state:
             "title": "🥗 Nutrition & Dietary Guidelines",
             "messages": [
                 INITIAL_ASSISTANT_MSG,
-                {"role": "user", "content": "Can I drink coffee and what foods should I avoid?"}
+                {"role": "user", "content": "Can I drink coffee and what foods should I avoid?"},
+                {
+                    "role": "assistant",
+                    "content": sanitize_html("""
+<div class="clinical-card clinical-card-routine">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>📋 Food Safety & Lifestyle</span> <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">(Dietary Restrictions, Safe Foods & Caffeine Limits)</span>
+        </div>
+        <span class="status-pill status-pill-routine">🥗 Food Safety & Dietary Guidelines</span>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="badge-tag">Stage: All Trimesters</span>
+        <span class="badge-tag">Evidence: Level A</span>
+    </div>
+    <div class="clinical-summary-box">
+        Nutritious and safe eating protects you and baby from foodborne risks like Listeria and Toxoplasma while supporting healthy fetal growth.
+    </div>
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #0EA5E9;">
+            🩺 Recommended Guidance & Safe Practices:
+        </div>
+        <ul class="clinical-bullets">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>☕ Caffeine limit:</strong> Safe under <strong>200 mg/day</strong> (about one 12-oz brewed coffee or two cups of tea).</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>🚫 Foods to avoid:</strong> Unpasteurized dairy/soft cheeses, raw sushi/oysters, raw/undercooked meats & runny eggs, high-mercury fish (shark, swordfish).</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>🥪 Deli meats:</strong> Heat cold cuts until <strong>steaming hot (165°F / 74°C)</strong> before consuming.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>🥗 Safe choices:</strong> Pasteurized cheeses (cheddar, mozzarella), cooked salmon/shrimp (DHA source), and washed produce.</li>
+        </ul>
+    </div>
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Source:</strong> Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023) (<em>ACOG</em>)</span>
+        <a href="https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-moms-be" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
+    </div>
+</div>
+""")
+                }
             ]
         },
         "session_3": {
             "title": "⚠️ Preeclampsia Warning Signs",
             "messages": [
                 INITIAL_ASSISTANT_MSG,
-                {"role": "user", "content": "I have severe headache and blurry vision"}
+                {"role": "user", "content": "I have severe headache and blurry vision"},
+                {
+                    "role": "assistant",
+                    "content": sanitize_html("""
+<div class="emergency-alert-banner">
+    🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> — Seek immediate maternal medical care!
+</div>
+<div class="clinical-card clinical-card-urgent">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>📋 Maternal Complications</span> <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">(Preeclampsia Warning Signs & Blood Pressure)</span>
+        </div>
+        <span class="status-pill status-pill-urgent">🚨 Urgent Clinical Triage</span>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="badge-tag">Stage: Second / Third Trimester (>20 weeks)</span>
+        <span class="badge-tag">Evidence: Level A</span>
+    </div>
+    
+    <div class="urgent-action-box">
+        <div class="urgent-action-title">
+            🩺 What You Should Do Right Now:
+        </div>
+        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Contact your obstetrician, midwife, or maternity emergency triage immediately</strong> for urgent evaluation.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Rest quietly on your left side</strong> to optimize blood flow to your baby while arranging care.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Do not take unprescribed headache medication</strong> without speaking with your prenatal care team.</li>
+        </ul>
+    </div>
+    
+    <div class="clinical-summary-box">
+        Preeclampsia is a serious condition involving elevated blood pressure and vital organ strain after 20 weeks of pregnancy. Early clinical evaluation is critical for maternal and fetal safety.
+    </div>
+    
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #EF4444;">
+            ⚠️ Warning Signs to Watch For:
+        </div>
+        <ul class="clinical-bullets">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Severe headache:</strong> Persistent throbbing pain that does not resolve with rest.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Vision disturbances:</strong> Blurry vision, dark spots, flashing lights, or light sensitivity.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Upper abdominal pain:</strong> Sharp or burning pain under the right ribs (near liver).</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Sudden swelling:</strong> Rapid swelling in face, hands, or sudden weight gain (>2 lbs/week).</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Elevated BP:</strong> Blood pressure reading >= 140/90 mmHg.</li>
+        </ul>
+    </div>
+    
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Source:</strong> Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020) (<em>ACOG</em>)</span>
+        <a href="https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
+    </div>
+</div>
+""")
+                }
             ]
         }
     }
@@ -1252,7 +1511,11 @@ active_messages = st.session_state.sessions[st.session_state.active_session_id][
 for msg in active_messages:
     user_avatar = "👩" if msg["role"] == "user" else "👩‍⚕️"
     with st.chat_message(msg["role"], avatar=user_avatar):
-        st.markdown(msg["content"], unsafe_allow_html=True)
+        msg_content = msg["content"]
+        if msg["role"] == "assistant" and ("<div" in msg_content or "<span" in msg_content):
+            st.markdown(sanitize_html(msg_content), unsafe_allow_html=True)
+        else:
+            st.markdown(msg_content, unsafe_allow_html=True)
 
 # --- Direct Greeting Parser ---
 GREETING_REGEX_PATTERNS = [
@@ -1342,37 +1605,257 @@ def evaluate_vitals_prediction(vitals_payload):
         }
     return None
 
-def format_recommendation_html(text: str) -> str:
-    lines = text.strip().split("\n")
-    html_out = []
-    in_list = False
-    for line in lines:
-        line_s = line.strip()
-        if not line_s:
-            if in_list:
-                html_out.append("</ul>")
-                in_list = False
-            html_out.append("<div style='height:8px;'></div>")
-            continue
+def render_clinical_guidance_card(rag_res: dict) -> str:
+    topic = rag_res.get("topic", "Clinical Guidance")
+    subtopic = rag_res.get("subtopic", "")
+    pregnancy_stage = rag_res.get("pregnancy_stage", "All Trimesters")
+    evidence_level = rag_res.get("evidence_level", "Level A")
+    summary = rag_res.get("summary", "")
+    immediate_actions = rag_res.get("immediate_actions", [])
+    warning_signs = rag_res.get("warning_signs", [])
+    recommendations = rag_res.get("recommendations", [])
+    source_org = rag_res.get("source_org", "ACOG")
+    guideline_ref = rag_res.get("guideline_reference", "")
+    source_url = rag_res.get("source_url", "#")
+    
+    is_emergency = rag_res.get("is_emergency", False)
+    status_type = rag_res.get("status_type", "emergency" if is_emergency else "routine")
+    status_label = rag_res.get("status_label", "🚨 Urgent Clinical Triage" if is_emergency else "🟢 Routine Prenatal Care")
+    
+    if status_type == "emergency" or is_emergency:
+        card_class = "clinical-card clinical-card-urgent"
+        pill_class = "status-pill status-pill-urgent"
+    elif status_type == "caution":
+        card_class = "clinical-card clinical-card-caution"
+        pill_class = "status-pill status-pill-caution"
+    else:
+        card_class = "clinical-card clinical-card-routine"
+        pill_class = "status-pill status-pill-routine"
         
-        # Convert **bold** to <strong>
-        line_fmt = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', line_s)
+    html_parts = []
+    
+    # 1. Emergency Top Banner (if emergency)
+    if is_emergency:
+        html_parts.append("""
+<div class="emergency-alert-banner">
+    🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> — Seek immediate maternal medical care!
+</div>
+""")
         
-        if line_s.startswith("* ") or line_s.startswith("- "):
-            if not in_list:
-                html_out.append("<ul style='margin: 4px 0 10px 0; padding-left: 22px;'>")
-                in_list = True
-            item_text = line_fmt[2:]
-            html_out.append(f"<li style='margin-bottom: 6px; line-height: 1.6;'>{item_text}</li>")
-        else:
-            if in_list:
-                html_out.append("</ul>")
-                in_list = False
-            html_out.append(f"<div style='margin-bottom: 6px; line-height: 1.6;'>{line_fmt}</div>")
-            
-    if in_list:
-        html_out.append("</ul>")
-    return "\n".join(html_out)
+    html_parts.append(f'<div class="{card_class}">')
+    
+    # 2. Header: Title, Subtopic, Status Badge & Stage/Evidence Badges
+    subtopic_span = f'<span style="font-size:0.86rem; opacity:0.8; font-weight:500;">({subtopic})</span>' if subtopic else ''
+    html_parts.append(f"""
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>📋 {topic}</span> {subtopic_span}
+        </div>
+        <span class="{pill_class}">{status_label}</span>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="badge-tag">Stage: {pregnancy_stage}</span>
+        <span class="badge-tag">Evidence: {evidence_level}</span>
+    </div>
+""")
+    
+    # 3. High-Priority Immediate Action Box (For emergency/urgent topics)
+    if (is_emergency or status_type == "emergency") and immediate_actions:
+        action_bullets = "".join([f'<li style="margin-bottom:6px; line-height:1.55;">{re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", a)}</li>' for a in immediate_actions])
+        html_parts.append(f"""
+    <div class="urgent-action-box">
+        <div class="urgent-action-title">
+            🩺 What You Should Do Right Now:
+        </div>
+        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
+            {action_bullets}
+        </ul>
+    </div>
+""")
+        
+    # 4. Plain-Language Summary
+    if summary:
+        formatted_summary = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', summary)
+        html_parts.append(f"""
+    <div class="clinical-summary-box">
+        {formatted_summary}
+    </div>
+""")
+        
+    # 5. Warning Signs Section (if any)
+    if warning_signs:
+        warn_bullets = "".join([f'<li style="margin-bottom:6px; line-height:1.55;">{re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", w)}</li>' for w in warning_signs])
+        html_parts.append(f"""
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #EF4444;">
+            ⚠️ Warning Signs to Watch For:
+        </div>
+        <ul class="clinical-bullets">
+            {warn_bullets}
+        </ul>
+    </div>
+""")
+        
+    # 6. Recommendations / Guidance Section
+    if recommendations:
+        rec_bullets = "".join([f'<li style="margin-bottom:6px; line-height:1.55;">{re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", r)}</li>' for r in recommendations])
+        html_parts.append(f"""
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #0EA5E9;">
+            🩺 Recommended Guidance & Safe Practices:
+        </div>
+        <ul class="clinical-bullets">
+            {rec_bullets}
+        </ul>
+    </div>
+""")
+    elif not (is_emergency or status_type == "emergency") and immediate_actions:
+        action_bullets = "".join([f'<li style="margin-bottom:6px; line-height:1.55;">{re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", a)}</li>' for a in immediate_actions])
+        html_parts.append(f"""
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #0EA5E9;">
+            🩺 Recommended Next Steps:
+        </div>
+        <ul class="clinical-bullets">
+            {action_bullets}
+        </ul>
+    </div>
+""")
+    elif rag_res.get("recommendation"):
+        formatted_rec = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', rag_res["recommendation"])
+        html_parts.append(f"""
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #0EA5E9;">
+            🩺 Recommended Clinical Guidance:
+        </div>
+        <div class="clinical-summary-box">
+            {formatted_rec}
+        </div>
+    </div>
+""")
+    elif rag_res.get("message") and not summary:
+        formatted_msg = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', rag_res["message"])
+        html_parts.append(f"""
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color: #0EA5E9;">
+            🩺 Guidance Summary:
+        </div>
+        <div class="clinical-summary-box">
+            {formatted_msg}
+        </div>
+    </div>
+""")
+        
+    # 7. Clinical Source Footer
+    html_parts.append(f"""
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Source:</strong> {guideline_ref} (<em>{source_org}</em>)</span>
+        <a href="{source_url}" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
+    </div>
+</div>
+""")
+    
+    return sanitize_html("\n".join(html_parts))
+
+def render_vitals_risk_card(data: dict, vitals_payload: dict) -> str:
+    risk = data.get("prediction", "Low Risk")
+    conf = data.get("confidence_pct", 95.0)
+    
+    sys_bp = int(vitals_payload.get("SystolicBP", 120))
+    dia_bp = int(vitals_payload.get("DiastolicBP", 80))
+    bs = vitals_payload.get("BS", 6.5)
+    age = int(vitals_payload.get("Age", 28))
+    map_val = round(vitals_payload.get("MAP", dia_bp + (sys_bp - dia_bp) / 3.0), 1)
+    
+    if risk == "High Risk":
+        return sanitize_html(f"""
+<div class="emergency-alert-banner">
+    🚨 <strong>ELEVATED PHYSIOLOGICAL RISK DETECTED</strong> — Clinical assessment recommended!
+</div>
+<div class="clinical-card clinical-card-urgent">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>🩺 Maternal Vitals Risk Evaluation</span>
+        </div>
+        <span class="status-pill status-pill-urgent">🚨 High Risk Profile ({conf}% Confidence)</span>
+    </div>
+    
+    <div class="urgent-action-box">
+        <div class="urgent-action-title">
+            🩺 What You Should Do Right Now:
+        </div>
+        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Contact your obstetrician, midwife, or visit emergency maternity triage immediately</strong> for in-person evaluation.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Rest quietly on your left side</strong> and re-verify blood pressure readings with a calibrated clinical monitor.</li>
+        </ul>
+    </div>
+    
+    <div style="margin-bottom:12px;">
+        <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px; opacity:0.9;">📊 Recorded Patient Vitals:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge-tag" style="font-weight:600;">Blood Pressure: <code style="color:#DC2626;">{sys_bp}/{dia_bp} mmHg</code></span>
+            <span class="badge-tag" style="font-weight:600;">Blood Sugar: <code style="color:#DC2626;">{bs} mmol/L</code></span>
+            <span class="badge-tag" style="font-weight:600;">Age: <code>{age} yrs</code></span>
+            <span class="badge-tag" style="font-weight:600;">MAP: <code>{map_val} mmHg</code></span>
+        </div>
+    </div>
+    
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color:#EF4444;">
+            ⚠️ Identified Clinical Risk Flags:
+        </div>
+        <ul class="clinical-bullets">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Hypertension Risk:</strong> Systolic >= 140 mmHg or Diastolic >= 90 mmHg requires immediate rule-out of gestational hypertension / preeclampsia.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Metabolic Risk:</strong> Blood glucose >= 7.8 mmol/L indicates potential gestational hyperglycemia.</li>
+        </ul>
+    </div>
+    
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Protocol:</strong> ML Physiological Risk Classifier (ACOG & WHO Aligned)</span>
+        <span style="opacity:0.8; font-size:0.78rem;">Model Confidence: {conf}%</span>
+    </div>
+</div>
+""")
+    else:
+        return sanitize_html(f"""
+<div class="clinical-card clinical-card-routine">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span>🩺 Maternal Vitals Risk Evaluation</span>
+        </div>
+        <span class="status-pill status-pill-routine">🟢 Low Risk Profile ({conf}% Confidence)</span>
+    </div>
+    
+    <div class="clinical-summary-box">
+        All recorded physiological parameters are within expected prenatal safety thresholds. Continue your routine prenatal schedule.
+    </div>
+    
+    <div style="margin-bottom:12px;">
+        <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px; opacity:0.9;">📊 Recorded Patient Vitals:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge-tag" style="font-weight:600;">Blood Pressure: <code style="color:#10B981;">{sys_bp}/{dia_bp} mmHg</code></span>
+            <span class="badge-tag" style="font-weight:600;">Blood Sugar: <code style="color:#10B981;">{bs} mmol/L</code></span>
+            <span class="badge-tag" style="font-weight:600;">Age: <code>{age} yrs</code></span>
+            <span class="badge-tag" style="font-weight:600;">MAP: <code>{map_val} mmHg</code></span>
+        </div>
+    </div>
+    
+    <div class="clinical-section">
+        <div class="clinical-section-title" style="color:#10B981;">
+            🩺 Recommended Care Routine:
+        </div>
+        <ul class="clinical-bullets">
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Routine prenatal visits:</strong> Maintain your scheduled antenatal checkups and ultrasounds.</li>
+            <li style="margin-bottom:6px; line-height:1.55;"><strong>Lifestyle & wellness:</strong> Maintain daily hydration (8–10 glasses), balanced whole foods, and daily prenatal vitamins.</li>
+        </ul>
+    </div>
+    
+    <div class="clinical-source-footer">
+        <span><strong>📚 Clinical Protocol:</strong> ML Physiological Risk Classifier (ACOG & WHO Aligned)</span>
+        <span style="opacity:0.8; font-size:0.78rem;">Model Confidence: {conf}%</span>
+    </div>
+</div>
+""")
 
 # --- User Input Handling (Chat Input or Quick Prompts) ---
 user_input = st.chat_input("Ask a clinical question or enter vitals (e.g., BP 140/90, Sugar 8.5, Age 32)...")
@@ -1406,54 +1889,7 @@ if active_prompt:
             with st.spinner("Evaluating physiological risk through ML Engine..."):
                 data = evaluate_vitals_prediction(vitals_payload)
                 if data:
-                    risk = data.get("prediction", "Low Risk")
-                    conf = data.get("confidence_pct", 95.0)
-                    guidance = data.get("clinical_guidance", "")
-
-                    if risk == "High Risk":
-                        reply = f"""
-<div class="risk-card-high">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
-            ⚠️ Clinical Risk Assessment: High Risk Profile
-        </span>
-        <span class="risk-badge-high">
-            {conf}% Confidence
-        </span>
-    </div>
-    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
-        <strong>Identified Vitals:</strong> Blood Pressure: <code>150/95 mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>9.2 mmol/L</code> &nbsp;|&nbsp; Age: <code>34 yrs</code>
-    </div>
-    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
-        <strong>Clinical Recommendation:</strong> Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended.
-    </div>
-    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
-        🚨 <em>Please contact your obstetrician or visit an emergency maternity triage clinic immediately.</em>
-    </div>
-</div>
-"""
-                    else:
-                        reply = f"""
-<div class="risk-card-low">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-        <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
-            🟢 Clinical Risk Assessment: Low Risk Profile
-        </span>
-        <span class="risk-badge-low">
-            {conf}% Confidence
-        </span>
-    </div>
-    <div style="font-size:0.88rem; margin-bottom:10px; line-height:1.6;">
-        <strong>Identified Vitals:</strong> Blood Pressure: <code>{int(vitals_payload['SystolicBP'])}/{int(vitals_payload['DiastolicBP'])} mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>{vitals_payload['BS']} mmol/L</code> &nbsp;|&nbsp; Age: <code>{int(vitals_payload['Age'])} yrs</code>
-    </div>
-    <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
-        <strong>Guidance:</strong> {guidance}
-    </div>
-    <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
-        👉 <em>Continue routine antenatal checkups, balanced nutrition, and hydration.</em>
-    </div>
-</div>
-"""
+                    reply = render_vitals_risk_card(data, vitals_payload)
                 else:
                     reply = "⚠️ **Unable to evaluate vitals.** Ensure the model pipeline file `final_tuned_pregnancy_pipeline.joblib` is present."
         else:
@@ -1477,7 +1913,7 @@ if active_prompt:
                         for p in prompts_list
                     ])
                     reply = f"""
-<div class="guideline-card">
+<div class="clinical-card clinical-card-routine">
     <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>🌸 {rag_res.get('title', 'Hello! I am Svasti AI Assistant, how can I help you today?')}</span>
     </div>
@@ -1496,51 +1932,24 @@ if active_prompt:
     <ul style="margin:0 0 12px 0; padding-left:22px; font-size:0.86rem; line-height:1.6;">
         {prompts_html}
     </ul>
-    <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:8px; font-size:0.80rem; opacity:0.75;">
-        ⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em>
+    <div class="clinical-source-footer">
+        <span>⚠️ <em>Educational Decision Support: Does not replace personalized clinical advice from your physician.</em></span>
     </div>
 </div>
 """
                 elif rag_res["status"] == "success":
-                    alert_banner = """
-<div class="emergency-alert-banner">
-    🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
-</div>
-""" if rag_res["is_emergency"] else ""
-                    formatted_content = format_recommendation_html(rag_res['recommendation'])
-                    reply = f"""
-{alert_banner}
-<div class="guideline-card">
-    <div style="font-size:1.12rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
-        <span>📋 {rag_res['topic']}</span>
-        <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">({rag_res['subtopic']})</span>
-    </div>
-    <div style="margin-bottom:12px; display:flex; gap:6px; flex-wrap:wrap;">
-        <span class="badge-tag">Stage: {rag_res['pregnancy_stage']}</span>
-        <span class="badge-tag">Evidence: {rag_res['evidence_level']}</span>
-    </div>
-    <div style="font-size:0.91rem; line-height:1.65; margin-bottom:14px;">
-        <div class="guideline-subhead" style="font-size:0.94rem; margin-bottom:10px;">
-            💬 Evidence-based clinical guidance:
-        </div>
-        {formatted_content}
-    </div>
-    <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:10px; font-size:0.82rem; opacity:0.85; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span><strong>Verified Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
-        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
-    </div>
-</div>
-"""
+                    reply = render_clinical_guidance_card(rag_res)
                 else:
                     reply = f"""
-<div style="padding:10px; line-height:1.6;">
+<div class="clinical-card clinical-card-caution" style="padding:14px 18px; line-height:1.6;">
     💬 {rag_res['message']}<br><br>
-    <small style="opacity:0.65;">⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em></small>
+    <small style="opacity:0.75;">⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em></small>
 </div>
 """
 
-        st.markdown(reply, unsafe_allow_html=True)
-        current_session["messages"].append({"role": "assistant", "content": reply})
+        clean_reply = sanitize_html(reply) if ("<div" in reply or "<span" in reply) else reply
+        st.markdown(clean_reply, unsafe_allow_html=True)
+        current_session["messages"].append({"role": "assistant", "content": clean_reply})
 
 st.markdown('<div class="chat-footer-disclaimer">Educational & clinical decision support only. Always consult a licensed physician for emergency obstetric care.</div>', unsafe_allow_html=True)
 
