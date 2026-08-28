@@ -36,31 +36,22 @@ code, kbd, samp, pre {
     font-family: 'JetBrains Mono', 'Menlo', monospace !important;
 }
 
-/* Hide deploy button and top decoration */
+/* Hide deploy button, viewer badge, and decoration */
 .stDeployButton,
 [data-testid="stDeployButton"],
 .stAppDeployButton,
 button[data-testid="baseButton-header"]:has(span:contains("Deploy")),
-div[data-testid="stDecoration"] {
-    display: none !important;
-}
-
-/* Hide Streamlit footer & Fullscreen toolbar elements */
+div[data-testid="stDecoration"],
 footer,
 [data-testid="stFooter"],
 .stFooter,
-footer[data-testid="stFooter"],
-div[data-testid="stFooter"],
 div[data-testid="stViewerBadge"],
 .viewerBadge_container__1QSob,
 .viewerBadge_link__1S137,
 div[class*="viewerBadge"],
 button[data-testid="stFullScreenButton"],
 [data-testid="stFullScreenButton"],
-div:has(> button[data-testid="stFullScreenButton"]),
-div:has(> a[href*="streamlit.io"]),
-a[href*="streamlit.io"],
-[data-testid="stToolbar"] {
+div:has(> button[data-testid="stFullScreenButton"]) {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
@@ -70,10 +61,24 @@ a[href*="streamlit.io"],
     padding: 0 !important;
 }
 
-/* Transparent Header */
+/* Header & Sidebar Controls (Always Prominent, Visible & Clickable) */
 header[data-testid="stHeader"] {
     background: transparent !important;
     z-index: 99 !important;
+    pointer-events: auto !important;
+}
+
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapsedControl"],
+div[data-testid="collapsedControl"],
+button[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 999999 !important;
+    cursor: pointer !important;
 }
 
 /* Main Chat Container - Ergonomic Max-Width & Generous Breathing Space */
@@ -87,16 +92,24 @@ header[data-testid="stHeader"] {
     padding-right: 1.5rem !important;
 }
 
-/* Sidebar Structure & Sizing */
-section[data-testid="stSidebar"] {
+/* Sidebar Structure & Sizing (Properly Scoped to Expanded State) */
+section[data-testid="stSidebar"][aria-expanded="true"] {
     width: 310px !important;
     min-width: 290px !important;
+    max-width: 330px !important;
+    transform: none !important;
+}
+
+section[data-testid="stSidebar"] {
+    transition: transform 0.3s ease, width 0.3s ease !important;
 }
 
 section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
-    padding: 0.5rem 1rem 0 1rem !important;
+    padding: 0.5rem 0.8rem 0 0.8rem !important;
     min-height: unset !important;
     height: auto !important;
+    display: flex !important;
+    align-items: center !important;
 }
 
 section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
@@ -325,22 +338,22 @@ div[data-testid="stBottomBlockContainer"] {
 if st.session_state.theme_mode == "Light":
     THEME_CSS = """
     /* ====================================================================
-       LIGHT THEME
+       LIGHT THEME — Healthcare-Friendly Soft & Clean White Interface
        ==================================================================== */
     .stApp, [data-testid="stAppViewContainer"], .main, html, body {
-        background-color: #ffffff !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
+        background-color: #FAFBFC !important;
+        background: #FAFBFC !important;
+        color: #0F172A !important;
     }
 
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #CBD5E1; }
     
-    /* Fixed Bottom Dock in Pure White */
+    /* Fixed Bottom Dock in Warm Off-White Fade */
     div[data-testid="stBottom"],
     div[data-testid="stBottom"] > div,
     div[data-testid="stBottomBlockContainer"] {
-        background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 30%, #ffffff 100%) !important;
+        background: linear-gradient(180deg, rgba(250, 251, 252, 0) 0%, #FAFBFC 35%, #FAFBFC 100%) !important;
     }
     
     /* Typography & Headers */
@@ -348,40 +361,41 @@ if st.session_state.theme_mode == "Light":
     div[data-testid="stMarkdownContainer"] > p,
     [data-testid="stChatMessageContent"] p,
     [data-testid="stChatMessageContent"] span {
-        color: #0f172a !important;
+        color: #0F172A !important;
     }
     
-    .chat-hero-title { color: #0f172a !important; }
-    .chat-hero-subtitle { color: #64748b !important; }
+    .chat-hero-title { color: #0F172A !important; }
+    .chat-hero-subtitle { color: #64748B !important; }
     .chat-hero-badge {
-        background: #f0fdf4 !important;
-        color: #15803d !important;
-        border: 1px solid #bbf7d0 !important;
+        background: #F0FDF4 !important;
+        color: #15803D !important;
+        border: 1px solid #DCFCE7 !important;
+        box-shadow: 0 1px 2px rgba(16, 185, 129, 0.06) !important;
     }
     
-    .chat-footer-disclaimer { color: #94a3b8 !important; }
+    .chat-footer-disclaimer { color: #94A3B8 !important; }
     
     /* Light Sidebar Layout */
     section[data-testid="stSidebar"],
     [data-testid="stSidebar"],
     [data-testid="stSidebar"] div[data-testid="stSidebarContent"],
     [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        background-color: #f8fafc !important;
-        background: #f8fafc !important;
-        border-right: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
+        background-color: #F8FAFC !important;
+        background: #F8FAFC !important;
+        border-right: 1px solid #E5E7EB !important;
+        color: #0F172A !important;
     }
     
     .sidebar-brand {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
     }
-    .sidebar-brand-title { color: #0f172a !important; }
-    .sidebar-brand-sub { color: #64748b !important; }
-    .sidebar-section-label { color: #64748b !important; }
+    .sidebar-brand-title { color: #0F172A !important; }
+    .sidebar-brand-sub { color: #64748B !important; }
+    .sidebar-section-label { color: #64748B !important; }
     
-    /* Primary Buttons */
+    /* Primary Buttons (Reserved Clinical Blue for Key Actions) */
     button[kind="primary"],
     button[data-testid*="primary"],
     button[data-testid*="baseButton-primary"],
@@ -391,34 +405,34 @@ if st.session_state.theme_mode == "Light":
     div[data-testid="stButton"] > button[data-testid*="primary"],
     [data-testid="stSidebar"] button[data-testid*="primary"],
     [data-testid="stSidebar"] button[kind="primary"] {
-        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
-        background-color: #0ea5e9 !important;
-        color: #ffffff !important;
-        border: 1px solid #0284c7 !important;
+        background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%) !important;
+        background-color: #0EA5E9 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #0284C7 !important;
         border-radius: 10px !important;
-        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25) !important;
+        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.22) !important;
         font-weight: 600 !important;
     }
     button[kind="primary"] *,
     button[data-testid*="primary"] * {
-        color: #ffffff !important;
+        color: #FFFFFF !important;
     }
     button[kind="primary"]:hover,
     button[data-testid*="primary"]:hover {
-        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
-        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35) !important;
+        background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%) !important;
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32) !important;
         transform: translateY(-1px) !important;
     }
 
-    /* Secondary Sidebar Buttons */
+    /* Secondary Sidebar Buttons (Pure White with Light Gray Border) */
     [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]),
     [data-testid="stSidebar"] button[kind="secondary"],
     [data-testid="stSidebar"] button[data-testid*="secondary"],
     .stButton > button[kind="secondary"] {
-        background-color: #ffffff !important;
-        background: #ffffff !important;
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
         color: #334155 !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #E5E7EB !important;
         border-radius: 10px !important;
         border-left: 3px solid transparent !important;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
@@ -427,152 +441,230 @@ if st.session_state.theme_mode == "Light":
     }
     [data-testid="stSidebar"] button:not([kind="primary"]):hover,
     [data-testid="stSidebar"] button[kind="secondary"]:hover {
-        background-color: #f1f5f9 !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-        border-left: 3px solid #0ea5e9 !important;
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+        border-left: 3px solid #0EA5E9 !important;
     }
 
     /* Number Inputs in Light Mode */
     [data-testid="stSidebar"] [data-testid="stNumberInput"] label p {
-        color: #64748b !important;
+        color: #64748B !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
     [data-testid="stSidebar"] [data-testid="stNumberInput"] input,
     [data-testid="stSidebar"] div[data-baseweb="input"] {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #E5E7EB !important;
         border-radius: 8px !important;
     }
     [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] {
-        background-color: #ffffff !important;
+        background-color: #FFFFFF !important;
         color: #475569 !important;
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid #E5E7EB !important;
+    }
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"]:hover {
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+    }
+    
+    /* Sidebar Collapse/Expand Toggle Buttons in Light Mode */
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"],
+    button[data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarCollapseButton"] {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+    }
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    button[data-testid="stSidebarCollapseButton"] svg {
+        fill: #0F172A !important;
+        stroke: #0F172A !important;
+        color: #0F172A !important;
+    }
+    [data-testid="collapsedControl"]:hover,
+    [data-testid="stSidebarCollapsedControl"]:hover,
+    button[data-testid="stSidebarCollapseButton"]:hover {
+        background-color: #F8FAFC !important;
+        border-color: #0EA5E9 !important;
     }
     
     /* Popover Body in Light Mode */
     div[data-testid="stPopoverBody"] {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #E5E7EB !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06) !important;
     }
     
     /* Theme Radio Switcher */
     [data-testid="stSidebar"] div[data-testid="stRadio"] {
-        background: #ffffff !important;
+        background: #FFFFFF !important;
         padding: 4px 8px;
         border-radius: 10px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E5E7EB !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
     }
     
     /* Profile Card */
     .profile-card {
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
         border-radius: 12px;
         padding: 0.75rem 0.9rem;
         display: flex;
         align-items: center;
         gap: 10px;
         margin-top: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
-    .profile-name { color: #0f172a !important; font-size: 0.84rem; font-weight: 700; }
-    .profile-role { color: #64748b !important; font-size: 0.74rem; }
+    .profile-name { color: #0F172A !important; font-size: 0.84rem; font-weight: 700; }
+    .profile-role { color: #64748B !important; font-size: 0.74rem; }
     
-    /* Chat Message Bubbles in Light Mode */
+    /* Chat Message Bubbles in Light Mode (Pure White Cards with Subtle Borders) */
     [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
-        background-color: #f1f5f9 !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        color: #1E293B !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
     }
     
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
-        background: #f0fdf4 !important;
-        border: 1px solid #bbf7d0 !important;
+        background: #F0FDF4 !important;
+        border: 1px solid #DCFCE7 !important;
     }
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%) !important;
-        border: 1px solid #bae6fd !important;
+        background: #F0F9FF !important;
+        border: 1px solid #BAE6FD !important;
     }
     
     /* ====================================================================
-       MESSAGE INPUT BOX IN LIGHT MODE (Crystal Clear Dark Text on White)
+       MESSAGE INPUT BOX IN LIGHT MODE (Pure White + Subtle Gray Border)
        ==================================================================== */
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div,
     [data-testid="stChatInput"] div[data-baseweb="base-input"],
     [data-testid="stChatInput"] div[data-baseweb="textarea"] {
-        background-color: #ffffff !important;
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
     }
     [data-testid="stChatInput"]:focus-within,
     [data-testid="stChatInput"] > div:focus-within {
-        border-color: #0ea5e9 !important;
-        box-shadow: 0 4px 20px rgba(14, 165, 233, 0.18) !important;
+        border-color: #0EA5E9 !important;
+        box-shadow: 0 2px 14px rgba(14, 165, 233, 0.16) !important;
     }
     [data-testid="stChatInput"] textarea {
-        color: #0f172a !important;
-        -webkit-text-fill-color: #0f172a !important;
+        color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         background-color: transparent !important;
         background: transparent !important;
     }
     [data-testid="stChatInput"] textarea::placeholder {
-        color: #94a3b8 !important;
-        -webkit-text-fill-color: #94a3b8 !important;
+        color: #94A3B8 !important;
+        -webkit-text-fill-color: #94A3B8 !important;
     }
     [data-testid="stChatInput"] button {
-        background-color: #0ea5e9 !important;
-        background: #0ea5e9 !important;
-        color: #ffffff !important;
+        background-color: #0EA5E9 !important;
+        background: #0EA5E9 !important;
+        color: #FFFFFF !important;
     }
     [data-testid="stChatInput"] button svg {
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
+        fill: #FFFFFF !important;
+        stroke: #FFFFFF !important;
     }
     
-    /* Clinical Result Cards in Light Mode */
+    /* Clinical Result & Guideline Cards in Light Mode */
     .risk-card-high {
-        background: #fff1f2 !important;
-        border: 1px solid #fecdd3 !important;
-        border-left: 4px solid #f43f5e !important;
+        background: #FEF2F2 !important;
+        border: 1px solid #FECACA !important;
+        border-left: 4px solid #EF4444 !important;
         border-radius: 14px;
         padding: 16px 18px;
-        color: #881337 !important;
+        color: #991B1B !important;
+        box-shadow: 0 1px 3px rgba(239, 68, 68, 0.06) !important;
     }
-    .risk-card-high strong { color: #881337 !important; }
+    .risk-card-high strong { color: #991B1B !important; }
     
     .risk-card-low {
-        background: #f0fdf4 !important;
-        border: 1px solid #bbf7d0 !important;
-        border-left: 4px solid #10b981 !important;
+        background: #F0FDF4 !important;
+        border: 1px solid #BBF7D0 !important;
+        border-left: 4px solid #22C55E !important;
         border-radius: 14px;
         padding: 16px 18px;
-        color: #14532d !important;
+        color: #166534 !important;
+        box-shadow: 0 1px 3px rgba(34, 197, 94, 0.06) !important;
     }
-    .risk-card-low strong { color: #14532d !important; }
+    .risk-card-low strong { color: #166534 !important; }
+    
+    .risk-badge-high {
+        background: #FEE2E2 !important;
+        color: #991B1B !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 12px;
+        border: 1px solid #FCA5A5 !important;
+    }
+    
+    .risk-badge-low {
+        background: #DCFCE7 !important;
+        color: #166534 !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 12px;
+        border: 1px solid #86EFAC !important;
+    }
     
     .guideline-card {
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        border-left: 4px solid #0EA5E9 !important;
         border-radius: 14px;
         padding: 18px 20px;
-        color: #0f172a !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+        color: #1E293B !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
     }
-    .guideline-card strong { color: #0f172a !important; }
+    .guideline-card strong { color: #0F172A !important; }
+    .guideline-subhead { color: #0369A1 !important; }
+    .guideline-link { color: #0284C7 !important; }
+    
+    .emergency-alert-banner {
+        background: #FEF2F2 !important;
+        border: 1px solid #FECACA !important;
+        color: #991B1B !important;
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    code {
+        background: #F0F9FF !important;
+        color: #0369A1 !important;
+        border: 1px solid #BAE6FD !important;
+        padding: 2px 7px !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
+    }
     
     .badge-tag {
-        background: #f1f5f9 !important;
+        background: #F8FAFC !important;
         color: #475569 !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #E5E7EB !important;
         padding: 3px 10px;
         border-radius: 12px;
         font-size: 0.78rem;
@@ -718,6 +810,31 @@ else:
         fill: #ffffff !important;
     }
     
+    /* Sidebar Collapse/Expand Toggle Buttons in Dark Mode */
+    [data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"],
+    button[data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarCollapseButton"] {
+        background-color: #1E1E22 !important;
+        color: #F4F4F6 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+    }
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    button[data-testid="stSidebarCollapseButton"] svg {
+        fill: #F4F4F6 !important;
+        stroke: #F4F4F6 !important;
+        color: #F4F4F6 !important;
+    }
+    [data-testid="collapsedControl"]:hover,
+    [data-testid="stSidebarCollapsedControl"]:hover,
+    button[data-testid="stSidebarCollapseButton"]:hover {
+        background-color: #27272B !important;
+        border-color: #38BDF8 !important;
+    }
+    
     /* Popover Body in Dark Mode */
     div[data-testid="stPopoverBody"] {
         background-color: #1e1e22 !important;
@@ -778,7 +895,7 @@ else:
     }
     
     /* ====================================================================
-       MESSAGE INPUT BOX IN DARK MODE (Previous Sleek Charcoal Box + Crisp White Text)
+       MESSAGE INPUT BOX IN DARK MODE
        ==================================================================== */
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div,
@@ -814,7 +931,7 @@ else:
         stroke: #ffffff !important;
     }
     
-    /* Inline Code & Badges */
+    /* Inline Code & Badges in Dark Mode */
     code {
         background: rgba(56, 189, 248, 0.12) !important;
         color: #38bdf8 !important;
@@ -855,15 +972,49 @@ else:
     }
     .risk-card-low strong { color: #ffffff !important; }
     
+    .risk-badge-high {
+        background: rgba(225,29,72,0.2) !important;
+        color: #fb7185 !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(225,29,72,0.4) !important;
+    }
+    
+    .risk-badge-low {
+        background: rgba(52,211,153,0.18) !important;
+        color: #34d399 !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(52,211,153,0.35) !important;
+    }
+    
     .guideline-card {
         background: #1e1e22 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-left: 4px solid #0ea5e9 !important;
         border-radius: 14px;
         padding: 18px 20px;
         color: #f4f4f6 !important;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
     }
     .guideline-card strong { color: #ffffff !important; }
+    .guideline-subhead { color: #38bdf8 !important; }
+    .guideline-link { color: #38bdf8 !important; }
+    
+    .emergency-alert-banner {
+        background: rgba(225,29,72,0.14) !important;
+        border: 1px solid rgba(225,29,72,0.35) !important;
+        color: #fb7185 !important;
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
     """
 
 st.markdown(f"{BASE_CORE_CSS}\n{THEME_CSS}\n</style>", unsafe_allow_html=True)
@@ -888,7 +1039,7 @@ if "sessions" not in st.session_state:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             ⚠️ Clinical Risk Assessment: High Risk Profile
         </span>
-        <span style="background:rgba(225,29,72,0.2); color:#fb7185; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.4);">
+        <span class="risk-badge-high">
             75.94% Confidence
         </span>
     </div>
@@ -1244,7 +1395,7 @@ if active_prompt:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             ⚠️ Clinical Risk Assessment: High Risk Profile
         </span>
-        <span style="background:rgba(225,29,72,0.2); color:#fb7185; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.4);">
+        <span class="risk-badge-high">
             {conf}% Confidence
         </span>
     </div>
@@ -1266,7 +1417,7 @@ if active_prompt:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             🟢 Clinical Risk Assessment: Low Risk Profile
         </span>
-        <span style="background:rgba(52,211,153,0.18); color:#34d399; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(52,211,153,0.35);">
+        <span class="risk-badge-low">
             {conf}% Confidence
         </span>
     </div>
@@ -1302,7 +1453,7 @@ if active_prompt:
                         for p in prompts_list
                     ])
                     reply = f"""
-<div class="guideline-card" style="border-left: 4px solid #0ea5e9;">
+<div class="guideline-card">
     <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>🌸 {rag_res.get('title', 'Hello! I am Svasti AI Assistant, how can I help you today?')}</span>
     </div>
@@ -1328,14 +1479,14 @@ if active_prompt:
 """
                 elif rag_res["status"] == "success":
                     alert_banner = """
-<div style="background:rgba(225,29,72,0.14); border:1px solid rgba(225,29,72,0.35); color:#fb7185; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
+<div class="emergency-alert-banner">
     🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
 </div>
 """ if rag_res["is_emergency"] else ""
                     formatted_content = format_recommendation_html(rag_res['recommendation'])
                     reply = f"""
 {alert_banner}
-<div class="guideline-card" style="padding:18px 20px; border-radius:14px; border-left: 4px solid #0ea5e9;">
+<div class="guideline-card">
     <div style="font-size:1.12rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>📋 {rag_res['topic']}</span>
         <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">({rag_res['subtopic']})</span>
@@ -1345,14 +1496,14 @@ if active_prompt:
         <span class="badge-tag">Evidence: {rag_res['evidence_level']}</span>
     </div>
     <div style="font-size:0.91rem; line-height:1.65; margin-bottom:14px;">
-        <div style="font-weight:600; margin-bottom:10px; color:#38bdf8; font-size:0.94rem;">
+        <div class="guideline-subhead" style="font-size:0.94rem; margin-bottom:10px;">
             💬 Evidence-based clinical guidance:
         </div>
         {formatted_content}
     </div>
     <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:10px; font-size:0.82rem; opacity:0.85; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span><strong>Verified Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
-        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:600;">View Official Guideline &rarr;</a>
+        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
     </div>
 </div>
 """
@@ -1368,3 +1519,4 @@ if active_prompt:
         current_session["messages"].append({"role": "assistant", "content": reply})
 
 st.markdown('<div class="chat-footer-disclaimer">Educational & clinical decision support only. Always consult a licensed physician for emergency obstetric care.</div>', unsafe_allow_html=True)
+
