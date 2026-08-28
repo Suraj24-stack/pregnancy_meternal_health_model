@@ -1254,6 +1254,25 @@ for msg in active_messages:
     with st.chat_message(msg["role"], avatar=user_avatar):
         st.markdown(msg["content"], unsafe_allow_html=True)
 
+# --- Direct Greeting Parser ---
+GREETING_REGEX_PATTERNS = [
+    r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day)|howdy)(?:\s+there|\s+svasti)?[\s!.,?]*$",
+    r"^\s*(?:hi|hello|hey)\s+svasti[\s!.,?]*$"
+]
+
+def check_direct_greeting(text: str):
+    text_clean = text.strip().lower()
+    for pat in GREETING_REGEX_PATTERNS:
+        if re.search(pat, text_clean):
+            if "good morning" in text_clean:
+                return "🌸 Good morning! How can I help you today?"
+            elif "good afternoon" in text_clean:
+                return "🌸 Good afternoon! How can I help you today?"
+            elif "good evening" in text_clean:
+                return "🌸 Good evening! How can I help you today?"
+            return "🌸 Hello! How can I help you today?"
+    return None
+
 # --- Vitals Parser Logic ---
 def parse_vitals_from_text(text: str):
     text_lower = text.lower()
@@ -1378,9 +1397,12 @@ if active_prompt:
         st.markdown(active_prompt)
 
     with st.chat_message("assistant", avatar="👩‍⚕️"):
+        direct_greeting = check_direct_greeting(active_prompt)
         vitals_payload = parse_vitals_from_text(active_prompt)
 
-        if vitals_payload:
+        if direct_greeting:
+            reply = direct_greeting
+        elif vitals_payload:
             with st.spinner("Evaluating physiological risk through ML Engine..."):
                 data = evaluate_vitals_prediction(vitals_payload)
                 if data:
@@ -1438,7 +1460,9 @@ if active_prompt:
             with st.spinner("Searching verified ACOG & WHO guidelines..."):
                 rag_res = retrieve_clinical_guidance(active_prompt)
 
-                if rag_res.get("status") == "greeting":
+                if rag_res.get("status") == "simple_greeting":
+                    reply = rag_res.get("message", "🌸 Hello! How can I help you today?")
+                elif rag_res.get("status") == "introduction":
                     caps_list = rag_res.get("capabilities", [])
                     caps_html = "".join([
                         f"""<div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:9px;">

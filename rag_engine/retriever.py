@@ -33,24 +33,50 @@ RED_FLAG_KEYWORDS = [
 
 import re
 
-GREETING_PATTERNS = [
-    r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day))\b",
-    r"^\s*(?:who\s+are\s+you|what\s+can\s+you\s+do|what\s+is\s+svasti|introduce\s+yourself|tell\s+me\s+about\s+yourself|help\b|help\s+me)\b",
-    r"^\s*(?:hi|hello|hey)?\s*svasti\b"
+SIMPLE_GREETING_PATTERNS = [
+    r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day)|howdy)(?:\s+there|\s+svasti)?[\s!.,?]*$",
+    r"^\s*(?:hi|hello|hey)\s+svasti[\s!.,?]*$"
 ]
 
-def is_greeting_query(query: str) -> bool:
+CAPABILITY_PATTERNS = [
+    r"^\s*(?:who\s+are\s+you|what\s+can\s+you\s+do|what\s+is\s+svasti|introduce\s+yourself|tell\s+me\s+about\s+yourself|help\b|help\s+me)\b"
+]
+
+def is_simple_greeting(query: str) -> bool:
     query_clean = query.strip().lower()
-    return any(re.search(pattern, query_clean) for pattern in GREETING_PATTERNS)
+    return any(re.search(pattern, query_clean) for pattern in SIMPLE_GREETING_PATTERNS)
+
+def is_capability_query(query: str) -> bool:
+    query_clean = query.strip().lower()
+    return any(re.search(pattern, query_clean) for pattern in CAPABILITY_PATTERNS)
+
+def get_simple_greeting_response(query: str) -> str:
+    query_clean = query.strip().lower()
+    if "good morning" in query_clean:
+        return "🌸 Good morning! How can I help you today?"
+    elif "good afternoon" in query_clean:
+        return "🌸 Good afternoon! How can I help you today?"
+    elif "good evening" in query_clean:
+        return "🌸 Good evening! How can I help you today?"
+    return "🌸 Hello! How can I help you today?"
 
 def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
     query_lower = query.lower().strip()
     is_emergency = any(kw in query_lower for kw in RED_FLAG_KEYWORDS)
 
-    # 1. Check for polite greeting / introductory request
-    if is_greeting_query(query_lower) and not is_emergency:
+    # 1. Check for casual simple greetings
+    if is_simple_greeting(query_lower) and not is_emergency:
         return {
-            "status": "greeting",
+            "status": "simple_greeting",
+            "is_emergency": False,
+            "message": get_simple_greeting_response(query_lower),
+            "confidence_score": 100.0
+        }
+
+    # 2. Check for explicit capability or intro questions
+    if is_capability_query(query_lower) and not is_emergency:
+        return {
+            "status": "introduction",
             "is_emergency": False,
             "confidence_score": 100.0,
             "title": "Hello! I am Svasti AI Assistant, how can I help you today?",
