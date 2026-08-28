@@ -8,8 +8,8 @@ from rag_engine.retriever import retrieve_clinical_guidance
 
 # --- Page Configuration ---
 st.set_page_config(
-    page_title="Maternal & Family Health AI Assistant",
-    page_icon="🤰",
+    page_title="Svasti Maternal AI — Clinical Assistant",
+    page_icon="🌸",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -18,12 +18,12 @@ st.set_page_config(
 if "theme_radio_select" in st.session_state:
     st.session_state.theme_mode = "Dark" if "Dark" in st.session_state.theme_radio_select else "Light"
 elif "theme_mode" not in st.session_state:
-    st.session_state.theme_mode = "Light"
+    st.session_state.theme_mode = "Dark"
 
-# --- Ultra-Specific Multi-Theme Architecture (Light & Dark) ---
+# --- Ultra-Polished Multi-Theme CSS Architecture ---
 BASE_CORE_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 /* Universal Font Standard */
 html, body, [class*="css"], .stMarkdown, .stButton, .stTextInput, .stNumberInput, .stChatInput, input, textarea, button {
@@ -45,7 +45,7 @@ div[data-testid="stDecoration"] {
     display: none !important;
 }
 
-/* Hide 'Built with Streamlit' footer & 'Fullscreen' toolbar elements */
+/* Hide Streamlit footer & Fullscreen toolbar elements */
 footer,
 [data-testid="stFooter"],
 .stFooter,
@@ -70,26 +70,27 @@ a[href*="streamlit.io"],
     padding: 0 !important;
 }
 
-
 /* Transparent Header */
 header[data-testid="stHeader"] {
     background: transparent !important;
     z-index: 99 !important;
 }
 
-/* Main Container width & spacing */
+/* Main Chat Container - Ergonomic Max-Width & Generous Breathing Space */
 .main .block-container {
-    max-width: 880px !important;
-    padding-top: 1.5rem !important;
-    padding-bottom: 7.5rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
+    max-width: 820px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-top: 2rem !important;
+    padding-bottom: 9rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
 }
 
-/* Sidebar structure */
+/* Sidebar Structure & Sizing */
 section[data-testid="stSidebar"] {
-    width: 320px !important;
-    min-width: 300px !important;
+    width: 310px !important;
+    min-width: 290px !important;
 }
 
 section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
@@ -99,7 +100,7 @@ section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
 }
 
 section[data-testid="stSidebar"] div[data-testid="stSidebarContent"] {
-    padding-top: 0.25rem !important;
+    padding-top: 0.4rem !important;
     padding-left: 0.85rem !important;
     padding-right: 0.85rem !important;
     padding-bottom: 2rem !important;
@@ -115,13 +116,39 @@ section[data-testid="stSidebar"] .block-container {
     display: flex;
     flex-direction: column;
     gap: 3px;
-    margin: 0 0 1rem 0 !important;
-    padding: 0.75rem 0.85rem;
+    margin: 0 0 1.1rem 0 !important;
+    padding: 0.85rem 1rem;
     border-radius: 12px;
     transition: all 0.2s ease;
 }
 
-/* 3-Dots Action Popover Button */
+.sidebar-brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* Sidebar Section Headers */
+.sidebar-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 1.25rem !important;
+    margin-bottom: 0.45rem !important;
+    padding-left: 2px;
+}
+
+/* 3-Dots Action Popover Button in Sidebar */
 [data-testid="stSidebar"] div[data-testid="stPopover"],
 [data-testid="stSidebar"] [data-testid="stPopover"] {
     width: 100% !important;
@@ -136,13 +163,15 @@ div[data-testid="stPopoverBody"] {
 /* Chat Messages Layout */
 [data-testid="stChatMessage"] {
     background: transparent !important;
-    padding: 0.65rem 0 !important;
+    padding: 0.85rem 0 !important;
     border: none !important;
+    display: flex !important;
+    gap: 1rem !important;
 }
 
 [data-testid="stChatMessage"][data-role="user"] {
-    display: flex;
-    justify-content: flex-end;
+    display: flex !important;
+    justify-content: flex-end !important;
 }
 
 /* Chat Avatars Styling */
@@ -150,48 +179,143 @@ div[data-testid="stPopoverBody"] {
 [data-testid="stChatMessageAvatar"],
 div[data-testid="stChatMessageAvatarCustom"],
 div[data-testid="stChatMessageAvatar"] {
-    width: 38px !important;
-    min-width: 38px !important;
-    height: 38px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     border-radius: 50% !important;
-    font-size: 1.3rem !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    font-size: 1.15rem !important;
     margin-top: 2px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-[data-testid="stChatMessageAvatarCustom"] span,
-[data-testid="stChatMessageAvatar"] span {
-    font-size: 1.3rem !important;
-    line-height: 1 !important;
-}
-
+/* User Message Bubble */
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
 [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
     border-radius: 18px 18px 4px 18px !important;
-    padding: 0.75rem 1.15rem !important;
-    max-width: 82% !important;
+    padding: 0.85rem 1.25rem !important;
+    max-width: 80% !important;
     font-size: 0.94rem !important;
-    line-height: 1.5 !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    line-height: 1.55 !important;
 }
 
-/* Assistant Message Styling */
+/* Assistant Message Block */
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"],
 [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageContent"] {
-    border-radius: 16px !important;
-    padding: 0.25rem 0.5rem !important;
-    line-height: 1.65;
-    font-size: 0.95rem;
+    border-radius: 0 !important;
+    padding: 0.25rem 0.25rem !important;
+    line-height: 1.68 !important;
+    font-size: 0.96rem !important;
     background: transparent !important;
+    flex-grow: 1 !important;
 }
 
-/* Custom scrollbars */
+/* Centered Header / Welcome Hero */
+.chat-hero-container {
+    text-align: center;
+    padding: 1.8rem 1rem 2rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chat-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.4rem;
+}
+
+.chat-hero-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: pulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.chat-hero-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.chat-hero-subtitle {
+    font-size: 0.92rem;
+    max-width: 580px;
+    line-height: 1.55;
+}
+
+/* Chat Input Bottom Dock */
+div[data-testid="stBottom"],
+div[data-testid="stBottom"] > div,
+div[data-testid="stBottomBlockContainer"] {
+    background: transparent !important;
+    padding-bottom: 0.75rem !important;
+}
+
+/* Previous-Style Sleek Chat Input Composer Container */
+[data-testid="stChatInput"] {
+    max-width: 820px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border-radius: 14px !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stChatInput"] > div,
+[data-testid="stChatInput"] div[data-baseweb="base-input"],
+[data-testid="stChatInput"] div[data-baseweb="textarea"] {
+    border-radius: 14px !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+    padding: 0.75rem 1.1rem !important;
+}
+
+/* Send Button */
+[data-testid="stChatInput"] button {
+    border-radius: 8px !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-right: 6px !important;
+    transition: all 0.15s ease !important;
+}
+
+/* Disclaimer Footer */
+.chat-footer-disclaimer {
+    text-align: center;
+    font-size: 0.74rem;
+    margin-top: 0.75rem;
+    letter-spacing: 0.01em;
+    opacity: 0.7;
+}
+
+/* Custom Minimal Scrollbars */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
 }
 ::-webkit-scrollbar-track {
     background: transparent;
@@ -201,25 +325,22 @@ div[data-testid="stChatMessageAvatar"] {
 if st.session_state.theme_mode == "Light":
     THEME_CSS = """
     /* ====================================================================
-       LIGHT THEME (100% Pure White Architecture & Light Blue Primary)
+       LIGHT THEME
        ==================================================================== */
     .stApp, [data-testid="stAppViewContainer"], .main, html, body {
         background-color: #ffffff !important;
         background: #ffffff !important;
-        color: #1f2937 !important;
+        color: #0f172a !important;
     }
 
-    ::-webkit-scrollbar-thumb { background: #e2e8f0; }
-    ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     
-    /* Fixed Bottom Container in Pure White */
+    /* Fixed Bottom Dock in Pure White */
     div[data-testid="stBottom"],
     div[data-testid="stBottom"] > div,
-    div[data-testid="stBottomBlockContainer"],
-    footer {
-        background-color: #ffffff !important;
-        background: #ffffff !important;
-        border-top: 1px solid #f1f5f9 !important;
+    div[data-testid="stBottomBlockContainer"] {
+        background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 30%, #ffffff 100%) !important;
     }
     
     /* Typography & Headers */
@@ -227,33 +348,40 @@ if st.session_state.theme_mode == "Light":
     div[data-testid="stMarkdownContainer"] > p,
     [data-testid="stChatMessageContent"] p,
     [data-testid="stChatMessageContent"] span {
-        color: #1f2937 !important;
+        color: #0f172a !important;
     }
     
-    .chat-footer-disclaimer { color: #9ca3af !important; }
+    .chat-hero-title { color: #0f172a !important; }
+    .chat-hero-subtitle { color: #64748b !important; }
+    .chat-hero-badge {
+        background: #f0fdf4 !important;
+        color: #15803d !important;
+        border: 1px solid #bbf7d0 !important;
+    }
     
-    /* Pure White Sidebar Layout */
+    .chat-footer-disclaimer { color: #94a3b8 !important; }
+    
+    /* Light Sidebar Layout */
     section[data-testid="stSidebar"],
     [data-testid="stSidebar"],
     [data-testid="stSidebar"] div[data-testid="stSidebarContent"],
     [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        background-color: #ffffff !important;
-        background: #ffffff !important;
-        border-right: 1px solid #e5e7eb !important;
-        color: #1f2937 !important;
+        background-color: #f8fafc !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
     }
+    
     .sidebar-brand {
         background: #ffffff;
-        border: 1px solid #e5e7eb;
+        border: 1px solid #e2e8f0;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
-    .sidebar-brand-title { color: #1f2937 !important; }
-    .sidebar-brand-sub { color: #6b7280 !important; }
-    .sidebar-section-label { color: #6b7280 !important; }
+    .sidebar-brand-title { color: #0f172a !important; }
+    .sidebar-brand-sub { color: #64748b !important; }
+    .sidebar-section-label { color: #64748b !important; }
     
-    /* ====================================================================
-       UNIVERSAL PRIMARY BUTTONS (Sky Blue Gradient)
-       ==================================================================== */
+    /* Primary Buttons */
     button[kind="primary"],
     button[data-testid*="primary"],
     button[data-testid*="baseButton-primary"],
@@ -262,148 +390,75 @@ if st.session_state.theme_mode == "Light":
     div[data-testid="stButton"] > button[kind="primary"],
     div[data-testid="stButton"] > button[data-testid*="primary"],
     [data-testid="stSidebar"] button[data-testid*="primary"],
-    [data-testid="stSidebar"] button[kind="primary"],
-    [data-testid="stSidebar"] div.stButton > button[kind="primary"],
-    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    [data-testid="stSidebar"] button[kind="primary"] {
         background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
         background-color: #0ea5e9 !important;
         color: #ffffff !important;
         border: 1px solid #0284c7 !important;
+        border-radius: 10px !important;
         box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25) !important;
         font-weight: 600 !important;
     }
     button[kind="primary"] *,
-    button[data-testid*="primary"] *,
-    button[data-testid*="baseButton-primary"] *,
-    button[data-testid*="stBaseButton-primary"] *,
-    .stButton > button[kind="primary"] * {
+    button[data-testid*="primary"] * {
         color: #ffffff !important;
     }
     button[kind="primary"]:hover,
-    button[kind="primary"]:focus,
-    button[kind="primary"]:active,
-    button[data-testid*="primary"]:hover,
-    button[data-testid*="baseButton-primary"]:hover,
-    button[data-testid*="stBaseButton-primary"]:hover,
-    .stButton > button[kind="primary"]:hover {
+    button[data-testid*="primary"]:hover {
         background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
-        background-color: #0284c7 !important;
-        color: #ffffff !important;
-        transform: translateY(-1px) !important;
         box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35) !important;
-    }
-    button[kind="primary"]:hover *,
-    button[data-testid*="primary"]:hover * {
-        color: #ffffff !important;
+        transform: translateY(-1px) !important;
     }
 
-    /* ====================================================================
-       UNIVERSAL SECONDARY BUTTONS (Pure White & Light Slate Hover)
-       ==================================================================== */
+    /* Secondary Sidebar Buttons */
     [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]),
     [data-testid="stSidebar"] button[kind="secondary"],
     [data-testid="stSidebar"] button[data-testid*="secondary"],
-    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
-    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]),
-    [data-testid="stSidebar"] .stButton > button:not([kind="primary"]),
-    .stButton > button[kind="secondary"],
-    button[data-testid*="baseButton-secondary"] {
+    .stButton > button[kind="secondary"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
-        color: #1f2937 !important;
+        color: #334155 !important;
         border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
         border-left: 3px solid transparent !important;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+        font-weight: 500 !important;
+        font-size: 0.86rem !important;
     }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]) *,
-    [data-testid="stSidebar"] button[kind="secondary"] *,
-    [data-testid="stSidebar"] button[data-testid*="secondary"] * {
-        color: #1f2937 !important;
-    }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]):hover,
-    [data-testid="stSidebar"] button[kind="secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
-    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
+    [data-testid="stSidebar"] button:not([kind="primary"]):hover,
+    [data-testid="stSidebar"] button[kind="secondary"]:hover {
         background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
         color: #0f172a !important;
         border-color: #cbd5e1 !important;
-        border-left: 3.5px solid #0ea5e9 !important;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
-    }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]):hover * {
-        color: #0f172a !important;
+        border-left: 3px solid #0ea5e9 !important;
     }
 
-    /* Active Consultation in Sidebar */
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] .stButton > button[kind="primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
-        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
-        background-color: #0ea5e9 !important;
-        color: #ffffff !important;
-        border: 1px solid #0284c7 !important;
-        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25) !important;
-        font-weight: 700 !important;
-    }
-
-    /* Number Inputs & Steppers in Light Mode */
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] label,
+    /* Number Inputs in Light Mode */
     [data-testid="stSidebar"] [data-testid="stNumberInput"] label p {
-        color: #4b5563 !important;
+        color: #64748b !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] input,
     [data-testid="stSidebar"] [data-testid="stNumberInput"] input,
-    [data-testid="stSidebar"] div[data-baseweb="input"],
-    [data-testid="stSidebar"] div[data-baseweb="base-input"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] {
+    [data-testid="stSidebar"] div[data-baseweb="input"] {
         background-color: #ffffff !important;
-        background: #ffffff !important;
-        color: #111827 !important;
+        color: #0f172a !important;
         border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
     }
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button,
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] button,
-    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputStepDown"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputStepUp"] {
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] {
         background-color: #ffffff !important;
-        background: #ffffff !important;
-        color: #374151 !important;
+        color: #475569 !important;
         border: 1px solid #cbd5e1 !important;
-    }
-    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] svg,
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg {
-        fill: #374151 !important;
-        stroke: #374151 !important;
-    }
-    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"]:hover,
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button:hover {
-        background-color: #f1f5f9 !important;
-        color: #111827 !important;
     }
     
     /* Popover Body in Light Mode */
     div[data-testid="stPopoverBody"] {
         background-color: #ffffff !important;
-        background: #ffffff !important;
-        color: #1f2937 !important;
+        color: #0f172a !important;
         border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
     }
-    div[data-testid="stPopoverBody"] input {
-        background-color: #ffffff !important;
-        color: #1f2937 !important;
-        border: 1px solid #d1d5db !important;
-    }
-    div[data-testid="stPopoverBody"] label { color: #4b5563 !important; }
     
     /* Theme Radio Switcher */
     [data-testid="stSidebar"] div[data-testid="stRadio"] {
@@ -412,40 +467,27 @@ if st.session_state.theme_mode == "Light":
         border-radius: 10px;
         border: 1px solid #e2e8f0;
     }
-    [data-testid="stSidebar"] div[data-testid="stRadio"] label,
-    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
-    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
-        color: #374151 !important;
-        font-weight: 500 !important;
-        font-size: 0.84rem !important;
-    }
     
     /* Profile Card */
     .profile-card {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02) !important;
+        border-radius: 12px;
+        padding: 0.75rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 1.5rem;
     }
-    .profile-name { color: #1f2937 !important; }
-    .profile-role { color: #6b7280 !important; }
+    .profile-name { color: #0f172a !important; font-size: 0.84rem; font-weight: 700; }
+    .profile-role { color: #64748b !important; font-size: 0.74rem; }
     
     /* Chat Message Bubbles in Light Mode */
     [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
         background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
         border: 1px solid #e2e8f0 !important;
         color: #0f172a !important;
-    }
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) p,
-    [data-testid="stChatMessage"][data-role="user"] p {
-        color: #0f172a !important;
-    }
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageContent"] {
-        background-color: transparent !important;
-        border: none !important;
-        color: #1f2937 !important;
     }
     
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
@@ -456,66 +498,106 @@ if st.session_state.theme_mode == "Light":
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
         background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%) !important;
-        border: 1.5px solid #bae6fd !important;
-        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15) !important;
+        border: 1px solid #bae6fd !important;
     }
     
-    /* Guideline Card */
-    .guideline-card {
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #1f2937 !important;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03) !important;
-    }
-    .guideline-card strong { color: #1f2937 !important; }
-    
-    /* Pure White Floating Chat Input */
+    /* ====================================================================
+       MESSAGE INPUT BOX IN LIGHT MODE (Crystal Clear Dark Text on White)
+       ==================================================================== */
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div,
     [data-testid="stChatInput"] div[data-baseweb="base-input"],
     [data-testid="stChatInput"] div[data-baseweb="textarea"] {
         background-color: #ffffff !important;
         background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
     }
-    [data-testid="stChatInput"]:focus-within {
+    [data-testid="stChatInput"]:focus-within,
+    [data-testid="stChatInput"] > div:focus-within {
         border-color: #0ea5e9 !important;
-        box-shadow: 0 4px 22px rgba(14, 165, 233, 0.2) !important;
+        box-shadow: 0 4px 20px rgba(14, 165, 233, 0.18) !important;
     }
     [data-testid="stChatInput"] textarea {
         color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        background-color: transparent !important;
         background: transparent !important;
     }
-    [data-testid="stChatInput"] textarea::placeholder { color: #94a3b8 !important; }
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #94a3b8 !important;
+        -webkit-text-fill-color: #94a3b8 !important;
+    }
     [data-testid="stChatInput"] button {
-        background: transparent !important;
-        color: #0ea5e9 !important;
+        background-color: #0ea5e9 !important;
+        background: #0ea5e9 !important;
+        color: #ffffff !important;
     }
-    [data-testid="stChatInput"] button svg { fill: #0ea5e9 !important; }
+    [data-testid="stChatInput"] button svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+    }
+    
+    /* Clinical Result Cards in Light Mode */
+    .risk-card-high {
+        background: #fff1f2 !important;
+        border: 1px solid #fecdd3 !important;
+        border-left: 4px solid #f43f5e !important;
+        border-radius: 14px;
+        padding: 16px 18px;
+        color: #881337 !important;
+    }
+    .risk-card-high strong { color: #881337 !important; }
+    
+    .risk-card-low {
+        background: #f0fdf4 !important;
+        border: 1px solid #bbf7d0 !important;
+        border-left: 4px solid #10b981 !important;
+        border-radius: 14px;
+        padding: 16px 18px;
+        color: #14532d !important;
+    }
+    .risk-card-low strong { color: #14532d !important; }
+    
+    .guideline-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        color: #0f172a !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+    }
+    .guideline-card strong { color: #0f172a !important; }
+    
+    .badge-tag {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #e2e8f0 !important;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
     """
 else:
     THEME_CSS = """
     /* ====================================================================
-       DARK THEME (Warm Slate & Deep Charcoal Architecture)
+       DARK THEME
        ==================================================================== */
     .stApp, [data-testid="stAppViewContainer"], .main, html, body {
-        background-color: #1e1e1e !important;
-        background: #1e1e1e !important;
-        color: #f4f4f5 !important;
+        background-color: #111114 !important;
+        background: #111114 !important;
+        color: #f4f4f6 !important;
     }
 
-    ::-webkit-scrollbar-thumb { background: #323236; }
-    ::-webkit-scrollbar-thumb:hover { background: #424248; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
     
-    /* Bottom Fixed Container */
+    /* Fixed Bottom Dock in Deep Slate */
     div[data-testid="stBottom"],
     div[data-testid="stBottom"] > div,
-    div[data-testid="stBottomBlockContainer"],
-    footer {
-        background-color: #18181b !important;
-        background: #18181b !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    div[data-testid="stBottomBlockContainer"] {
+        background: linear-gradient(180deg, rgba(17,17,20,0) 0%, #111114 30%, #111114 100%) !important;
     }
     
     /* Typography & Headers */
@@ -523,30 +605,39 @@ else:
     div[data-testid="stMarkdownContainer"] > p,
     [data-testid="stChatMessageContent"] p,
     [data-testid="stChatMessageContent"] span {
-        color: #f4f4f5 !important;
+        color: #f4f4f6 !important;
     }
     
-    /* Sidebar Layout */
+    .chat-hero-title { color: #ffffff !important; }
+    .chat-hero-subtitle { color: #a1a1aa !important; }
+    .chat-hero-badge {
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #34d399 !important;
+        border: 1px solid rgba(16, 185, 129, 0.25) !important;
+    }
+    
+    .chat-footer-disclaimer { color: #71717a !important; }
+    
+    /* Refined Dark Sidebar Layout */
     section[data-testid="stSidebar"],
     [data-testid="stSidebar"],
     [data-testid="stSidebar"] div[data-testid="stSidebarContent"],
     [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        background-color: #18181b !important;
-        background: #18181b !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #f4f4f5 !important;
+        background-color: #17171a !important;
+        background: #17171a !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+        color: #f4f4f6 !important;
     }
+    
     .sidebar-brand {
-        background: #222225;
+        background: #1e1e22;
         border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .sidebar-brand-title { color: #f4f4f5 !important; }
+    .sidebar-brand-title { color: #ffffff !important; }
     .sidebar-brand-sub { color: #a1a1aa !important; }
-    .sidebar-section-label { color: #a1a1aa !important; }
+    .sidebar-section-label { color: #71717a !important; }
     
-    /* ====================================================================
-       UNIVERSAL PRIMARY BUTTONS IN DARK MODE
-       ==================================================================== */
+    /* Primary Buttons */
     button[kind="primary"],
     button[data-testid*="primary"],
     button[data-testid*="baseButton-primary"],
@@ -555,557 +646,99 @@ else:
     div[data-testid="stButton"] > button[kind="primary"],
     div[data-testid="stButton"] > button[data-testid*="primary"],
     [data-testid="stSidebar"] button[data-testid*="primary"],
-    [data-testid="stSidebar"] button[kind="primary"],
-    [data-testid="stSidebar"] div.stButton > button[kind="primary"],
-    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    [data-testid="stSidebar"] button[kind="primary"] {
         background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
         background-color: #0ea5e9 !important;
         color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3) !important;
         font-weight: 600 !important;
     }
     button[kind="primary"] *,
-    button[data-testid*="primary"] *,
-    button[data-testid*="baseButton-primary"] *,
-    button[data-testid*="stBaseButton-primary"] *,
-    .stButton > button[kind="primary"] * {
+    button[data-testid*="primary"] * {
         color: #ffffff !important;
     }
     button[kind="primary"]:hover,
-    button[kind="primary"]:focus,
-    button[kind="primary"]:active,
-    button[data-testid*="primary"]:hover,
-    button[data-testid*="baseButton-primary"]:hover,
-    button[data-testid*="stBaseButton-primary"]:hover,
-    .stButton > button[kind="primary"]:hover {
+    button[data-testid*="primary"]:hover {
         background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
-        background-color: #0284c7 !important;
-        color: #ffffff !important;
-        transform: translateY(-1px) !important;
         box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45) !important;
-    }
-    button[kind="primary"]:hover *,
-    button[data-testid*="primary"]:hover * {
-        color: #ffffff !important;
+        transform: translateY(-1px) !important;
     }
 
-    /* ====================================================================
-       UNIVERSAL SECONDARY BUTTONS IN DARK MODE
-       ==================================================================== */
+    /* Secondary Sidebar Buttons */
     [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]),
     [data-testid="stSidebar"] button[kind="secondary"],
     [data-testid="stSidebar"] button[data-testid*="secondary"],
-    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"],
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"],
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-tertiary"],
-    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]),
-    [data-testid="stSidebar"] .stButton > button:not([kind="primary"]),
-    .stButton > button[kind="secondary"],
-    button[data-testid*="baseButton-secondary"] {
-        background-color: #242427 !important;
-        background: #242427 !important;
+    .stButton > button[kind="secondary"] {
+        background-color: #1f1f23 !important;
+        background: #1f1f23 !important;
         color: #d4d4d8 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 10px !important;
         border-left: 3px solid transparent !important;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+        font-weight: 500 !important;
+        font-size: 0.86rem !important;
     }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]) *,
-    [data-testid="stSidebar"] button[kind="secondary"] *,
-    [data-testid="stSidebar"] button[data-testid*="secondary"] * {
-        color: #d4d4d8 !important;
-    }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]):hover,
-    [data-testid="stSidebar"] button[kind="secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="baseButton-secondary"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-secondary"]:hover,
-    [data-testid="stSidebar"] div.stButton > button:not([kind="primary"]):hover {
-        background-color: #2f2f34 !important;
-        background: #2f2f34 !important;
+    [data-testid="stSidebar"] button:not([kind="primary"]):hover,
+    [data-testid="stSidebar"] button[kind="secondary"]:hover {
+        background-color: #27272b !important;
         color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.18) !important;
-        border-left: 3.5px solid #38bdf8 !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
-    }
-    [data-testid="stSidebar"] button:not([kind="primary"]):not([data-testid*="primary"]):hover * {
-        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        border-left: 3px solid #38bdf8 !important;
     }
 
-    /* Active Consultation in Sidebar */
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button[kind="primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] .stButton > button[kind="primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="baseButton-primary"],
-    [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] button[data-testid*="stBaseButton-primary"] {
-        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
-        background-color: #0ea5e9 !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35) !important;
-        font-weight: 600 !important;
-    }
-
-    /* Number Inputs & Steppers in Dark Mode */
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] label,
+    /* Number Inputs in Dark Mode */
     [data-testid="stSidebar"] [data-testid="stNumberInput"] label p {
         color: #a1a1aa !important;
         font-weight: 600 !important;
         font-size: 0.78rem !important;
     }
     [data-testid="stSidebar"] [data-testid="stNumberInput"] input,
-    [data-testid="stSidebar"] div[data-baseweb="input"],
-    [data-testid="stSidebar"] div[data-baseweb="base-input"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    }
-    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputStepDown"],
-    [data-testid="stSidebar"] [data-testid="stNumberInputStepUp"],
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #d4d4d8 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    }
-    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] svg,
-    [data-testid="stSidebar"] div[data-testid="stNumberInput"] button svg {
-        fill: #d4d4d8 !important;
-        stroke: #d4d4d8 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:hover svg,
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-testid*="stNumberInputStep"]:hover svg {
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
-    }
-    
-    /* 3-Dots Popover Button in Sidebar */
-    [data-testid="stSidebar"] [data-testid="stPopover"] > button,
-    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"],
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"],
-    [data-testid="stSidebar"] button[data-testid*="baseButton-popover"] {
-        background-color: #242427 !important;
-        background: #242427 !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #a1a1aa !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stPopover"] > button:hover,
-    [data-testid="stSidebar"] [data-testid="stPopover"] > button[data-testid*="PopoverButton"]:hover,
-    [data-testid="stSidebar"] button[data-testid*="stBaseButton-popover"]:hover,
-    [data-testid="stSidebar"] [data-testid="stPopover"] > button[aria-expanded="true"] {
-        background-color: #2f2f34 !important;
-        background: #2f2f34 !important;
-        color: #38bdf8 !important;
-        border-color: rgba(56, 189, 248, 0.4) !important;
-    }
-    
-    /* ====================================================================
-       STREAMLIT HEADER, TOOLBAR & TOP-RIGHT 3-DOTS BUTTON
-       ==================================================================== */
-    header[data-testid="stHeader"],
-    [data-testid="stHeader"],
-    div[data-testid="stToolbar"],
-    div[data-testid="stDecoration"] {
-        background-color: transparent !important;
-        background: transparent !important;
-    }
-    
-    button[data-testid="baseButton-header"],
-    button[data-testid="stBaseButton-header"],
-    [data-testid="stHeader"] button,
-    div[data-testid="stMainMenu"] > button,
-    button[data-testid="stToolbarActionButton"] {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #a1a1aa !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 8px !important;
-        transition: all 0.15s ease !important;
-    }
-    button[data-testid="baseButton-header"]:hover,
-    button[data-testid="stBaseButton-header"]:hover,
-    [data-testid="stHeader"] button:hover,
-    div[data-testid="stMainMenu"] > button:hover,
-    button[data-testid="stToolbarActionButton"]:hover {
-        background-color: #2f2f34 !important;
-        color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.2) !important;
-    }
-
-    div[data-testid="stStatusWidget"] {
-        background-color: #222225 !important;
-        color: #f4f4f5 !important;
+    [data-testid="stSidebar"] div[data-baseweb="input"] {
+        background-color: #1e1e22 !important;
+        color: #f4f4f6 !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 8px !important;
     }
-
-    /* ====================================================================
-       BASEWEB POPOVERS, DROPDOWNS & STREAMLIT MAIN MENU (100% Comprehensive Dark Theme)
-       ==================================================================== */
-    div[data-baseweb="popover"],
-    div[data-baseweb="popover"] > div,
-    div[data-baseweb="popover"] > div > div,
-    div[data-baseweb="popover"] div,
-    div[data-baseweb="popover"] ul,
-    div[data-baseweb="popover"] ul[data-baseweb="menu"],
-    div[data-baseweb="popover"] ul[role="menu"],
-    div[data-baseweb="popover"] [data-testid*="MainMenu"],
-    div[data-baseweb="popover"] [data-testid*="main-menu"],
-    [data-testid="stMainMenuPopover"],
-    [data-testid="stMainMenuPopover"] > div,
-    [data-testid="stMainMenuPopover"] div,
-    [data-testid="stMainMenuPopover"] ul,
-    div[data-baseweb="menu"],
-    ul[data-baseweb="menu"],
-    ul[role="menu"],
-    [data-testid="main-menu-list"],
-    div[data-testid="stPopoverBody"] {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #f4f4f5 !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-    
-    div[data-baseweb="popover"] > div,
-    [data-testid="stMainMenuPopover"] > div {
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        border-radius: 12px !important;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
-        overflow: hidden !important;
-    }
-
-    /* Search / Filter Input inside Top-Right Main Menu Popover */
-    div[data-baseweb="popover"] input,
-    div[data-baseweb="popover"] div[data-baseweb="input"],
-    div[data-baseweb="popover"] div[data-baseweb="base-input"],
-    div[data-baseweb="popover"] [data-baseweb="input"] *,
-    div[data-baseweb="popover"] [data-baseweb="base-input"] *,
-    [data-testid="stMainMenuPopover"] input,
-    [data-testid="stMainMenuPopover"] div[data-baseweb="input"],
-    [data-testid="stMainMenuPopover"] div[data-baseweb="base-input"],
-    [data-testid="stMainMenuPopover"] [data-baseweb="input"] *,
-    [data-testid="stMainMenuPopover"] [data-baseweb="base-input"] * {
-        background-color: #18181b !important;
-        background: #18181b !important;
-        color: #f4f4f5 !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-        border-radius: 8px !important;
-    }
-
-    div[data-baseweb="popover"] input::placeholder,
-    [data-testid="stMainMenuPopover"] input::placeholder {
-        color: #71717a !important;
-    }
-
-    /* Menu Items & List Elements inside Popovers */
-    div[data-baseweb="popover"] li,
-    div[data-baseweb="popover"] li *,
-    div[data-baseweb="popover"] li[role="menuitem"],
-    div[data-baseweb="popover"] li[data-baseweb="menu-item"],
-    div[data-baseweb="popover"] [role="option"],
-    div[data-baseweb="popover"] [role="menuitem"],
-    div[data-baseweb="popover"] [data-testid*="item"],
-    [data-testid="stMainMenuPopover"] li,
-    [data-testid="stMainMenuPopover"] li *,
-    div[data-baseweb="menu"] li,
-    div[data-baseweb="menu"] li *,
-    ul[role="menu"] li,
-    ul[role="menu"] li * {
-        background-color: transparent !important;
-        background: transparent !important;
-        color: #f4f4f5 !important;
-    }
-
-    div[data-baseweb="popover"] li,
-    div[data-baseweb="popover"] li[role="menuitem"],
-    [data-testid="stMainMenuPopover"] li,
-    div[data-baseweb="menu"] li,
-    ul[role="menu"] li {
-        padding: 8px 14px !important;
-        transition: all 0.15s ease !important;
-    }
-
-    /* Hover States for Menu Items */
-    div[data-baseweb="popover"] li:hover,
-    div[data-baseweb="popover"] li:hover *,
-    div[data-baseweb="popover"] li[role="menuitem"]:hover,
-    div[data-baseweb="popover"] li[role="menuitem"]:hover *,
-    div[data-baseweb="popover"] li[data-baseweb="menu-item"]:hover,
-    div[data-baseweb="popover"] [role="option"]:hover,
-    div[data-baseweb="popover"] [role="menuitem"]:hover,
-    div[data-baseweb="popover"] li[aria-selected="true"],
-    div[data-baseweb="popover"] li[aria-selected="true"] *,
-    [data-testid="stMainMenuPopover"] li:hover,
-    [data-testid="stMainMenuPopover"] li:hover *,
-    div[data-baseweb="menu"] li:hover,
-    div[data-baseweb="menu"] li:hover *,
-    ul[role="menu"] li:hover,
-    ul[role="menu"] li:hover * {
-        background-color: #2f2f34 !important;
-        background: #2f2f34 !important;
-        color: #ffffff !important;
-    }
-
-    /* Typography inside Popover */
-    div[data-baseweb="popover"] span,
-    div[data-baseweb="popover"] p,
-    div[data-baseweb="popover"] div,
-    [data-testid="stMainMenuPopover"] span,
-    [data-testid="stMainMenuPopover"] p {
-        color: #f4f4f5 !important;
-    }
-
-    div[data-baseweb="popover"] li:hover span,
-    div[data-baseweb="popover"] li:hover p,
-    div[data-baseweb="popover"] li:hover div,
-    [data-testid="stMainMenuPopover"] li:hover span,
-    [data-testid="stMainMenuPopover"] li:hover p {
-        color: #ffffff !important;
-    }
-
-    /* Footer branding text like "Made with Streamlit v1.62.0" */
-    div[data-baseweb="popover"] li:last-child span,
-    div[data-baseweb="popover"] li[disabled] span,
-    [data-testid="stMainMenuPopover"] li:last-child span {
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] {
+        background-color: #1e1e22 !important;
         color: #a1a1aa !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
-
-    div[data-baseweb="popover"] svg,
-    [data-testid="stMainMenuPopover"] svg,
-    div[data-baseweb="menu"] svg,
-    ul[role="menu"] svg {
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"]:hover {
+        background-color: #27272b !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"] svg {
         fill: #a1a1aa !important;
-        stroke: #a1a1aa !important;
     }
-    div[data-baseweb="popover"] li:hover svg,
-    [data-testid="stMainMenuPopover"] li:hover svg,
-    div[data-baseweb="menu"] li:hover svg,
-    ul[role="menu"] li:hover svg {
+    [data-testid="stSidebar"] [data-testid*="stNumberInputStep"]:hover svg {
         fill: #ffffff !important;
-        stroke: #ffffff !important;
-    }
-
-    div[data-baseweb="popover"] hr,
-    div[data-baseweb="popover"] div[role="separator"],
-    div[data-baseweb="menu"] hr,
-    ul[role="menu"] hr,
-    div[role="separator"],
-    div[data-baseweb="menu"] [role="separator"] {
-        border-color: rgba(255, 255, 255, 0.08) !important;
-        margin: 4px 0 !important;
-    }
-
-    /* Tooltips on Hover */
-    div[data-testid="stTooltipContent"],
-    div[data-baseweb="tooltip"],
-    div[data-baseweb="tooltip"] > div {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-        border-radius: 8px !important;
-        font-size: 0.78rem !important;
-    }
-    div[data-testid="stTooltipContent"] p,
-    div[data-testid="stTooltipContent"] span {
-        color: #f4f4f5 !important;
-    }
-
-    /* ====================================================================
-       STREAMLIT MODALS, SETTINGS DIALOGS & PAGES
-       ==================================================================== */
-    div[data-baseweb="backdrop"] {
-        background-color: rgba(0, 0, 0, 0.75) !important;
-        backdrop-filter: blur(5px) !important;
-    }
-
-    div[data-baseweb="modal"],
-    div[data-baseweb="modal-container"],
-    div[data-baseweb="modal-body"],
-    div[data-testid="stModal"],
-    div[data-testid="stDialog"],
-    section[role="dialog"],
-    div[role="dialog"],
-    div[data-testid="stModal"] > div {
-        background-color: #222225 !important;
-        background: #222225 !important;
-        color: #f4f4f5 !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    div[data-baseweb="modal"] > div,
-    div[data-testid="stModal"] > div:first-child,
-    div[data-testid="stDialog"] > div:first-child,
-    section[role="dialog"] {
-        background-color: #222225 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        border-radius: 14px !important;
-        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7) !important;
-    }
-
-    div[data-baseweb="modal"] h1,
-    div[data-baseweb="modal"] h2,
-    div[data-baseweb="modal"] h3,
-    div[data-baseweb="modal"] h4,
-    div[data-baseweb="modal"] p,
-    div[data-baseweb="modal"] span,
-    div[data-baseweb="modal"] label,
-    div[data-testid="stModal"] h1,
-    div[data-testid="stModal"] h2,
-    div[data-testid="stModal"] h3,
-    div[data-testid="stModal"] p,
-    div[data-testid="stModal"] span,
-    div[data-testid="stModal"] label,
-    div[data-testid="stDialog"] h1,
-    div[data-testid="stDialog"] h2,
-    div[data-testid="stDialog"] p,
-    div[data-testid="stDialog"] span,
-    div[data-testid="stDialog"] label {
-        color: #f4f4f5 !important;
-    }
-
-    /* Modal Close Button */
-    div[data-baseweb="modal"] button[aria-label="Close"],
-    div[data-testid="stModal"] button[aria-label="Close"],
-    div[data-testid="stDialog"] button[aria-label="Close"],
-    button[data-testid="stModalCloseButton"],
-    button[data-testid="stBaseButton-modal"] {
-        color: #a1a1aa !important;
-        background: transparent !important;
-        border: none !important;
-        border-radius: 6px !important;
-        transition: all 0.15s ease !important;
-    }
-    div[data-baseweb="modal"] button[aria-label="Close"]:hover,
-    div[data-testid="stModal"] button[aria-label="Close"]:hover,
-    div[data-testid="stDialog"] button[aria-label="Close"]:hover,
-    button[data-testid="stModalCloseButton"]:hover {
-        color: #ffffff !important;
-        background-color: #2f2f34 !important;
-    }
-    div[data-baseweb="modal"] button[aria-label="Close"] svg,
-    div[data-testid="stModal"] button[aria-label="Close"] svg {
-        fill: currentColor !important;
-        stroke: currentColor !important;
-    }
-
-    /* Modal Tabs (e.g. Settings dialog tabs) */
-    div[data-baseweb="modal"] div[data-baseweb="tab-list"],
-    div[data-testid="stModal"] div[data-baseweb="tab-list"],
-    div[data-baseweb="tab-list"] {
-        background-color: transparent !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    }
-    div[data-baseweb="modal"] div[data-baseweb="tab"],
-    div[data-testid="stModal"] div[data-baseweb="tab"],
-    div[data-baseweb="tab"] {
-        background-color: transparent !important;
-        color: #a1a1aa !important;
-        font-weight: 500 !important;
-    }
-    div[data-baseweb="modal"] div[data-baseweb="tab"]:hover,
-    div[data-testid="stModal"] div[data-baseweb="tab"]:hover,
-    div[data-baseweb="tab"]:hover {
-        color: #ffffff !important;
-    }
-    div[data-baseweb="modal"] div[data-baseweb="tab"][aria-selected="true"],
-    div[data-testid="stModal"] div[data-baseweb="tab"][aria-selected="true"],
-    div[data-baseweb="tab"][aria-selected="true"] {
-        color: #38bdf8 !important;
-        font-weight: 600 !important;
-    }
-    div[data-baseweb="tab-highlight"] {
-        background-color: #38bdf8 !important;
-    }
-
-    /* Modal Form Inputs, Selects, Checkboxes & Buttons */
-    div[data-baseweb="modal"] div[data-baseweb="select"],
-    div[data-testid="stModal"] div[data-baseweb="select"],
-    div[data-baseweb="select"] > div {
-        background-color: #18181b !important;
-        color: #f4f4f5 !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-    div[data-baseweb="modal"] input,
-    div[data-testid="stModal"] input,
-    div[data-testid="stDialog"] input {
-        background-color: #18181b !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    }
-
-    div[data-baseweb="modal"] button,
-    div[data-testid="stModal"] button,
-    div[data-testid="stDialog"] button {
-        background-color: #2c2c31 !important;
-        background: #2c2c31 !important;
-        color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 8px !important;
-    }
-    div[data-baseweb="modal"] button:hover,
-    div[data-testid="stModal"] button:hover,
-    div[data-testid="stDialog"] button:hover {
-        background-color: #38383f !important;
-        background: #38383f !important;
-        color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.18) !important;
-    }
-    div[data-baseweb="modal"] button[kind="primary"],
-    div[data-testid="stModal"] button[kind="primary"],
-    div[data-testid="stDialog"] button[kind="primary"] {
-        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
-        background-color: #0ea5e9 !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
     }
     
-    /* Popover inputs and buttons */
-    div[data-testid="stPopoverBody"] input,
-    div[data-testid="stPopoverBody"] div[data-baseweb="input"] {
-        background-color: #18181b !important;
+    /* Popover Body in Dark Mode */
+    div[data-testid="stPopoverBody"] {
+        background-color: #1e1e22 !important;
+        color: #f4f4f6 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6) !important;
+    }
+    div[data-testid="stPopoverBody"] input {
+        background-color: #17171a !important;
         color: #ffffff !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
     }
-    div[data-testid="stPopoverBody"] label { color: #a1a1aa !important; }
     
-    div[data-testid="stPopoverBody"] button,
-    div[data-testid="stPopoverBody"] div.stButton > button,
-    div[data-testid="stPopoverBody"] .stButton > button,
-    div[data-testid="stPopoverBody"] button[kind="primary"],
-    div[data-testid="stPopoverBody"] button[kind="secondary"] {
-        background-color: #2c2c31 !important;
-        background: #2c2c31 !important;
-        color: #f4f4f5 !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        font-size: 0.84rem !important;
-        transition: all 0.15s ease !important;
-    }
-    div[data-testid="stPopoverBody"] button:hover,
-    div[data-testid="stPopoverBody"] div.stButton > button:hover,
-    div[data-testid="stPopoverBody"] .stButton > button:hover {
-        background-color: #38383f !important;
-        background: #38383f !important;
-        color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.18) !important;
-        transform: translateY(-1px) !important;
-    }
-    
-    /* Radio Theme Toggle */
+    /* Theme Radio Switcher */
     [data-testid="stSidebar"] div[data-testid="stRadio"] {
-        background: #222225;
+        background: #1e1e22 !important;
         padding: 4px 8px;
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    [data-testid="stSidebar"] div[data-testid="stRadio"] label,
-    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label,
-    [data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] label span {
+    [data-testid="stSidebar"] div[data-testid="stRadio"] label span {
         color: #d4d4d8 !important;
         font-weight: 500 !important;
         font-size: 0.84rem !important;
@@ -1113,36 +746,72 @@ else:
     
     /* Profile Card */
     .profile-card {
-        background: #222225 !important;
+        background: #1e1e22 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 12px;
+        padding: 0.75rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 1.5rem;
     }
-    .profile-name { color: #f4f4f5 !important; }
-    .profile-role { color: #a1a1aa !important; }
+    .profile-name { color: #f4f4f6 !important; font-size: 0.84rem; font-weight: 700; }
+    .profile-role { color: #a1a1aa !important; font-size: 0.74rem; }
     
-    /* Chat Bubbles */
+    /* Chat Message Bubbles in Dark Mode */
     [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
-        background-color: #2a2b30 !important;
+        background-color: #27272a !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #f4f4f5 !important;
-    }
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageContent"] {
-        background-color: transparent !important;
-        border: none !important;
-        color: #f4f4f5 !important;
+        color: #f4f4f6 !important;
     }
     
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
-        background: rgba(34, 197, 94, 0.12) !important;
-        border: 1px solid rgba(34, 197, 94, 0.25) !important;
+        background: rgba(34, 197, 94, 0.15) !important;
+        border: 1px solid rgba(34, 197, 94, 0.3) !important;
     }
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(16, 185, 129, 0.12) 100%) !important;
-        border: 1.5px solid rgba(56, 189, 248, 0.35) !important;
-        box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25) !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.25) 0%, rgba(16, 185, 129, 0.15) 100%) !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    }
+    
+    /* ====================================================================
+       MESSAGE INPUT BOX IN DARK MODE (Previous Sleek Charcoal Box + Crisp White Text)
+       ==================================================================== */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] div[data-baseweb="base-input"],
+    [data-testid="stChatInput"] div[data-baseweb="textarea"] {
+        background-color: #222225 !important;
+        background: #222225 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+    [data-testid="stChatInput"]:focus-within,
+    [data-testid="stChatInput"] > div:focus-within {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 4px 24px rgba(56, 189, 248, 0.2) !important;
+    }
+    [data-testid="stChatInput"] textarea {
+        color: #f4f4f6 !important;
+        -webkit-text-fill-color: #f4f4f6 !important;
+        background-color: transparent !important;
+        background: transparent !important;
+    }
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #71717a !important;
+        -webkit-text-fill-color: #71717a !important;
+    }
+    [data-testid="stChatInput"] button {
+        background-color: #0ea5e9 !important;
+        background: #0ea5e9 !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stChatInput"] button svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
     }
     
     /* Inline Code & Badges */
@@ -1156,56 +825,45 @@ else:
         font-size: 0.86rem !important;
     }
     .badge-tag {
-        background: rgba(255, 255, 255, 0.06) !important;
+        background: rgba(255, 255, 255, 0.07) !important;
         color: #a1a1aa !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
     }
     
-    /* Clinical Assessment & Guidance Cards */
+    /* Clinical Assessment & Guidance Cards in Dark Mode */
     .risk-card-high {
-        background: #341920 !important;
+        background: #2b1318 !important;
         border: 1px solid rgba(244, 63, 94, 0.35) !important;
         border-left: 4px solid #f43f5e !important;
+        border-radius: 14px;
+        padding: 16px 18px;
         color: #fecdd3 !important;
     }
     .risk-card-high strong { color: #ffffff !important; }
+    
     .risk-card-low {
-        background: #152e23 !important;
+        background: #10261c !important;
         border: 1px solid rgba(52, 211, 153, 0.35) !important;
         border-left: 4px solid #34d399 !important;
+        border-radius: 14px;
+        padding: 16px 18px;
         color: #bbf7d0 !important;
     }
     .risk-card-low strong { color: #ffffff !important; }
     
     .guideline-card {
-        background: #242428 !important;
+        background: #1e1e22 !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #f4f4f5 !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        color: #f4f4f6 !important;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
     }
     .guideline-card strong { color: #ffffff !important; }
-    
-    /* Claude-Style Floating Chat Input */
-    [data-testid="stChatInput"],
-    [data-testid="stChatInput"] > div,
-    [data-testid="stChatInput"] div[data-baseweb="base-input"],
-    [data-testid="stChatInput"] div[data-baseweb="textarea"] {
-        background-color: #242427 !important;
-        background: #242427 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
-    }
-    [data-testid="stChatInput"]:focus-within {
-        border-color: #38bdf8 !important;
-        box-shadow: 0 8px 32px rgba(56, 189, 248, 0.18) !important;
-    }
-    [data-testid="stChatInput"] textarea {
-        color: #f4f4f5 !important;
-        background: transparent !important;
-    }
-    [data-testid="stChatInput"] textarea::placeholder { color: #71717a !important; }
-    [data-testid="stChatInput"] button { color: #38bdf8 !important; }
-    [data-testid="stChatInput"] button svg { fill: #38bdf8 !important; }
     """
 
 st.markdown(f"{BASE_CORE_CSS}\n{THEME_CSS}\n</style>", unsafe_allow_html=True)
@@ -1230,7 +888,7 @@ if "sessions" not in st.session_state:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             ⚠️ Clinical Risk Assessment: High Risk Profile
         </span>
-        <span style="background:rgba(225,29,72,0.18); color:#e53e3e; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.3);">
+        <span style="background:rgba(225,29,72,0.2); color:#fb7185; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.4);">
             75.94% Confidence
         </span>
     </div>
@@ -1277,7 +935,7 @@ if "prompt_input" not in st.session_state:
 if st.session_state.active_session_id not in st.session_state.sessions:
     st.session_state.active_session_id = list(st.session_state.sessions.keys())[0]
 
-# --- Sidebar UI (Light Blue Accent Architecture) ---
+# --- Sidebar UI (Clean, Low-Clutter Healthcare Navigation) ---
 with st.sidebar:
     st.markdown(
         """
@@ -1289,7 +947,7 @@ with st.sidebar:
         unsafe_allow_html=True
     )
     
-    # ➕ New Consultation Button (Light Blue)
+    # ➕ New Consultation Action Button
     if st.button("➕  New Consultation", use_container_width=True, type="primary"):
         new_id = "session_" + str(uuid.uuid4())[:6]
         st.session_state.sessions[new_id] = {
@@ -1302,11 +960,11 @@ with st.sidebar:
     # Chat History List Header & View All Toggle
     h_col1, h_col2 = st.columns([0.62, 0.38])
     with h_col1:
-        st.markdown('<div class="sidebar-section-label" style="margin-top:0.85rem;">Recent Consultations</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-section-label">Consultations</div>', unsafe_allow_html=True)
     with h_col2:
         total_sessions = len(st.session_state.sessions)
         if total_sessions > 3:
-            toggle_txt = "View less" if st.session_state.show_all_consultations else f"View all ({total_sessions})"
+            toggle_txt = "Less" if st.session_state.show_all_consultations else f"All ({total_sessions})"
             if st.button(toggle_txt, key="toggle_show_all_sessions", use_container_width=True):
                 st.session_state.show_all_consultations = not st.session_state.show_all_consultations
                 st.rerun()
@@ -1327,7 +985,7 @@ with st.sidebar:
             with st.popover("⋮", use_container_width=True, help="Consultation options"):
                 st.markdown("<div style='font-size:0.85rem; font-weight:700; margin-bottom:8px;'>Consultation Settings</div>", unsafe_allow_html=True)
                 
-                # ✏️ Inline Rename (Light Box with Light Gray Hover)
+                # Inline Rename
                 clean_name = s_data['title'].replace("● ", "").replace("💬 ", "").replace("🩺 ", "")
                 new_title = st.text_input("Edit Title", value=clean_name, key=f"rename_val_{s_id}")
                 if st.button("✏️ Rename", key=f"rename_btn_{s_id}", use_container_width=True):
@@ -1337,8 +995,8 @@ with st.sidebar:
                 
                 st.markdown("<hr style='margin: 10px 0; border: none; border-top: 1px solid rgba(128,128,128,0.2);'>", unsafe_allow_html=True)
                 
-                # 🗑️ Delete Option (Light Box with Light Gray Hover)
-                if st.button("🗑️ Delete Consultation", key=f"del_btn_{s_id}", use_container_width=True):
+                # Delete Option
+                if st.button("🗑️ Delete", key=f"del_btn_{s_id}", use_container_width=True):
                     del st.session_state.sessions[s_id]
                     if st.session_state.active_session_id == s_id:
                         if st.session_state.sessions:
@@ -1353,7 +1011,7 @@ with st.sidebar:
                     st.rerun()
 
     # Clinical Quick Prompts
-    st.markdown('<div class="sidebar-section-label">Clinical Quick Prompts</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-section-label">Quick Prompts</div>', unsafe_allow_html=True)
     
     col1, col2 = st.columns(2)
     with col1:
@@ -1368,7 +1026,7 @@ with st.sidebar:
             st.session_state.prompt_input = "BP 115/75, Sugar 5.2, Age 27"
 
     # Patient Vitals Input Section (Direct Triage)
-    st.markdown('<div class="sidebar-section-label">Enter Patient Vitals</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-section-label">Patient Vitals Triage</div>', unsafe_allow_html=True)
     
     v_col1, v_col2 = st.columns(2)
     with v_col1:
@@ -1382,14 +1040,14 @@ with st.sidebar:
     with v_col4:
         input_age = st.number_input("Age (Years)", min_value=12, max_value=70, value=32, step=1, key="sb_age")
 
-    # Evaluate Vitals Button (Light Blue)
+    # Evaluate Vitals Action Button
     if st.button("🩺  Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
         st.session_state.prompt_input = f"BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
         st.rerun()
 
     # Interface Theme Switcher
-    st.markdown('<div class="sidebar-section-label">Interface Theme</div>', unsafe_allow_html=True)
-    theme_options = ["☀️ Light Mode", "🌙 Dark Mode"]
+    st.markdown('<div class="sidebar-section-label">Appearance</div>', unsafe_allow_html=True)
+    theme_options = ["☀️ Light", "🌙 Dark"]
     current_idx = 0 if st.session_state.theme_mode == "Light" else 1
     selected_theme_label = st.radio(
         "Select Theme",
@@ -1404,12 +1062,12 @@ with st.sidebar:
         st.session_state.theme_mode = new_theme
         st.rerun()
 
-    # Clinician Profile Card (Light Blue Avatar & Well-Managed Spacing)
+    # Clinician Portal Status
     st.markdown(
         """
         <div class="profile-card">
-            <div class="profile-avatar">👩‍⚕️</div>
-            <div class="profile-info">
+            <div style="font-size:1.4rem;">👩‍⚕️</div>
+            <div style="display:flex; flex-direction:column; gap:2px;">
                 <span class="profile-name">Maternal Care Portal</span>
                 <span class="profile-role">● ACOG / WHO Aligned • Live</span>
             </div>
@@ -1418,19 +1076,19 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-# --- Main App Header ---
+# --- Centered Welcome / Hero State ---
 st.markdown(
     """
-    <div class="chat-header-container">
-        <div class="chat-header-title">
+    <div class="chat-hero-container">
+        <div class="chat-hero-badge">
+            <span class="chat-hero-badge-dot"></span>
+            ACOG & WHO Aligned • ML Risk Engine Active
+        </div>
+        <div class="chat-hero-title">
             🌸 Svasti AI — Maternal & Family Health Assistant
         </div>
-        <div class="chat-header-subtitle">
+        <div class="chat-hero-subtitle">
             Evidence-based clinical guidance and real-time physiological risk evaluation.
-        </div>
-        <div class="system-badge">
-            <span class="system-badge-dot"></span>
-            ACOG & WHO Aligned • ML Risk Engine Active
         </div>
     </div>
     """,
@@ -1586,7 +1244,7 @@ if active_prompt:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             ⚠️ Clinical Risk Assessment: High Risk Profile
         </span>
-        <span style="background:rgba(225,29,72,0.18); color:#e53e3e; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.3);">
+        <span style="background:rgba(225,29,72,0.2); color:#fb7185; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(225,29,72,0.4);">
             {conf}% Confidence
         </span>
     </div>
@@ -1594,7 +1252,7 @@ if active_prompt:
         <strong>Identified Vitals:</strong> Blood Pressure: <code>150/95 mmHg</code> &nbsp;|&nbsp; Blood Sugar: <code>9.2 mmol/L</code> &nbsp;|&nbsp; Age: <code>34 yrs</code>
     </div>
     <div style="font-size:0.90rem; margin-bottom:10px; line-height:1.5;">
-        <strong>Clinical Recommendation:</strong> {guidance}
+        <strong>Clinical Recommendation:</strong> Elevated maternal risk detected. Immediate clinical assessment and obstetric consultation recommended.
     </div>
     <div style="font-size:0.84rem; font-weight:600; padding-top:4px;">
         🚨 <em>Please contact your obstetrician or visit an emergency maternity triage clinic immediately.</em>
@@ -1608,7 +1266,7 @@ if active_prompt:
         <span style="font-weight:700; font-size:1.02rem; display:flex; align-items:center; gap:6px;">
             🟢 Clinical Risk Assessment: Low Risk Profile
         </span>
-        <span style="background:rgba(56,161,105,0.18); color:#38a169; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(56,161,105,0.3);">
+        <span style="background:rgba(52,211,153,0.18); color:#34d399; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; border:1px solid rgba(52,211,153,0.35);">
             {conf}% Confidence
         </span>
     </div>
@@ -1670,14 +1328,14 @@ if active_prompt:
 """
                 elif rag_res["status"] == "success":
                     alert_banner = """
-<div style="background:rgba(225,29,72,0.12); border:1px solid rgba(225,29,72,0.35); color:#e53e3e; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
+<div style="background:rgba(225,29,72,0.14); border:1px solid rgba(225,29,72,0.35); color:#fb7185; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
     🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
 </div>
 """ if rag_res["is_emergency"] else ""
                     formatted_content = format_recommendation_html(rag_res['recommendation'])
                     reply = f"""
 {alert_banner}
-<div class="guideline-card" style="padding:18px 20px; border-radius:12px; border-left: 4px solid #0ea5e9;">
+<div class="guideline-card" style="padding:18px 20px; border-radius:14px; border-left: 4px solid #0ea5e9;">
     <div style="font-size:1.12rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>📋 {rag_res['topic']}</span>
         <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">({rag_res['subtopic']})</span>
@@ -1687,14 +1345,14 @@ if active_prompt:
         <span class="badge-tag">Evidence: {rag_res['evidence_level']}</span>
     </div>
     <div style="font-size:0.91rem; line-height:1.65; margin-bottom:14px;">
-        <div style="font-weight:600; margin-bottom:10px; color:#0ea5e9; font-size:0.94rem;">
-            💬 Thank you for asking! Here is the evidence-based guidance for you:
+        <div style="font-weight:600; margin-bottom:10px; color:#38bdf8; font-size:0.94rem;">
+            💬 Evidence-based clinical guidance:
         </div>
         {formatted_content}
     </div>
     <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:10px; font-size:0.82rem; opacity:0.85; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span><strong>Verified Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
-        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none; font-weight:600;">View Official Guideline &rarr;</a>
+        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:600;">View Official Guideline &rarr;</a>
     </div>
 </div>
 """
