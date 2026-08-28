@@ -2,7 +2,7 @@
     {
         "id": "KB-001",
         "topic": "Maternal Complications",
-        "subtopic": "Preeclampsia Warning Signs",
+        "subtopic": "Preeclampsia Warning Signs & Blood Pressure",
         "user_intent": "Symptom Triage",
         "pregnancy_stage": "Second / Third Trimester (>20 weeks)",
         "clinical_triggers": [
@@ -10,9 +10,11 @@
             "blurry vision",
             "high blood pressure",
             "epigastric pain",
-            "swelling in face"
+            "swelling in face",
+            "preeclampsia signs",
+            "flashing lights in eyes"
         ],
-        "recommendation": "Immediate emergency obstetric evaluation required. Persistent severe headache, visual disturbances, and right upper quadrant pain are critical signs of preeclampsia with severe features. Blood pressure levels >= 140/90 mmHg represent high maternal risk requiring clinical admission and continuous fetal monitoring.",
+        "recommendation": "Preeclampsia is a serious condition characterized by elevated blood pressure and potential strain on vital organs after 20 weeks of pregnancy. It is essential to recognize warning signs early for prompt clinical care.\n\n**🚨 Key Warning Signs to Watch For:**\n* **Severe, Persistent Headache:** A throbbing head pain that does not improve after drinking water or taking approved medication.\n* **Vision Disturbances:** Blurry vision, seeing spots, flashing lights, or sensitivity to bright light.\n* **Upper Abdominal Pain:** Sharp or burning pain beneath your right ribs (near the liver).\n* **Sudden Swelling (Edema):** Rapid swelling in your face, hands, or around your eyes (sudden weight gain of >2 lbs in a week).\n* **Elevated Blood Pressure:** A systolic reading >= 140 mmHg or diastolic reading >= 90 mmHg on two separate readings.\n\n**🩺 Recommended Next Steps:**\n* If you experience any of these symptoms, do not wait—contact your obstetrician, midwife, or visit the nearest maternity triage/hospital immediately.\n* Sit quietly and rest on your left side to encourage optimal blood flow to your baby while awaiting clinical evaluation.",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020)",
@@ -29,28 +31,30 @@
             "folic acid dose",
             "prenatal vitamins",
             "prevent birth defects",
-            "folate daily intake"
+            "folate daily intake",
+            "how much folic acid"
         ],
-        "recommendation": "Consume a daily supplement containing 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid starting at least one month prior to conception and continuing through the first 12 weeks of pregnancy to significantly reduce the risk of neural tube defects.",
+        "recommendation": "Folic acid (Vitamin B9) is one of the most vital nutrients during early pregnancy. It plays a crucial role in closing and developing your baby's neural tube, which forms the brain and spinal cord during the first 28 days after conception.\n\n**💊 Recommended Daily Dosage:**\n* **Standard Recommendation:** Take **400 to 800 mcg (0.4 to 0.8 mg)** of synthetic folic acid daily starting at least one month before conception and continuing through the entire first trimester (first 12 weeks).\n* **Higher-Risk Needs:** Women with a previous neural tube defect pregnancy, diabetes, or taking certain anti-seizure medications may need a higher prescription dose (up to 4,000 mcg / 4 mg)—check with your doctor.\n\n**🥗 Natural Dietary Folate Sources:**\n* Dark leafy greens (spinach, kale, broccoli)\n* Legumes (lentils, chickpeas, black beans)\n* Citrus fruits (oranges, grapefruits)\n* Fortified whole grain cereals and bread\n\n**💡 Practical Tip:** Food folates are wonderful, but taking a daily prenatal vitamin ensures you reach the exact protective amount your baby needs every single day.",
         "evidence_level": "Level A",
         "source_org": "ACOG / USPSTF",
         "guideline_reference": "Clinical Consensus No. 1: Folic Acid Supplementation (Reaffirmed 2023)",
-        "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/01/folic-acid-supplementation-during-pregnancy",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/37526972/",
         "verified": true
     },
     {
         "id": "KB-003",
         "topic": "Antenatal Care",
-        "subtopic": "Gestational Diabetes (GDM) Screening",
+        "subtopic": "Gestational Diabetes (GDM) Screening & Management",
         "user_intent": "Diagnostic Inquiry",
         "pregnancy_stage": "Second Trimester (24–28 weeks)",
         "clinical_triggers": [
             "gestational diabetes test",
             "glucose screening",
             "sugar test weeks",
-            "OGTT protocol"
+            "OGTT protocol",
+            "how to test pregnancy sugar"
         ],
-        "recommendation": "Universal screening for gestational diabetes mellitus (GDM) is standard at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour oral glucose tolerance test if blood glucose exceeds the clinical threshold (>= 130-140 mg/dL).",
+        "recommendation": "Gestational Diabetes Mellitus (GDM) occurs when pregnancy hormones produced by the placenta make your body more resistant to insulin, leading to elevated blood sugar levels. Routine screening ensures both mother and baby stay healthy.\n\n**📋 Screening Protocol & Timeline:**\n* **When it occurs:** Standard screening is scheduled between **24 and 28 weeks of pregnancy** (earlier if risk factors exist).\n* **Step 1: 1-Hour Glucose Challenge Test (GCT):** You drink a 50-gram glucose solution and have your blood drawn 1 hour later. No fasting is typically required. A normal reading is below 130–140 mg/dL (7.2–7.8 mmol/L).\n* **Step 2: 3-Hour Diagnostic Test (OGTT):** If the 1-hour screen is elevated, a 3-hour fasting test with a 100-gram drink confirms the diagnosis.\n\n**🥗 Managing Healthy Blood Sugar:**\n* Eat regular, balanced meals pairing complex carbohydrates (brown rice, oats) with lean proteins and healthy fats.\n* Stay active with 20–30 minutes of gentle daily walking after meals.\n* Monitor glucose levels as guided by your prenatal care team.",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 190: Gestational Diabetes Mellitus (Reaffirmed 2023)",
@@ -60,16 +64,17 @@
     {
         "id": "KB-004",
         "topic": "Nutrition & Supplementation",
-        "subtopic": "Maternal Anemia & Iron Intake",
+        "subtopic": "Maternal Anemia & Iron Intake Guidelines",
         "user_intent": "Nutritional Guidance",
         "pregnancy_stage": "All Trimesters / Antenatal",
         "clinical_triggers": [
             "iron supplement",
             "anemia in pregnancy",
             "low hemoglobin",
-            "elemental iron dose"
+            "elemental iron dose",
+            "tiredness in pregnancy"
         ],
-        "recommendation": "Daily oral iron supplementation containing 30 to 60 mg of elemental iron combined with 400 mcg of folic acid is recommended throughout pregnancy to prevent maternal anemia, puerperal sepsis, low birth weight, and preterm birth.",
+        "recommendation": "During pregnancy, your blood volume expands by nearly 50% to nourish your growing baby and placenta. This requires extra iron to produce hemoglobin, the protein that carries oxygen to your baby.\n\n**💊 Recommended Iron Guidelines:**\n* **Daily Intake:** WHO and ACOG recommend **30 to 60 mg of elemental iron** combined with 400 mcg of folic acid daily throughout pregnancy.\n* **Recognizing Iron Deficiency:** Fatigue, pale skin/lips, dizziness, rapid heart rate, or brittle nails.\n\n**🥦 Boosting Iron Naturally:**\n* **Heme Iron (Easily absorbed):** Lean red meat, poultry, well-cooked fish.\n* **Non-Heme Iron (Plant-based):** Spinach, lentils, beans, fortified oatmeal, pumpkin seeds.\n* **Boost Absorption:** Pair iron foods or supplements with **Vitamin C** (orange juice, strawberries, tomatoes, bell peppers).\n\n**💡 Practical Tip:** Avoid taking iron supplements with tea, coffee, or calcium-rich milk, as they can reduce iron absorption by up to 60%. Take iron with water or fruit juice on a light stomach.",
         "evidence_level": "Strong Recommendation",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Daily iron and folic acid supplementation in pregnant women",
@@ -79,35 +84,37 @@
     {
         "id": "KB-005",
         "topic": "Fetal Development & Monitoring",
-        "subtopic": "Fetal Movement & Kick Counts",
+        "subtopic": "Fetal Movement Tracking & Kick Counts",
         "user_intent": "Fetal Health Assessment",
         "pregnancy_stage": "Third Trimester (>= 28 weeks)",
         "clinical_triggers": [
             "baby not moving",
             "decreased fetal movement",
             "kick counts",
-            "fetal activity slow"
+            "fetal activity slow",
+            "how to count kicks"
         ],
-        "recommendation": "Decreased fetal movement warrants immediate clinical assessment. While resting on your side, track kicks—expect at least 10 distinct movements within a 2-hour window. If movement is significantly reduced or absent, contact your labor and delivery unit immediately for a non-stress test (NST).",
+        "recommendation": "Tracking your baby's movements (kick counts) is one of the best ways to monitor fetal well-being in the third trimester. Starting around 28 weeks, you should notice a regular pattern of kicks, rolls, and stretches.\n\n**👣 The 10-Kicks-in-2-Hours Rule:**\n* **Find a Quiet Moment:** Choose a time when baby is usually active (often after a meal or evening snack). Sit comfortably or lie on your left side.\n* **Count Every Movement:** Count kicks, rolls, swishes, and flutters (hiccups do not count).\n* **Standard Target:** You should feel at least **10 distinct movements within 2 hours** (most active babies reach 10 in under 30 minutes).\n\n**🚨 When to Contact Your Doctor or Triage:**\n* You do not feel 10 movements in a 2-hour period.\n* You notice a significant, sudden decrease or slowing in baby's usual movement pattern.\n* **Do not wait until the next day**—contact your maternity ward immediately for a non-stress test (NST) to verify your baby's heart rate and well-being.",
         "evidence_level": "Level B",
         "source_org": "ACOG",
         "guideline_reference": "Practice Advisory: Management of Decreased Fetal Movement",
-        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/decreased-fetal-movement",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33136814/",
         "verified": true
     },
     {
         "id": "KB-006",
         "topic": "Maternal Complications",
-        "subtopic": "Obstetric Vaginal Bleeding",
+        "subtopic": "Obstetric Vaginal Bleeding & Triage",
         "user_intent": "Emergency Triage",
         "pregnancy_stage": "All Trimesters",
         "clinical_triggers": [
             "vaginal bleeding",
             "spotting bright red",
             "blood with cramps",
-            "placenta abruption signs"
+            "placenta abruption signs",
+            "bleeding in pregnancy"
         ],
-        "recommendation": "Any bright red vaginal bleeding during pregnancy is a critical red flag requiring urgent clinical evaluation. Early bleeding may indicate ectopic pregnancy or threatened miscarriage; late bleeding may indicate placental abruption or placenta previa. Avoid tampons and sexual activity; seek immediate emergency care.",
+        "recommendation": "Any vaginal bleeding during pregnancy requires prompt medical evaluation by your obstetric team, as causes differ depending on your trimester.\n\n**⚠️ Understanding Types of Bleeding:**\n* **First Trimester:** Light pink or brown spotting can sometimes happen during implantation or cervical sensitivity. However, bright red blood, passing clots, or bleeding with cramping can signal an ectopic pregnancy or threatened miscarriage.\n* **Second & Third Trimesters:** Bleeding may indicate serious conditions such as placenta previa (placenta covering the cervix) or placental abruption (placenta detaching from uterine wall), or early labor.\n\n**🚨 Immediate Actions to Take:**\n* **Contact your maternity care provider or emergency room immediately.**\n* Use a clean sanitary pad (never tampons) so your doctor can evaluate the amount and color.\n* Rest and avoid sexual intercourse or strenuous activity until cleared by your clinician.",
         "evidence_level": "Level A",
         "source_org": "ACOG / WHO",
         "guideline_reference": "WHO Maternal Health: Antepartum and Postpartum Hemorrhage Protocols",
@@ -117,16 +124,17 @@
     {
         "id": "KB-007",
         "topic": "Labor & Delivery",
-        "subtopic": "True Labor vs. Braxton Hicks",
+        "subtopic": "True Labor Contractions vs. Braxton Hicks",
         "user_intent": "Labor Assessment",
         "pregnancy_stage": "Third Trimester / Full Term (37–41 weeks)",
         "clinical_triggers": [
             "contractions timing",
             "am I in labor",
             "Braxton Hicks vs real labor",
-            "5-1-1 rule"
+            "5-1-1 rule",
+            "how to tell if in labor"
         ],
-        "recommendation": "True labor contractions occur at regular intervals, progressively become closer together, last 30 to 70 seconds, and intensify with walking. Follow the 5-1-1 rule (contractions every 5 minutes, lasting 1 minute, for at least 1 hour). Braxton Hicks contractions remain irregular, do not intensify, and subside with rest or hydration.",
+        "recommendation": "As your due date approaches, distinguishing between 'practice contractions' (Braxton Hicks) and real labor helps you know when it is time to go to the hospital.\n\n**⏱️ True Labor Contractions:**\n* **Consistent & Regular:** Come at predictable intervals and get steadily closer together (e.g., every 5 minutes).\n* **Increasing Intensity:** Grow steadily stronger, longer (lasting 30 to 70 seconds), and do not stop when you change position or rest.\n* **Location:** Often start in your lower back and wrap around to your lower belly.\n* **The 5-1-1 Rule:** Head to the hospital when contractions occur **every 5 minutes**, last for **1 full minute**, for at least **1 hour** continuously.\n\n**💧 Braxton Hicks (Practice Contractions):**\n* Irregular, unpredictable, and do not get closer together.\n* Felt mainly in the front of your belly, usually mild or tight.\n* Fade away when you drink 2 glasses of water, take a warm shower, or rest.\n\n**🚨 Go immediately if:** Your water breaks, you experience bright red bleeding, or severe constant abdominal pain.",
         "evidence_level": "Level B",
         "source_org": "ACOG",
         "guideline_reference": "Committee Opinion No. 766: Approaches to Limit Intervention During Labor (2019)",
@@ -136,35 +144,37 @@
     {
         "id": "KB-008",
         "topic": "Postpartum Care",
-        "subtopic": "Postpartum Depression (PPD) & Mental Health",
+        "subtopic": "Postpartum Depression (PPD) & Emotional Wellness",
         "user_intent": "Mental Health Support",
         "pregnancy_stage": "Postpartum (0–12 months)",
         "clinical_triggers": [
             "postpartum depression",
             "feeling sad after birth",
             "disconnected from baby",
-            "baby blues duration"
+            "baby blues duration",
+            "crying a lot after delivery"
         ],
-        "recommendation": "Symptoms of sadness, severe anxiety, exhaustion, or detachment lasting beyond two weeks postpartum are indicative of postpartum depression rather than transient baby blues. Professional screening using the Edinburgh Postnatal Depression Scale (EPDS) and evidence-based clinical support (counseling or medication) should be initiated promptly.",
+        "recommendation": "Bringing a baby home involves major hormonal shifts, sleep deprivation, and lifestyle changes. Taking care of your mental and emotional health is just as important as your physical recovery.\n\n**🌸 'Baby Blues' vs. Postpartum Depression (PPD):**\n* **Baby Blues:** Mild mood swings, crying spells, irritability, and worry occurring within the first 3–14 days after birth due to sudden hormone drops. Resolves naturally with rest and support.\n* **Postpartum Depression (PPD):** Persistent sadness, severe anxiety, feeling overwhelmed, trouble sleeping even when baby is asleep, or feeling disconnected from your baby lasting longer than **2 weeks**.\n\n**🤝 How You Can Get Support:**\n* **Speak with your doctor or midwife:** Clinical screenings (like the Edinburgh Postnatal Depression Scale) help tailor supportive counseling, therapy, and breastfeeding-safe medications.\n* **Share your feelings:** Lean on your partner, family, or postpartum support groups.\n* **Remember:** PPD is a common medical condition, not a personal flaw or a reflection of your love for your baby. Effective treatment is available.",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Consensus No. 4: Screening for Perinatal Depression (2023)",
-        "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/06/screening-for-perinatal-depression",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/37267156/",
         "verified": true
     },
     {
         "id": "KB-009",
         "topic": "Newborn Care & Feeding",
-        "subtopic": "Exclusive Breastfeeding Duration",
+        "subtopic": "Exclusive Breastfeeding & Infant Nutrition Guidelines",
         "user_intent": "Infant Feeding Guidance",
         "pregnancy_stage": "Postpartum / Newborn (0–6 months)",
         "clinical_triggers": [
             "how long to breastfeed",
             "exclusive breastfeeding months",
             "when to start solid food",
-            "infant nutrition guidelines"
+            "infant nutrition guidelines",
+            "benefits of breast milk"
         ],
-        "recommendation": "Exclusive breastfeeding is recommended for the first 6 months of life (180 days) to provide optimal nutrition, antibodies, and gastrointestinal protection. Complementary solid foods should be introduced at 6 months of age alongside continued breastfeeding up to 2 years or beyond.",
+        "recommendation": "Breast milk provides the ideal customized nutrition for your newborn, containing protective antibodies, enzymes, and essential fatty acids that support healthy brain and immune development.\n\n**👶 Key Feeding Milestones:**\n* **First 6 Months (Exclusive Breastfeeding):** WHO and pediatric academies recommend exclusive breastfeeding (or donor milk/infant formula) for the first 6 months of life (180 days). No additional water, teas, or solid foods are needed during this stage.\n* **At 6 Months (Complementary Solids):** Introduce nutrient-rich, iron-fortified pureed foods (such as pureed vegetables, fruits, and meats) while continuing breastfeeding for up to 2 years and beyond.\n\n**💡 Practical Feeding Tips:**\n* Watch for early hunger cues: Rooting, sucking on hands, lip-smacking (crying is a late hunger cue).\n* Stay well-hydrated by keeping a glass of water nearby every time you nurse or pump.",
         "evidence_level": "Strong Recommendation",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Infant and Young Child Feeding Practices",
@@ -174,26 +184,28 @@
     {
         "id": "KB-010",
         "topic": "Food Safety & Lifestyle",
-        "subtopic": "Dietary Restrictions & Caffeine Limits",
+        "subtopic": "Dietary Restrictions, Safe Foods & Caffeine Limits",
         "user_intent": "Nutritional Safety",
         "pregnancy_stage": "All Trimesters",
         "clinical_triggers": [
             "can I drink coffee pregnant",
             "caffeine limit mg",
             "can I eat sushi",
-            "foods to avoid pregnancy"
+            "foods to avoid pregnancy",
+            "is coffee safe during pregnancy",
+            "cheese during pregnancy"
         ],
-        "recommendation": "Limit daily caffeine consumption to under 200 mg per day (approximately one 12-ounce cup of brewed coffee). Completely avoid unpasteurized soft cheeses, unpasteurized milk, undercooked meats, raw fish, and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infections.",
+        "recommendation": "Eating well and safely during pregnancy provides essential fuel for your baby's growth while protecting you from foodborne infections like Listeria, Salmonella, and Toxoplasma.\n\n**☕ Coffee & Caffeine Guidelines:**\n* **Safe Daily Limit:** Yes, you can enjoy coffee! ACOG recommends limiting total caffeine to **under 200 mg per day**.\n* **What 200 mg looks like:** Approximately **one 12-ounce cup of brewed coffee**, two shots of espresso, or two mugs of black/green tea.\n* **Safe Alternatives:** Decaf coffee, naturally caffeine-free herbal teas (like ginger or rooibos), or warm lemon water.\n\n**🚫 Foods to Avoid & Why:**\n* **Unpasteurized Dairy & Soft Cheeses:** Avoid brie, camembert, feta, and queso fresco unless the label specifically says **'Made with Pasteurized Milk'** (to prevent Listeria).\n* **Raw or Undercooked Meats & Eggs:** Cook all meats thoroughly (no rare steaks) and avoid runny eggs or homemade raw batter.\n* **Raw Seafood & High-Mercury Fish:** Avoid raw sushi, oysters, and predatory fish high in mercury (swordfish, shark, king mackerel, tilefish).\n* **Cold Deli Meats & Hot Dogs:** Reheat cold cuts until **steaming hot (165°F / 74°C)** before eating.\n\n**🥗 Safe & Delicious Foods You Can Enjoy:**\n* Pasteurized cheeses (cheddar, mozzarella, cottage cheese, parmesan).\n* Well-cooked low-mercury fish (salmon, cod, canned light tuna, shrimp) 2–3 times a week for healthy DHA/Omega-3s.\n* Thoroughly washed fresh fruits, crunchy vegetables, nuts, and whole grains.\n\n**💡 Everyday Kitchen Tip:** Always wash your hands before meal preparation and use separate cutting boards for raw meats and produce.",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023)",
-        "source_url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
+        "source_url": "https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-moms-be",
         "verified": true
     },
     {
         "id": "KB-011",
         "topic": "Pregnancy Milestones & Development",
-        "subtopic": "Early Pregnancy & First Weeks (Weeks 1 to 4)",
+        "subtopic": "Early Pregnancy Milestones (Weeks 1 to 4)",
         "user_intent": "General Inquiry",
         "pregnancy_stage": "First Trimester (Weeks 1–4)",
         "clinical_triggers": [
@@ -205,7 +217,7 @@
             "conception timeline",
             "what to expect early"
         ],
-        "recommendation": "In obstetric practice, pregnancy dating begins from the first day of your last menstrual period (LMP), meaning weeks 1-2 represent conception preparation and ovulation. By week 3-4, fertilization and implantation occur. Key early steps include taking 400-800 mcg of daily folic acid, confirming pregnancy with a urine hCG test, scheduling your first prenatal visit (usually around 8 weeks), and avoiding alcohol, smoking, and unpasteurized foods.",
+        "recommendation": "The earliest weeks of pregnancy mark remarkable transformations even before you might realize conception has occurred.\n\n**🌱 How Pregnancy Dating Works:**\n* In obstetric care, your 40-week pregnancy timeline is calculated starting from the **first day of your Last Menstrual Period (LMP)**.\n* **Weeks 1–2:** Your body prepares for ovulation and fertilization.\n* **Weeks 3–4:** The fertilized egg travels to the uterus and implants into the uterine lining. Around week 4, the developing placenta begins producing hCG (human chorionic gonadotropin), which turns a home pregnancy test positive.\n\n**✨ Early Symptoms You May Notice:**\n* Mild implantation spotting (light pink or brown drops) or subtle uterine cramping.\n* Tender or swollen breasts, heightened sense of smell, and mild fatigue.\n\n**📋 Important Early Action Steps:**\n* Start or continue taking **400 to 800 mcg of daily folic acid**.\n* Avoid alcohol, tobacco, recreational substances, and unpasteurized foods.\n* Schedule your first prenatal appointment with your healthcare provider (typically between weeks 8 and 10).",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "ACOG Patient Education: Having a Baby - Weeks 1 to 4",
@@ -215,16 +227,17 @@
     {
         "id": "KB-012",
         "topic": "Early Pregnancy Symptoms",
-        "subtopic": "Morning Sickness & Nausea",
+        "subtopic": "Morning Sickness & First Trimester Nausea Relief",
         "user_intent": "Symptom Guidance",
         "pregnancy_stage": "First Trimester (Weeks 4–12)",
         "clinical_triggers": [
             "morning sickness",
             "nausea in pregnancy",
             "vomiting early pregnancy",
-            "first trimester sickness"
+            "first trimester sickness",
+            "how to stop pregnancy nausea"
         ],
-        "recommendation": "Mild to moderate nausea and vomiting ('morning sickness') is common in the first trimester. Recommended initial management includes eating small, frequent meals rich in protein and complex carbohydrates, staying hydrated, taking Vitamin B6 (pyridoxine) with doxylamine if advised by your provider, and avoiding triggers. Seek medical evaluation if unable to keep fluids down for 24 hours (hyperemesis gravidarum).",
+        "recommendation": "Nausea and vomiting of pregnancy (commonly known as 'morning sickness') affects up to 80% of pregnant women, usually starting around week 6 and peaking between weeks 8 and 10.\n\n**🍋 Gentle, Evidence-Based Relief Strategies:**\n* **Small, Frequent Meals:** Eat every 2–3 hours. Keeping a small amount of food in your stomach prevents blood sugar dips and stomach acid buildup.\n* **Morning Cracker Routine:** Keep dry crackers or plain biscuits by your bedside and eat a few before sitting up in the morning.\n* **Ginger & Peppermint:** Sip real ginger tea, nibble candied ginger, or enjoy peppermint candies.\n* **Protein-Rich Snacks:** Snack on nuts, Greek yogurt, or cheese sticks before bedtime.\n* **Vitamin B6:** Taking Vitamin B6 (pyridoxine) supplementation under your doctor's supervision can significantly reduce nausea symptoms.\n\n**🚨 When to Contact Your Doctor (Hyperemesis Gravidarum):**\n* Inability to keep any fluids or food down for **24 hours**.\n* Signs of dehydration (dark amber urine, feeling faint, dry mouth).\n* Unintended weight loss of more than 2–3 lbs.",
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 189: Nausea and Vomiting of Pregnancy",

@@ -455,8 +455,9 @@ if st.session_state.theme_mode == "Light":
     }
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: #f8fafc !important;
-        border: 1px solid #e2e8f0 !important;
+        background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%) !important;
+        border: 1.5px solid #bae6fd !important;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15) !important;
     }
     
     /* Guideline Card */
@@ -1139,8 +1140,9 @@ else:
     }
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
     [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: rgba(255, 255, 255, 0.06) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(16, 185, 129, 0.12) 100%) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.35) !important;
+        box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25) !important;
     }
     
     /* Inline Code & Badges */
@@ -1439,7 +1441,7 @@ st.markdown(
 active_messages = st.session_state.sessions[st.session_state.active_session_id]["messages"]
 
 for msg in active_messages:
-    user_avatar = "👩" if msg["role"] == "user" else "🤖"
+    user_avatar = "👩" if msg["role"] == "user" else "👩‍⚕️"
     with st.chat_message(msg["role"], avatar=user_avatar):
         st.markdown(msg["content"], unsafe_allow_html=True)
 
@@ -1512,6 +1514,38 @@ def evaluate_vitals_prediction(vitals_payload):
         }
     return None
 
+def format_recommendation_html(text: str) -> str:
+    lines = text.strip().split("\n")
+    html_out = []
+    in_list = False
+    for line in lines:
+        line_s = line.strip()
+        if not line_s:
+            if in_list:
+                html_out.append("</ul>")
+                in_list = False
+            html_out.append("<div style='height:8px;'></div>")
+            continue
+        
+        # Convert **bold** to <strong>
+        line_fmt = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', line_s)
+        
+        if line_s.startswith("* ") or line_s.startswith("- "):
+            if not in_list:
+                html_out.append("<ul style='margin: 4px 0 10px 0; padding-left: 22px;'>")
+                in_list = True
+            item_text = line_fmt[2:]
+            html_out.append(f"<li style='margin-bottom: 6px; line-height: 1.6;'>{item_text}</li>")
+        else:
+            if in_list:
+                html_out.append("</ul>")
+                in_list = False
+            html_out.append(f"<div style='margin-bottom: 6px; line-height: 1.6;'>{line_fmt}</div>")
+            
+    if in_list:
+        html_out.append("</ul>")
+    return "\n".join(html_out)
+
 # --- User Input Handling (Chat Input or Quick Prompts) ---
 user_input = st.chat_input("Ask a clinical question or enter vitals (e.g., BP 140/90, Sugar 8.5, Age 32)...")
 
@@ -1534,7 +1568,7 @@ if active_prompt:
     with st.chat_message("user", avatar="👩"):
         st.markdown(active_prompt)
 
-    with st.chat_message("assistant", avatar="🤖"):
+    with st.chat_message("assistant", avatar="👩‍⚕️"):
         vitals_payload = parse_vitals_from_text(active_prompt)
 
         if vitals_payload:
@@ -1640,23 +1674,27 @@ if active_prompt:
     🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
 </div>
 """ if rag_res["is_emergency"] else ""
+                    formatted_content = format_recommendation_html(rag_res['recommendation'])
                     reply = f"""
 {alert_banner}
-<div class="guideline-card">
-    <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+<div class="guideline-card" style="padding:18px 20px; border-radius:12px; border-left: 4px solid #0ea5e9;">
+    <div style="font-size:1.12rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>📋 {rag_res['topic']}</span>
-        <span style="font-size:0.84rem; opacity:0.75; font-weight:500;">({rag_res['subtopic']})</span>
+        <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">({rag_res['subtopic']})</span>
     </div>
-    <div style="margin-bottom:12px;">
+    <div style="margin-bottom:12px; display:flex; gap:6px; flex-wrap:wrap;">
         <span class="badge-tag">Stage: {rag_res['pregnancy_stage']}</span>
         <span class="badge-tag">Evidence: {rag_res['evidence_level']}</span>
     </div>
-    <div style="font-size:0.92rem; line-height:1.65; margin-bottom:14px;">
-        {rag_res['recommendation']}
+    <div style="font-size:0.91rem; line-height:1.65; margin-bottom:14px;">
+        <div style="font-weight:600; margin-bottom:10px; color:#0ea5e9; font-size:0.94rem;">
+            💬 Thank you for asking! Here is the evidence-based guidance for you:
+        </div>
+        {formatted_content}
     </div>
     <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:10px; font-size:0.82rem; opacity:0.85; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span><strong>Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
-        <a href="{rag_res['source_url']}" target="_blank" style="color:#0ea5e9; text-decoration:none; font-weight:600;">View Guideline &rarr;</a>
+        <span><strong>Verified Source:</strong> {rag_res['guideline_reference']} (<em>{rag_res['source_org']}</em>)</span>
+        <a href="{rag_res['source_url']}" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none; font-weight:600;">View Official Guideline &rarr;</a>
     </div>
 </div>
 """
