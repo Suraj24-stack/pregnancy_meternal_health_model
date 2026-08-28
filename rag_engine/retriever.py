@@ -31,9 +31,61 @@ RED_FLAG_KEYWORDS = [
     "severe headache", "blurry vision", "unbearable pain"
 ]
 
+import re
+
+GREETING_PATTERNS = [
+    r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day))\b",
+    r"^\s*(?:who\s+are\s+you|what\s+can\s+you\s+do|what\s+is\s+svasti|introduce\s+yourself|tell\s+me\s+about\s+yourself|help\b|help\s+me)\b",
+    r"^\s*(?:hi|hello|hey)?\s*svasti\b"
+]
+
+def is_greeting_query(query: str) -> bool:
+    query_clean = query.strip().lower()
+    return any(re.search(pattern, query_clean) for pattern in GREETING_PATTERNS)
+
 def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
-    query_lower = query.lower()
+    query_lower = query.lower().strip()
     is_emergency = any(kw in query_lower for kw in RED_FLAG_KEYWORDS)
+
+    # 1. Check for polite greeting / introductory request
+    if is_greeting_query(query_lower) and not is_emergency:
+        return {
+            "status": "greeting",
+            "is_emergency": False,
+            "confidence_score": 100.0,
+            "title": "Hello! I am Svasti AI Assistant, how can I help you today?",
+            "intro": (
+                "I am your dedicated **Maternal & Family Health AI Companion**, designed to provide clear, "
+                "evidence-based prenatal guidance and real-time physiological risk evaluation to support you throughout pregnancy."
+            ),
+            "capabilities": [
+                {
+                    "icon": "🩺",
+                    "title": "Physiological Risk Assessment",
+                    "desc": "Input maternal vitals (BP, Blood Glucose, Age, etc.) for instant ML-driven risk evaluation."
+                },
+                {
+                    "icon": "📋",
+                    "title": "Verified Clinical Guidelines",
+                    "desc": "Ask questions answered by evidence-based ACOG & WHO maternal health standards."
+                },
+                {
+                    "icon": "🥗",
+                    "title": "Nutrition & Lifestyle Advice",
+                    "desc": "Get recommendations on safe prenatal foods, caffeine thresholds, vitamins, and wellness."
+                },
+                {
+                    "icon": "⚠️",
+                    "title": "Warning Signs & Red Flags",
+                    "desc": "Detect crucial alert symptoms such as preeclampsia signs, severe headaches, or emergency indicators."
+                }
+            ],
+            "sample_prompts": [
+                "BP 140/90, Sugar 8.5, Age 32",
+                "Can I drink coffee and what foods should I avoid?",
+                "What are the warning signs of preeclampsia?"
+            ]
+        }
 
     model, store = get_rag_resources()
     if model is None or store is None:
@@ -46,7 +98,6 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
 
     # Generate query embedding
     query_vec = model.encode([query], convert_to_numpy=True, normalize_embeddings=True)
-
 
     # Calculate cosine similarities
     similarities = cosine_similarity(query_vec, store["embeddings"])[0]

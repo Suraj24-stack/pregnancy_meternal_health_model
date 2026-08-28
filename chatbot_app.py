@@ -1210,7 +1210,7 @@ st.markdown(f"{BASE_CORE_CSS}\n{THEME_CSS}\n</style>", unsafe_allow_html=True)
 
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
-    "content": "Hello! I am your maternal and family health AI assistant. You can ask pregnancy-related clinical questions or submit patient vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant physiological risk evaluation."
+    "content": "Hello! I am **Svasti AI Assistant**, your dedicated maternal and family health companion. You can ask pregnancy-related clinical questions, explore nutrition guidelines, or submit patient vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant physiological risk evaluation."
 }
 
 if "sessions" not in st.session_state:
@@ -1280,7 +1280,7 @@ with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-brand">
-            <div class="sidebar-brand-title">🤰 Maternal Health AI</div>
+            <div class="sidebar-brand-title">🌸 Svasti Maternal AI</div>
             <div class="sidebar-brand-sub">Clinical Decision Support & Risk Triage</div>
         </div>
         """,
@@ -1421,7 +1421,7 @@ st.markdown(
     """
     <div class="chat-header-container">
         <div class="chat-header-title">
-            🤰 Maternal & Family Health AI Assistant
+            🌸 Svasti AI — Maternal & Family Health Assistant
         </div>
         <div class="chat-header-subtitle">
             Evidence-based clinical guidance and real-time physiological risk evaluation.
@@ -1595,7 +1595,46 @@ if active_prompt:
             with st.spinner("Searching verified ACOG & WHO guidelines..."):
                 rag_res = retrieve_clinical_guidance(active_prompt)
 
-                if rag_res["status"] == "success":
+                if rag_res.get("status") == "greeting":
+                    caps_list = rag_res.get("capabilities", [])
+                    caps_html = "".join([
+                        f"""<div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:9px;">
+                            <span style="font-size:1.15rem; line-height:1.2;">{c['icon']}</span>
+                            <div><strong>{c['title']}:</strong> <span style="opacity:0.92;">{c['desc']}</span></div>
+                        </div>"""
+                        for c in caps_list
+                    ])
+                    prompts_list = rag_res.get("sample_prompts", [])
+                    prompts_html = "".join([
+                        f"""<li style="margin-bottom:5px;"><code>{p}</code></li>"""
+                        for p in prompts_list
+                    ])
+                    reply = f"""
+<div class="guideline-card" style="border-left: 4px solid #0ea5e9;">
+    <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+        <span>🌸 {rag_res.get('title', 'Hello! I am Svasti AI Assistant, how can I help you today?')}</span>
+    </div>
+    <div style="font-size:0.92rem; line-height:1.65; margin-bottom:12px;">
+        {rag_res.get('intro', '')}
+    </div>
+    <div style="font-size:0.90rem; font-weight:700; margin-bottom:8px; opacity:0.95;">
+        ✨ Key Capabilities:
+    </div>
+    <div style="font-size:0.88rem; line-height:1.55; margin-bottom:12px; padding-left:4px;">
+        {caps_html}
+    </div>
+    <div style="font-size:0.88rem; font-weight:700; margin-bottom:6px; opacity:0.95;">
+        💡 How you can get started:
+    </div>
+    <ul style="margin:0 0 12px 0; padding-left:22px; font-size:0.86rem; line-height:1.6;">
+        {prompts_html}
+    </ul>
+    <div style="border-top:1px solid rgba(128,128,128,0.18); padding-top:8px; font-size:0.80rem; opacity:0.75;">
+        ⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em>
+    </div>
+</div>
+"""
+                elif rag_res["status"] == "success":
                     alert_banner = """
 <div style="background:rgba(225,29,72,0.12); border:1px solid rgba(225,29,72,0.35); color:#e53e3e; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:0.9rem;">
     🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> - Seek immediate maternal medical care!
