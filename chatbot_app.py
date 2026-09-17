@@ -4,13 +4,7 @@ import re
 import uuid
 import joblib
 import pandas as pd
-import importlib
-import rag_engine.retriever
-importlib.reload(rag_engine.retriever)
-from rag_engine.retriever import retrieve_clinical_guidance, reload_rag_store
-
-# Ensure latest store on app refresh
-reload_rag_store()
+from rag_engine.retriever import retrieve_clinical_guidance
 
 # --- Page Configuration ---
 st.set_page_config(
@@ -65,6 +59,38 @@ div:has(> button[data-testid="stFullScreenButton"]) {
     height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+}
+
+/* ====================================================================
+   DISABLE STREAMLIT RERUN DIMMING / FLASHING / STALE OPACITY ANIMATIONS
+   ==================================================================== */
+.stApp[data-test-script-state="running"],
+.stApp[data-test-script-state="running"] > .main,
+.stApp[data-test-script-state="running"] [data-testid="stSidebar"],
+div[data-testid="stAppViewContainer"][data-test-script-state="running"],
+div[data-testid="stAppViewContainer"] [data-test-script-state="running"],
+section[data-testid="stSidebar"][data-test-script-state="running"],
+.main[data-test-script-state="running"],
+[data-testid="stMain"][data-test-script-state="running"],
+div[data-testid="stApp"] [data-test-script-state="running"],
+.element-container[data-test-script-state="running"],
+div[data-stale="true"],
+.element-container:has([data-stale="true"]),
+.stMarkdown[data-stale="true"],
+[data-testid="stChatMessage"][data-stale="true"],
+[data-testid="stVerticalBlock"][data-stale="true"],
+[data-testid="stHorizontalBlock"][data-stale="true"],
+[data-testid="stButton"][data-stale="true"],
+[data-testid="stSidebar"][data-stale="true"],
+div[data-testid="stSkeleton"] {
+    opacity: 1 !important;
+    filter: none !important;
+    transition: none !important;
+}
+
+/* Eliminate transitions on structural blocks to make tab/consultation switching instantaneous */
+.stApp, .main, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], [data-testid="stChatMessage"], [data-testid="stVerticalBlock"] {
+    transition: none !important;
 }
 
 /* Header & Sidebar Controls (Always Prominent, Visible & Clickable) */
@@ -182,18 +208,74 @@ div[data-testid="stPopoverBody"] {
 /* Chat Messages Layout */
 [data-testid="stChatMessage"] {
     background: transparent !important;
-    padding: 0.85rem 0 !important;
+    padding: 0.65rem 0 !important;
     border: none !important;
     display: flex !important;
-    gap: 1rem !important;
+    gap: 0.85rem !important;
+    align-items: flex-start !important;
+    width: 100% !important;
 }
 
-[data-testid="stChatMessage"][data-role="user"] {
+/* User Message Layout - Right Aligned with Row-Reverse */
+div[data-testid="stChatMessage"]:has(.user-msg-bubble),
+div[data-testid="stChatMessage"][aria-label*="user"],
+div[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]),
+div[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+    flex-direction: row-reverse !important;
+    justify-content: flex-start !important;
+    align-self: flex-end !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    max-width: 82% !important;
+    width: auto !important;
+    gap: 0.75rem !important;
+}
+
+/* User Message Streamlit Inner Container */
+div[data-testid="stChatMessage"]:has(.user-msg-bubble) [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"][aria-label*="user"] [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"] {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
     display: flex !important;
     justify-content: flex-end !important;
+    width: 100% !important;
 }
 
-/* Chat Avatars Styling */
+/* Assistant Message Layout - Left Aligned */
+div[data-testid="stChatMessage"]:has(.assistant-msg-bubble),
+div[data-testid="stChatMessage"]:has(.clinical-card),
+div[data-testid="stChatMessage"]:has(.assistant-chat-card),
+div[data-testid="stChatMessage"][aria-label*="assistant"],
+div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-self: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    gap: 0.85rem !important;
+}
+
+/* Assistant Message Streamlit Inner Container */
+div[data-testid="stChatMessage"]:has(.assistant-msg-bubble) [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"]:has(.clinical-card) [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"]:has(.assistant-chat-card) [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"][aria-label*="assistant"] [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) [data-testid="stChatMessageContent"] {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+}
+
+/* Chat Avatars Base Styling */
 [data-testid="stChatMessageAvatarCustom"],
 [data-testid="stChatMessageAvatar"],
 div[data-testid="stChatMessageAvatarCustom"],
@@ -208,27 +290,7 @@ div[data-testid="stChatMessageAvatar"] {
     font-size: 1.15rem !important;
     margin-top: 2px !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
-}
-
-/* User Message Bubble */
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
-[data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
-    border-radius: 18px 18px 4px 18px !important;
-    padding: 0.85rem 1.25rem !important;
-    max-width: 80% !important;
-    font-size: 0.94rem !important;
-    line-height: 1.55 !important;
-}
-
-/* Assistant Message Block */
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) [data-testid="stChatMessageContent"],
-[data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageContent"] {
-    border-radius: 0 !important;
-    padding: 0.25rem 0.25rem !important;
-    line-height: 1.68 !important;
-    font-size: 0.96rem !important;
-    background: transparent !important;
-    flex-grow: 1 !important;
+    flex-shrink: 0 !important;
 }
 
 /* Centered Header / Welcome Hero */
@@ -259,13 +321,7 @@ div[data-testid="stChatMessageAvatar"] {
     height: 7px;
     border-radius: 50%;
     background-color: #10b981;
-    box-shadow: 0 0 8px #10b981;
-    animation: pulseDot 2s infinite ease-in-out;
-}
-
-@keyframes pulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.85); }
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
 }
 
 .chat-hero-title {
@@ -533,24 +589,91 @@ if st.session_state.theme_mode == "Light":
     .profile-name { color: #0F172A !important; font-size: 0.84rem; font-weight: 700; }
     .profile-role { color: #64748B !important; font-size: 0.74rem; }
     
-    /* Chat Message Bubbles in Light Mode (Pure White Cards with Subtle Borders) */
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
+    /* User Message Bubble in Light Mode (Sleek Ocean Blue Gradient Pill on Right) */
+    .user-msg-bubble {
+        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+        color: #FFFFFF !important;
+        padding: 0.85rem 1.25rem !important;
+        border-radius: 18px 18px 4px 18px !important;
+        font-size: 0.94rem !important;
+        font-weight: 500 !important;
+        line-height: 1.55 !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22) !important;
+        word-break: break-word !important;
+        max-width: 100% !important;
+        text-align: left !important;
+        display: inline-block !important;
+    }
+    .user-msg-bubble p, .user-msg-bubble span {
+        color: #FFFFFF !important;
+        margin: 0 !important;
+    }
+    .user-msg-bubble code {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    }
+
+    /* User Avatar in Light Mode */
+    div[data-testid="stChatMessage"]:has(.user-msg-bubble) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.user-msg-bubble) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"][aria-label*="user"] [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"][aria-label*="user"] [data-testid="stChatMessageAvatar"] {
+        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+        border: 2px solid #38BDF8 !important;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28) !important;
+        order: 2 !important;
+    }
+
+    /* Assistant Avatar in Light Mode */
+    div[data-testid="stChatMessage"]:has(.assistant-msg-bubble) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.assistant-msg-bubble) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:has(.clinical-card) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.clinical-card) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:has(.assistant-chat-card) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.assistant-chat-card) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"][aria-label*="assistant"] [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"][aria-label*="assistant"] [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) [data-testid="stChatMessageAvatar"] {
+        background: #FDF2F8 !important;
+        border: 1.5px solid #F472B6 !important;
+        box-shadow: 0 2px 8px rgba(244, 114, 182, 0.22) !important;
+        order: 1 !important;
+    }
+
+    /* Assistant Conversational Card in Light Mode */
+    .assistant-chat-card {
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 14px 18px !important;
         color: #1E293B !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+        line-height: 1.62 !important;
+        font-size: 0.94rem !important;
+        width: 100% !important;
     }
-    
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
-        background: #F0FDF4 !important;
-        border: 1px solid #DCFCE7 !important;
+    .assistant-chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #F1F5F9;
     }
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: #F0F9FF !important;
-        border: 1px solid #BAE6FD !important;
+    .assistant-tag {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #DB2777;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .assistant-chat-body {
+        color: #1E293B !important;
+        font-size: 0.94rem !important;
+        line-height: 1.62 !important;
     }
     
     /* ====================================================================
@@ -946,23 +1069,92 @@ else:
     .profile-name { color: #f4f4f6 !important; font-size: 0.84rem; font-weight: 700; }
     .profile-role { color: #a1a1aa !important; font-size: 0.74rem; }
     
-    /* Chat Message Bubbles in Dark Mode */
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageContent"] {
-        background-color: #27272a !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #f4f4f6 !important;
-    }
-    
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatarCustom"],
-    [data-testid="stChatMessage"][data-role="user"] [data-testid="stChatMessageAvatar"] {
-        background: rgba(34, 197, 94, 0.15) !important;
-        border: 1px solid rgba(34, 197, 94, 0.3) !important;
-    }
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatarCustom"],
-    [data-testid="stChatMessage"][data-role="assistant"] [data-testid="stChatMessageAvatar"] {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.25) 0%, rgba(16, 185, 129, 0.15) 100%) !important;
+    /* User Message Bubble in Dark Mode (Vibrant Cyan-Blue Pill on Right) */
+    .user-msg-bubble {
+        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+        color: #FFFFFF !important;
+        padding: 0.85rem 1.25rem !important;
+        border-radius: 18px 18px 4px 18px !important;
+        font-size: 0.94rem !important;
+        font-weight: 500 !important;
+        line-height: 1.55 !important;
+        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3) !important;
         border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        word-break: break-word !important;
+        max-width: 100% !important;
+        text-align: left !important;
+        display: inline-block !important;
+    }
+    .user-msg-bubble p, .user-msg-bubble span {
+        color: #FFFFFF !important;
+        margin: 0 !important;
+    }
+    .user-msg-bubble code {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    }
+
+    /* User Avatar in Dark Mode */
+    div[data-testid="stChatMessage"]:has(.user-msg-bubble) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.user-msg-bubble) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"][aria-label*="user"] [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"][aria-label*="user"] [data-testid="stChatMessageAvatar"] {
+        background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+        border: 2px solid #38BDF8 !important;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4) !important;
+        order: 2 !important;
+    }
+
+    /* Assistant Avatar in Dark Mode */
+    div[data-testid="stChatMessage"]:has(.assistant-msg-bubble) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.assistant-msg-bubble) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:has(.clinical-card) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.clinical-card) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:has(.assistant-chat-card) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:has(.assistant-chat-card) [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"][aria-label*="assistant"] [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"][aria-label*="assistant"] [data-testid="stChatMessageAvatar"],
+    div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) [data-testid="stChatMessageAvatarCustom"],
+    div[data-testid="stChatMessage"]:not(:has(.user-msg-bubble)):not([aria-label*="user"]) [data-testid="stChatMessageAvatar"] {
+        background: linear-gradient(135deg, rgba(219, 39, 119, 0.25) 0%, rgba(14, 165, 233, 0.15) 100%) !important;
+        border: 1.5px solid rgba(244, 114, 182, 0.45) !important;
+        box-shadow: 0 2px 8px rgba(244, 114, 182, 0.3) !important;
+        order: 1 !important;
+    }
+
+    /* Assistant Conversational Card in Dark Mode */
+    .assistant-chat-card {
+        background: #18181B !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 14px !important;
+        padding: 14px 18px !important;
+        color: #F4F4F6 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+        line-height: 1.62 !important;
+        font-size: 0.94rem !important;
+        width: 100% !important;
+    }
+    .assistant-chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .assistant-tag {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #F472B6;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .assistant-chat-body {
+        color: #F4F4F6 !important;
+        font-size: 0.94rem !important;
+        line-height: 1.62 !important;
     }
     
     /* ====================================================================
@@ -1163,177 +1355,50 @@ def sanitize_html(html_str: str) -> str:
         return html_str
     return "\n".join(line.strip() for line in html_str.strip().splitlines() if line.strip())
 
+def format_assistant_chat_bubble(text: str) -> str:
+    """Wraps text/markdown assistant replies in a sleek, structured clinical chat card."""
+    if not text:
+        return ""
+    formatted_text = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', text)
+    formatted_text = re.sub(r'`(.*?)`', r'<code>\1</code>', formatted_text)
+    formatted_text = formatted_text.replace("\n\n", "<br><br>").replace("\n", "<br>")
+    return sanitize_html(f"""
+<div class="assistant-chat-card">
+    <div class="assistant-chat-header">
+        <span class="assistant-tag">🌸 Svasti Clinical AI</span>
+        <span class="badge-tag" style="font-size:0.75rem;">Evidence Aligned</span>
+    </div>
+    <div class="assistant-chat-body">
+        {formatted_text}
+    </div>
+</div>
+""")
+
 INITIAL_ASSISTANT_MSG = {
     "role": "assistant",
-    "content": "Hello! I am **Svasti AI Assistant**, your dedicated maternal and family health companion. You can ask pregnancy-related clinical questions, explore nutrition guidelines, or submit patient vitals (e.g., `BP 140/90, Sugar 8.5, Age 32`) for an instant physiological risk evaluation."
+    "content": sanitize_html("""
+<div class="assistant-chat-card">
+    <div class="assistant-chat-header">
+        <span class="assistant-tag">🌸 Svasti Maternal Health AI</span>
+        <span class="badge-tag" style="font-size:0.75rem;">ACOG & WHO Aligned</span>
+    </div>
+    <div class="assistant-chat-body">
+        Hello! I am <strong>Svasti AI Assistant</strong>, your dedicated maternal and family health companion. You can ask pregnancy-related clinical questions, explore nutrition guidelines, or submit patient vitals (e.g., <code>BP 140/90, Sugar 8.5, Age 32</code>) for an instant physiological risk evaluation.
+    </div>
+</div>
+""")
 }
 
-if "sessions" not in st.session_state:
+if "sessions" not in st.session_state or not st.session_state.sessions:
     st.session_state.sessions = {
         "session_1": {
-            "title": "🩺 Vitals Risk Assessment",
-            "messages": [
-                INITIAL_ASSISTANT_MSG,
-                {"role": "user", "content": "My BP is 150/95, Sugar 9.2, Age 34"},
-                {
-                    "role": "assistant",
-                    "content": sanitize_html("""
-<div class="emergency-alert-banner">
-    🚨 <strong>ELEVATED PHYSIOLOGICAL RISK DETECTED</strong> — Clinical assessment recommended!
-</div>
-<div class="clinical-card clinical-card-urgent">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
-            <span>🩺 Maternal Vitals Risk Evaluation</span>
-        </div>
-        <span class="status-pill status-pill-urgent">🚨 High Risk Profile (75.94% Confidence)</span>
-    </div>
-    
-    <div class="urgent-action-box">
-        <div class="urgent-action-title">
-            🩺 What You Should Do Right Now:
-        </div>
-        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Contact your obstetrician, midwife, or visit emergency maternity triage immediately</strong> for in-person evaluation.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Rest quietly on your left side</strong> and re-verify blood pressure readings with a calibrated clinical monitor.</li>
-        </ul>
-    </div>
-    
-    <div style="margin-bottom:12px;">
-        <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px; opacity:0.9;">📊 Recorded Patient Vitals:</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <span class="badge-tag" style="font-weight:600;">Blood Pressure: <code style="color:#DC2626;">150/95 mmHg</code></span>
-            <span class="badge-tag" style="font-weight:600;">Blood Sugar: <code style="color:#DC2626;">9.2 mmol/L</code></span>
-            <span class="badge-tag" style="font-weight:600;">Age: <code>34 yrs</code></span>
-            <span class="badge-tag" style="font-weight:600;">MAP: <code>113.3 mmHg</code></span>
-        </div>
-    </div>
-    
-    <div class="clinical-section">
-        <div class="clinical-section-title" style="color:#EF4444;">
-            ⚠️ Identified Clinical Risk Flags:
-        </div>
-        <ul class="clinical-bullets">
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Hypertension Risk:</strong> Systolic >= 140 mmHg or Diastolic >= 90 mmHg requires immediate rule-out of gestational hypertension / preeclampsia.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Metabolic Risk:</strong> Blood glucose >= 7.8 mmol/L indicates potential gestational hyperglycemia.</li>
-        </ul>
-    </div>
-    
-    <div class="clinical-source-footer">
-        <span><strong>📚 Clinical Protocol:</strong> ML Physiological Risk Classifier (ACOG & WHO Aligned)</span>
-        <span style="opacity:0.8; font-size:0.78rem;">Model Confidence: 75.94%</span>
-    </div>
-</div>
-""")
-                }
-            ]
-        },
-        "session_2": {
-            "title": "🥗 Nutrition & Dietary Guidelines",
-            "messages": [
-                INITIAL_ASSISTANT_MSG,
-                {"role": "user", "content": "Can I drink coffee and what foods should I avoid?"},
-                {
-                    "role": "assistant",
-                    "content": sanitize_html("""
-<div class="clinical-card clinical-card-routine">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
-            <span>📋 Food Safety & Lifestyle</span> <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">(Dietary Restrictions, Safe Foods & Caffeine Limits)</span>
-        </div>
-        <span class="status-pill status-pill-routine">🥗 Food Safety & Dietary Guidelines</span>
-    </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-        <span class="badge-tag">Stage: All Trimesters</span>
-        <span class="badge-tag">Evidence: Level A</span>
-    </div>
-    <div class="clinical-summary-box">
-        Nutritious and safe eating protects you and baby from foodborne risks like Listeria and Toxoplasma while supporting healthy fetal growth.
-    </div>
-    <div class="clinical-section">
-        <div class="clinical-section-title" style="color: #0EA5E9;">
-            🩺 Recommended Guidance & Safe Practices:
-        </div>
-        <ul class="clinical-bullets">
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>☕ Caffeine limit:</strong> Safe under <strong>200 mg/day</strong> (about one 12-oz brewed coffee or two cups of tea).</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>🚫 Foods to avoid:</strong> Unpasteurized dairy/soft cheeses, raw sushi/oysters, raw/undercooked meats & runny eggs, high-mercury fish (shark, swordfish).</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>🥪 Deli meats:</strong> Heat cold cuts until <strong>steaming hot (165°F / 74°C)</strong> before consuming.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>🥗 Safe choices:</strong> Pasteurized cheeses (cheddar, mozzarella), cooked salmon/shrimp (DHA source), and washed produce.</li>
-        </ul>
-    </div>
-    <div class="clinical-source-footer">
-        <span><strong>📚 Clinical Source:</strong> Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023) (<em>ACOG</em>)</span>
-        <a href="https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-moms-be" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
-    </div>
-</div>
-""")
-                }
-            ]
-        },
-        "session_3": {
-            "title": "⚠️ Preeclampsia Warning Signs",
-            "messages": [
-                INITIAL_ASSISTANT_MSG,
-                {"role": "user", "content": "I have severe headache and blurry vision"},
-                {
-                    "role": "assistant",
-                    "content": sanitize_html("""
-<div class="emergency-alert-banner">
-    🚨 <strong>EMERGENCY SYMPTOM DETECTED</strong> — Seek immediate maternal medical care!
-</div>
-<div class="clinical-card clinical-card-urgent">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <div style="font-size:1.08rem; font-weight:700; display:flex; align-items:center; gap:6px;">
-            <span>📋 Maternal Complications</span> <span style="font-size:0.86rem; opacity:0.8; font-weight:500;">(Preeclampsia Warning Signs & Blood Pressure)</span>
-        </div>
-        <span class="status-pill status-pill-urgent">🚨 Urgent Clinical Triage</span>
-    </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-        <span class="badge-tag">Stage: Second / Third Trimester (>20 weeks)</span>
-        <span class="badge-tag">Evidence: Level A</span>
-    </div>
-    
-    <div class="urgent-action-box">
-        <div class="urgent-action-title">
-            🩺 What You Should Do Right Now:
-        </div>
-        <ul style="margin:0; padding-left:20px; font-size:0.89rem;">
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Contact your obstetrician, midwife, or maternity emergency triage immediately</strong> for urgent evaluation.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Rest quietly on your left side</strong> to optimize blood flow to your baby while arranging care.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Do not take unprescribed headache medication</strong> without speaking with your prenatal care team.</li>
-        </ul>
-    </div>
-    
-    <div class="clinical-summary-box">
-        Preeclampsia is a serious condition involving elevated blood pressure and vital organ strain after 20 weeks of pregnancy. Early clinical evaluation is critical for maternal and fetal safety.
-    </div>
-    
-    <div class="clinical-section">
-        <div class="clinical-section-title" style="color: #EF4444;">
-            ⚠️ Warning Signs to Watch For:
-        </div>
-        <ul class="clinical-bullets">
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Severe headache:</strong> Persistent throbbing pain that does not resolve with rest.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Vision disturbances:</strong> Blurry vision, dark spots, flashing lights, or light sensitivity.</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Upper abdominal pain:</strong> Sharp or burning pain under the right ribs (near liver).</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Sudden swelling:</strong> Rapid swelling in face, hands, or sudden weight gain (>2 lbs/week).</li>
-            <li style="margin-bottom:6px; line-height:1.55;"><strong>Elevated BP:</strong> Blood pressure reading >= 140/90 mmHg.</li>
-        </ul>
-    </div>
-    
-    <div class="clinical-source-footer">
-        <span><strong>📚 Clinical Source:</strong> Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020) (<em>ACOG</em>)</span>
-        <a href="https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia" target="_blank" rel="noopener noreferrer" class="guideline-link">View Official Guideline &rarr;</a>
-    </div>
-</div>
-""")
-                }
-            ]
+            "title": "💬 General Consultation",
+            "messages": [INITIAL_ASSISTANT_MSG]
         }
     }
 
-if "active_session_id" not in st.session_state:
-    st.session_state.active_session_id = "session_1"
+if "active_session_id" not in st.session_state or st.session_state.active_session_id not in st.session_state.sessions:
+    st.session_state.active_session_id = list(st.session_state.sessions.keys())[0]
 
 if "show_all_consultations" not in st.session_state:
     st.session_state.show_all_consultations = False
@@ -1427,22 +1492,26 @@ with st.sidebar:
     with col1:
         if st.button("🩺 High BP", key="qp_high_bp", use_container_width=True):
             st.session_state.prompt_input = "My BP is 150/95, Sugar 9.2, Age 34"
+            st.rerun()
         if st.button("🥗 Nutrition", key="qp_nutrition", use_container_width=True):
             st.session_state.prompt_input = "Can I drink coffee and what foods should I avoid?"
+            st.rerun()
     with col2:
         if st.button("🚨 Headache", key="qp_headache", use_container_width=True):
             st.session_state.prompt_input = "I have severe headache and blurry vision"
+            st.rerun()
         if st.button("🟢 Normal", key="qp_normal", use_container_width=True):
             st.session_state.prompt_input = "BP 115/75, Sugar 5.2, Age 27"
+            st.rerun()
 
     # Patient Vitals Input Section (Direct Triage)
     st.markdown('<div class="sidebar-section-label">Patient Vitals Triage</div>', unsafe_allow_html=True)
     
     v_col1, v_col2 = st.columns(2)
     with v_col1:
-        input_sys = st.number_input("Systolic BP", min_value=60, max_value=240, value=140, step=5, key="sb_sys_bp")
+        input_sys = st.number_input("Systolic BP", min_value=60, max_value=240, value=130, step=5, key="sb_sys_bp")
     with v_col2:
-        input_dia = st.number_input("Diastolic BP", min_value=40, max_value=160, value=90, step=5, key="sb_dia_bp")
+        input_dia = st.number_input("Diastolic BP", min_value=40, max_value=160, value=80, step=5, key="sb_dia_bp")
         
     v_col3, v_col4 = st.columns(2)
     with v_col3:
@@ -1452,7 +1521,7 @@ with st.sidebar:
 
     # Evaluate Vitals Action Button
     if st.button("🩺  Evaluate Vitals", key="sb_eval_vitals", use_container_width=True, type="primary"):
-        st.session_state.prompt_input = f"BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
+        st.session_state.prompt_input = f"Patient Vitals: BP {int(input_sys)}/{int(input_dia)}, Sugar {input_bs}, Age {int(input_age)}"
         st.rerun()
 
     # Interface Theme Switcher
@@ -1486,37 +1555,6 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-# --- Centered Welcome / Hero State ---
-st.markdown(
-    """
-    <div class="chat-hero-container">
-        <div class="chat-hero-badge">
-            <span class="chat-hero-badge-dot"></span>
-            ACOG & WHO Aligned • ML Risk Engine Active
-        </div>
-        <div class="chat-hero-title">
-            🌸 Svasti AI — Maternal & Family Health Assistant
-        </div>
-        <div class="chat-hero-subtitle">
-            Evidence-based clinical guidance and real-time physiological risk evaluation.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
-# --- Render Active Chat Messages ---
-active_messages = st.session_state.sessions[st.session_state.active_session_id]["messages"]
-
-for msg in active_messages:
-    user_avatar = "👩" if msg["role"] == "user" else "👩‍⚕️"
-    with st.chat_message(msg["role"], avatar=user_avatar):
-        msg_content = msg["content"]
-        if msg["role"] == "assistant" and ("<div" in msg_content or "<span" in msg_content):
-            st.markdown(sanitize_html(msg_content), unsafe_allow_html=True)
-        else:
-            st.markdown(msg_content, unsafe_allow_html=True)
-
 # --- Direct Greeting Parser ---
 GREETING_REGEX_PATTERNS = [
     r"^\s*(?:hello|hi|hey|heyy|heya|hiya|hlo|greetings|namaste|namaskar|good\s+(?:morning|afternoon|evening|day)|howdy)(?:\s+there|\s+svasti)?[\s!.,?]*$",
@@ -1536,16 +1574,38 @@ def check_direct_greeting(text: str):
             return "🌸 Hello! How can I help you today?"
     return None
 
-# --- Vitals Parser Logic ---
+# --- Robust Vitals Parser Logic ---
 def parse_vitals_from_text(text: str):
     text_lower = text.lower()
+    
+    # 1. Match BP: e.g. 140/90, BP 140/90, Systolic 140 Diastolic 90
     bp_match = re.search(r'(?:bp|blood pressure)?\s*(\d{2,3})\s*/\s*(\d{2,3})', text_lower)
+    sys_match = re.search(r'(?:systolic|sys)\s*(?:bp)?\s*(?:is|=|:)?\s*(\d{2,3})', text_lower)
+    dia_match = re.search(r'(?:diastolic|dia)\s*(?:bp)?\s*(?:is|=|:)?\s*(\d{2,3})', text_lower)
+    
+    # 2. Match Blood Sugar: e.g. Sugar 8.5, BS 8.5, Glucose 8.5, Blood Sugar 8.5
     bs_match = re.search(r'(?:bs|blood sugar|sugar|glucose)\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)', text_lower)
+    
+    # 3. Match Age: e.g. Age 32, 32 years old, 32 yrs
     age_match = re.search(r'(?:age)\s*(?:is|=|:)?\s*(\d{1,2})', text_lower)
+    if not age_match:
+        age_match = re.search(r'(\d{1,2})\s*(?:years old|yrs old|yrs|years)\b', text_lower)
 
-    if bp_match or bs_match:
-        sys_bp = float(bp_match.group(1)) if bp_match else 120.0
-        dia_bp = float(bp_match.group(2)) if bp_match else 80.0
+    # 4. Check if vitals information is present
+    has_bp = bp_match is not None or (sys_match is not None and dia_match is not None)
+    has_bs = bs_match is not None
+
+    if has_bp or has_bs:
+        if bp_match:
+            sys_bp = float(bp_match.group(1))
+            dia_bp = float(bp_match.group(2))
+        elif sys_match and dia_match:
+            sys_bp = float(sys_match.group(1))
+            dia_bp = float(dia_match.group(1))
+        else:
+            sys_bp = 120.0
+            dia_bp = 80.0
+
         bs_val = float(bs_match.group(1)) if bs_match else 6.5
         age_val = float(age_match.group(1)) if age_match else 28.0
 
@@ -1557,8 +1617,8 @@ def parse_vitals_from_text(text: str):
             "Body Temp": 98.6,
             "BMI": 24.0,
             "HeartRate": 75.0,
-            "MAP": dia_bp + (sys_bp - dia_bp) / 3.0,
-            "PulsePressure": sys_bp - dia_bp,
+            "MAP": round(dia_bp + (sys_bp - dia_bp) / 3.0, 2),
+            "PulsePressure": round(sys_bp - dia_bp, 2),
             "High_BS_Flag": 1 if bs_val >= 7.8 else 0,
             "High_Risk_Age": 1 if age_val >= 35 else 0,
             "Metabolic_Risk_Score": 1.0 if bs_val >= 7.8 else 0.0,
@@ -1857,62 +1917,80 @@ def render_vitals_risk_card(data: dict, vitals_payload: dict) -> str:
 </div>
 """)
 
-# --- User Input Handling (Chat Input or Quick Prompts) ---
+# --- Centered Welcome / Hero State ---
+st.markdown(
+    """
+    <div class="chat-hero-container">
+        <div class="chat-hero-badge">
+            <span class="chat-hero-badge-dot"></span>
+            ACOG & WHO Aligned • ML Risk Engine Active
+        </div>
+        <div class="chat-hero-title">
+            🌸 Svasti AI — Maternal & Family Health Assistant
+        </div>
+        <div class="chat-hero-subtitle">
+            Evidence-based clinical guidance and real-time physiological risk evaluation.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+# --- User Input Capture ---
 user_input = st.chat_input("Ask a clinical question or enter vitals (e.g., BP 140/90, Sugar 8.5, Age 32)...")
 
-active_prompt = None
-if st.session_state.prompt_input:
-    active_prompt = st.session_state.prompt_input
+prompt_to_process = None
+if st.session_state.get("prompt_input"):
+    prompt_to_process = st.session_state.prompt_input
     st.session_state.prompt_input = None
 elif user_input:
-    active_prompt = user_input
+    prompt_to_process = user_input
 
-if active_prompt:
-    current_session = st.session_state.sessions[st.session_state.active_session_id]
-    
-    # Auto-rename session title if default
-    if current_session["title"] == "💬 New Consultation":
-        clean_title = active_prompt[:26] + "..." if len(active_prompt) > 26 else active_prompt
-        current_session["title"] = f"🩺 {clean_title}"
+current_session = st.session_state.sessions[st.session_state.active_session_id]
 
-    current_session["messages"].append({"role": "user", "content": active_prompt})
-    with st.chat_message("user", avatar="👩"):
-        st.markdown(active_prompt)
+# --- Prompt Execution Lifecycle ---
+if prompt_to_process:
+    # 1. Update Consultation Title if Default
+    if current_session["title"] in ["💬 New Consultation", "💬 General Consultation"]:
+        clean_title = prompt_to_process.replace("Patient Vitals: ", "").strip()
+        short_title = clean_title[:24] + "..." if len(clean_title) > 24 else clean_title
+        current_session["title"] = f"🩺 {short_title}"
 
-    with st.chat_message("assistant", avatar="👩‍⚕️"):
-        direct_greeting = check_direct_greeting(active_prompt)
-        vitals_payload = parse_vitals_from_text(active_prompt)
+    # 2. Append User Prompt
+    current_session["messages"].append({"role": "user", "content": prompt_to_process})
 
-        if direct_greeting:
-            reply = direct_greeting
-        elif vitals_payload:
-            with st.spinner("Evaluating physiological risk through ML Engine..."):
-                data = evaluate_vitals_prediction(vitals_payload)
-                if data:
-                    reply = render_vitals_risk_card(data, vitals_payload)
-                else:
-                    reply = "⚠️ **Unable to evaluate vitals.** Ensure the model pipeline file `final_tuned_pregnancy_pipeline.joblib` is present."
+    # 3. Evaluate Direct Greeting / Vitals Triage / Clinical Guidance
+    direct_greeting = check_direct_greeting(prompt_to_process)
+    vitals_payload = parse_vitals_from_text(prompt_to_process)
+
+    if direct_greeting:
+        reply = format_assistant_chat_bubble(direct_greeting)
+    elif vitals_payload:
+        data = evaluate_vitals_prediction(vitals_payload)
+        if data:
+            reply = render_vitals_risk_card(data, vitals_payload)
         else:
-            with st.spinner("Searching verified ACOG & WHO guidelines..."):
-                rag_res = retrieve_clinical_guidance(active_prompt)
-
-                if rag_res.get("status") == "simple_greeting":
-                    reply = rag_res.get("message", "🌸 Hello! How can I help you today?")
-                elif rag_res.get("status") == "introduction":
-                    caps_list = rag_res.get("capabilities", [])
-                    caps_html = "".join([
-                        f"""<div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:9px;">
-                            <span style="font-size:1.15rem; line-height:1.2;">{c['icon']}</span>
-                            <div><strong>{c['title']}:</strong> <span style="opacity:0.92;">{c['desc']}</span></div>
-                        </div>"""
-                        for c in caps_list
-                    ])
-                    prompts_list = rag_res.get("sample_prompts", [])
-                    prompts_html = "".join([
-                        f"""<li style="margin-bottom:5px;"><code>{p}</code></li>"""
-                        for p in prompts_list
-                    ])
-                    reply = f"""
+            reply = format_assistant_chat_bubble("⚠️ **Unable to evaluate vitals.** Ensure the model pipeline file `final_tuned_pregnancy_pipeline.joblib` is present.")
+    else:
+        rag_res = retrieve_clinical_guidance(prompt_to_process)
+        if rag_res.get("status") == "simple_greeting":
+            greeting_text = rag_res.get("message", "🌸 Hello! How can I help you today?")
+            reply = format_assistant_chat_bubble(greeting_text)
+        elif rag_res.get("status") == "introduction":
+            caps_list = rag_res.get("capabilities", [])
+            caps_html = "".join([
+                f"""<div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:9px;">
+                    <span style="font-size:1.15rem; line-height:1.2;">{c['icon']}</span>
+                    <div><strong>{c['title']}:</strong> <span style="opacity:0.92;">{c['desc']}</span></div>
+                </div>"""
+                for c in caps_list
+            ])
+            prompts_list = rag_res.get("sample_prompts", [])
+            prompts_html = "".join([
+                f"""<li style="margin-bottom:5px;"><code>{p}</code></li>"""
+                for p in prompts_list
+            ])
+            reply = f"""
 <div class="clinical-card clinical-card-routine">
     <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
         <span>🌸 {rag_res.get('title', 'Hello! I am Svasti AI Assistant, how can I help you today?')}</span>
@@ -1937,19 +2015,34 @@ if active_prompt:
     </div>
 </div>
 """
-                elif rag_res["status"] == "success":
-                    reply = render_clinical_guidance_card(rag_res)
-                else:
-                    reply = f"""
+        elif rag_res.get("status") == "success":
+            reply = render_clinical_guidance_card(rag_res)
+        else:
+            reply = f"""
 <div class="clinical-card clinical-card-caution" style="padding:14px 18px; line-height:1.6;">
-    💬 {rag_res['message']}<br><br>
+    💬 {rag_res.get('message', 'No specific clinical guideline found for this query.')}<br><br>
     <small style="opacity:0.75;">⚠️ <em>Disclaimer: This assistant provides evidence-based educational information and does not replace personalized medical advice from your physician.</em></small>
 </div>
 """
 
-        clean_reply = sanitize_html(reply) if ("<div" in reply or "<span" in reply) else reply
-        st.markdown(clean_reply, unsafe_allow_html=True)
-        current_session["messages"].append({"role": "assistant", "content": clean_reply})
+    clean_reply = sanitize_html(reply) if ("<div" in reply or "<span" in reply) else reply
+    current_session["messages"].append({"role": "assistant", "content": clean_reply})
+    st.rerun()
+
+# --- Render Active Chat Messages in Chronological Order ---
+for msg in current_session["messages"]:
+    user_avatar = "👩" if msg["role"] == "user" else "👩‍⚕️"
+    with st.chat_message(msg["role"], avatar=user_avatar):
+        msg_content = msg["content"]
+        if msg["role"] == "user":
+            st.markdown(f'<div class="user-msg-bubble">{msg_content}</div>', unsafe_allow_html=True)
+        else:
+            if "<div" in msg_content or "<span" in msg_content:
+                st.markdown(sanitize_html(msg_content), unsafe_allow_html=True)
+            else:
+                formatted_card = format_assistant_chat_bubble(msg_content)
+                st.markdown(formatted_card, unsafe_allow_html=True)
 
 st.markdown('<div class="chat-footer-disclaimer">Educational & clinical decision support only. Always consult a licensed physician for emergency obstetric care.</div>', unsafe_allow_html=True)
+
 
