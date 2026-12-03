@@ -1,0 +1,645 @@
+"""Soft pastel maternal healthcare CSS design system for Streamlit."""
+
+import streamlit as st
+
+
+def inject_custom_css() -> None:
+    st.markdown(
+        """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-canvas: #FFFFFF;
+    --bg-sidebar: #FAF6F8;
+    --bg-soft-rose: #FDF2F6;
+    --bg-soft-lavender: #F6F4FF;
+    --bg-soft-sage: #ECFDF5;
+    --bg-soft-amber: #FFFBEB;
+    --bg-soft-red: #FEF2F2;
+    --accent-rose: #C85A82;
+    --accent-rose-dark: #A63D65;
+    --border-subtle: #F0E4E9;
+    --border-neutral: #E6E8EE;
+    --text-primary: #1E293B;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --green-text: #166534;
+    --green-border: #86EFAC;
+    --amber-text: #92400E;
+    --amber-border: #FCD34D;
+    --red-text: #991B1B;
+    --red-border: #FCA5A5;
+}
+
+/* Global typography & clean white background */
+html, body, [class*="css"], .stApp {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+}
+
+/* Hide Streamlit technical chrome while keeping sidebar toggle accessible */
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+.stDeployButton { display: none !important; }
+
+/* Main container breathing room */
+.block-container {
+    max-width: 960px !important;
+    padding-top: 1.75rem !important;
+    padding-bottom: 5.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+}
+
+/* Collapsible Sidebar styling */
+[data-testid="stSidebar"] {
+    background-color: var(--bg-sidebar) !important;
+    border-right: 1px solid var(--border-subtle) !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 1.1rem !important;
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 4px 10px 4px;
+}
+
+.sidebar-brand-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+    margin: 0;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin: 2px 0 0 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.care-dot-online {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #22C55E;
+    display: inline-block;
+}
+
+.care-dot-offline {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #F59E0B;
+    display: inline-block;
+}
+
+.sidebar-section-label {
+    font-size: 0.70rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94828B;
+    margin: 14px 4px 6px 4px;
+}
+
+/* Sidebar buttons */
+[data-testid="stSidebar"] .stButton > button {
+    border-radius: 12px !important;
+    font-weight: 500 !important;
+    font-size: 0.87rem !important;
+    padding: 0.48rem 0.75rem !important;
+    transition: all 0.16s ease !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background-color: var(--accent-rose) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--accent-rose) !important;
+    justify-content: center !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 8px rgba(200, 90, 130, 0.22) !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
+    background-color: var(--accent-rose-dark) !important;
+    border-color: var(--accent-rose-dark) !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background-color: transparent !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background-color: #F5E8EE !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stSidebar"] .stDownloadButton > button {
+    border-radius: 12px !important;
+    font-size: 0.83rem !important;
+    font-weight: 500 !important;
+    background-color: #FFFFFF !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+
+[data-testid="stSidebar"] .stDownloadButton > button:hover {
+    background-color: var(--bg-soft-rose) !important;
+    border-color: #E5B9CA !important;
+    color: var(--accent-rose-dark) !important;
+}
+
+/* Active nav marker */
+.nav-active-pill {
+    background-color: #FCE7F0;
+    color: #9D2C56;
+    border: 1px solid #F3C6D8;
+    border-radius: 12px;
+    padding: 0.5rem 0.78rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-empty {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding: 6px 8px;
+    font-style: italic;
+}
+
+/* Welcome Hero Card */
+.welcome-hero {
+    background: linear-gradient(135deg, #FFF9FB 0%, #FDF2F6 55%, #F6F4FF 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 28px 30px;
+    margin-bottom: 22px;
+}
+
+.welcome-hero h1 {
+    font-size: 1.65rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 8px 0 !important;
+    letter-spacing: -0.02em;
+}
+
+.welcome-hero p {
+    font-size: 0.96rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.welcome-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.soft-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background-color: #FFFFFF;
+    color: var(--accent-rose-dark);
+    border: 1px solid #F3D1DF;
+}
+
+/* Page Section Headers (Calculator, KB, Emergency, Vitals) */
+.page-header-card {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FDF6F9 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 22px 26px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.page-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background-color: #FCE7F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.page-header-card h2 {
+    font-size: 1.38rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.page-header-card p {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Suggested Question Buttons in Main Workspace */
+.suggested-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.01em;
+}
+
+.main-area-btn .stButton > button,
+[data-testid="stMain"] .stButton > button[kind="secondary"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 14px !important;
+    color: var(--text-primary) !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    padding: 0.7rem 0.95rem !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.18s ease !important;
+}
+
+[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {
+    background-color: var(--bg-soft-rose) !important;
+    border-color: #E6B7CA !important;
+    color: var(--accent-rose-dark) !important;
+    transform: translateY(-1px);
+}
+
+[data-testid="stMain"] .stButton > button[kind="primary"] {
+    background-color: var(--accent-rose) !important;
+    border: 1px solid var(--accent-rose) !important;
+    border-radius: 14px !important;
+    font-weight: 600 !important;
+    padding: 0.65rem 1.2rem !important;
+    box-shadow: 0 3px 10px rgba(200, 90, 130, 0.22) !important;
+}
+
+[data-testid="stMain"] .stButton > button[kind="primary"]:hover {
+    background-color: var(--accent-rose-dark) !important;
+    border-color: var(--accent-rose-dark) !important;
+}
+
+/* Chat Messages */
+[data-testid="stChatMessage"] {
+    background-color: transparent !important;
+    padding: 0.45rem 0 !important;
+}
+
+.user-bubble {
+    background-color: #FDF2F6;
+    border: 1px solid #F4D5E2;
+    border-radius: 16px;
+    padding: 12px 16px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+/* Structured Clinical Priority Cards */
+.clinical-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-neutral);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.clinical-card-normal {
+    border-left: 4px solid #22C55E;
+}
+
+.clinical-card-medium {
+    border-left: 4px solid #F59E0B;
+}
+
+.clinical-card-high {
+    border-left: 4px solid #EF4444;
+}
+
+.priority-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.badge-normal {
+    background-color: var(--bg-soft-sage);
+    color: var(--green-text);
+    border: 1px solid var(--green-border);
+}
+
+.badge-medium {
+    background-color: var(--bg-soft-amber);
+    color: var(--amber-text);
+    border: 1px solid var(--amber-border);
+}
+
+.badge-high {
+    background-color: var(--bg-soft-red);
+    color: var(--red-text);
+    border: 1px solid var(--red-border);
+}
+
+.stage-pill {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    background-color: #F8FAFC;
+    border: 1px solid var(--border-neutral);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.clinical-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+}
+
+.clinical-body {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin: 0 0 12px 0;
+}
+
+/* Prominent Emergency Alert Banner */
+.emergency-banner {
+    background-color: #FEF2F2;
+    border: 1.5px solid #F87171;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.emergency-banner-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #991B1B;
+    margin: 0 0 4px 0;
+}
+
+.emergency-banner-text {
+    font-size: 0.87rem;
+    color: #7F1D1D;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Structured Sections inside Clinical Card */
+.clinical-section-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 14px 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.clinical-list {
+    margin: 0 0 10px 0;
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+    line-height: 1.6;
+}
+
+.clinical-list li {
+    margin-bottom: 5px;
+}
+
+/* Vital Summary Pills inside Response */
+.vitals-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px 0;
+}
+
+.vital-chip {
+    background-color: #FAF8FA;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    color: var(--text-primary);
+}
+
+.vital-chip strong {
+    color: var(--text-primary);
+}
+
+.vital-chip-status-normal {
+    border-color: var(--green-border);
+    background-color: #F3FDF7;
+}
+
+.vital-chip-status-medium {
+    border-color: var(--amber-border);
+    background-color: #FFFDF2;
+}
+
+.vital-chip-status-high {
+    border-color: var(--red-border);
+    background-color: #FFF5F5;
+}
+
+/* Source & Uncertainty Footer */
+.source-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #F1F5F9;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.source-link {
+    color: var(--accent-rose-dark) !important;
+    text-decoration: none !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.source-link:hover {
+    text-decoration: underline !important;
+}
+
+.uncertainty-note {
+    margin-top: 10px;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.80rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* Fixed Bottom Chat Input Styling */
+[data-testid="stBottom"] {
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 28%) !important;
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.9rem !important;
+}
+
+[data-testid="stChatInput"] {
+    border: 1.5px solid #E8D5DE !important;
+    border-radius: 16px !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+[data-testid="stChatInput"]:focus-within {
+    border-color: var(--accent-rose) !important;
+    box-shadow: 0 4px 20px rgba(200, 90, 130, 0.16) !important;
+}
+
+/* Reference & Triage Cards */
+.ref-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.ref-card h4 {
+    font-size: 1.0rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+}
+
+.ref-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #F4EEF1;
+    font-size: 0.88rem;
+    gap: 12px;
+}
+
+.ref-row:last-child {
+    border-bottom: none;
+}
+
+.emergency-triage-card {
+    background-color: #FFFFFF;
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+}
+
+.emergency-triage-card h4 {
+    color: #991B1B;
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+}
+
+.emergency-triage-card p {
+    color: var(--text-secondary);
+    font-size: 0.89rem;
+    margin: 0 0 6px 0;
+    line-height: 1.55;
+}
+
+.subtle-disclaimer {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 18px;
+    padding: 10px 14px;
+    background-color: #FAF8FA;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-top: 1.1rem !important;
+    }
+    .welcome-hero {
+        padding: 20px 18px;
+    }
+    .welcome-hero h1 {
+        font-size: 1.35rem !important;
+    }
+    .clinical-card {
+        padding: 16px;
+    }
+}
+</style>
+        """,
+        unsafe_allow_html=True,
+    )
