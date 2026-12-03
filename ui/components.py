@@ -1,0 +1,645 @@
+"""Reusable UI views and components for the Maternal & Family Health AI Assistant."""
+
+from datetime import datetime
+import html
+import streamlit as st
+
+from rag_engine.retriever import list_all_guidelines, retrieve_clinical_guidance
+from ui.clinical_logic import (
+    build_guideline_response,
+    build_vitals_payload,
+    build_vitals_response,
+    call_predict_api,
+    check_backend_health,
+    parse_vitals_from_text,
+)
+from ui.history import (
+    append_message,
+    clear_current_chat,
+    create_new_chat,
+    export_chat_text,
+    get_active_session,
+    switch_chat,
+)
+from ui.icons import (
+    brand_logo,
+    icon_alert_octagon,
+    icon_alert_triangle,
+    icon_book,
+    icon_check_circle,
+    icon_external_link,
+    icon_heart_pulse,
+    icon_info,
+    icon_shield_alert,
+    icon_stethoscope,
+)
+
+NAV_ITEMS = [
+    ("assistant", "AI Health Assistant"),
+    ("calculator", "Direct Physiological Risk Calculator"),
+    ("knowledge_base", "Clinical Knowledge Base"),
+    ("emergency", "Emergency Guidance"),
+    ("vitals_ref", "Clinical Vitals Reference"),
+]
+
+SUGGESTED_QUESTIONS = [
+    (
+        "Check High Vitals: BP 145/95, Sugar 9.2",
+        "Please evaluate these pregnancy vitals: BP 145/95, Sugar 9.2, Age 33.",
+    ),
+    (
+        "Check Normal Vitals: BP 115/75, Sugar 5.4",
+        "Please evaluate these pregnancy vitals: BP 115/75, Sugar 5.4, Age 28.",
+    ),
+    (
+        "Early Warning Signs of Preeclampsia",
+        "What are the early warning signs of preeclampsia?",
+    ),
+    (
+        "2nd Trimester Nutrition & Hydration",
+        "What are the recommended nutrition and hydration guidelines for the 2nd trimester?",
+    ),
+    (
+        "How to Track Fetal Kick Counts",
+        "How should I track fetal movement and kick counts in the third trimester?",
+    ),
+    (
+        "Safe Caffeine & Foods to Avoid",
+        "How much coffee can I drink during pregnancy and what foods should I avoid?",
+    ),
+]
+
+
+def _priority_meta(priority: str) -> tuple[str, str, str]:
+    """Return (badge_class, label, svg_icon) for normal | medium | high."""
+    if priority == "high":
+        return "badge-high", "High Priority", icon_alert_octagon(15, "#991B1B")
+    if priority == "medium":
+        return "badge-medium", "Medium Priority", icon_alert_triangle(15, "#92400E")
+    return "badge-normal", "Normal", icon_check_circle(15, "#166534")
+
+
+def render_structured_card(data: dict) -> None:
+    """Render a structured clinical card with color-coded Normal/Medium/High priority."""
+    kind = data.get("kind", "guideline")
+
+    if kind == "greeting":
+        st.markdown(
+            f'<div class="clinical-card clinical-card-normal">'
+            f'<p class="clinical-body" style="margin-bottom:0;">{html.escape(data.get("message", ""))}</p>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    if kind == "introduction":
+        caps_html = "".join(
+            f'<li><strong>{html.escape(c.get("title", ""))}:</strong> {html.escape(c.get("desc", ""))}</li>'
+            for c in data.get("capabilities", [])
+        )
+        st.markdown(
+            f'<div class="clinical-card clinical-card-normal">'
+            f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>'
+            f'<p class="clinical-body">{html.escape(data.get("intro", "").replace("**", ""))}</p>'
+            f'<div class="clinical-section-title">How I Can Support You</div>'
+            f'<ul class="clinical-list">{caps_html}</ul>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    priority = data.get("priority", "normal")
+    badge_cls, badge_label, badge_icon = _priority_meta(priority)
+    card_cls = f"clinical-card clinical-card-{priority}"
+
+    parts = [f'<div class="{card_cls}">']
+
+    # Prominent emergency alert banner when necessary
+    if data.get("is_emergency") and data.get("emergency_message"):
+        parts.append(
+            f'<div class="emergency-banner">'
+            f'{icon_shield_alert(22, "#DC2626")}'
+            f'<div>'
+            f'<div class="emergency-banner-title">Urgent Maternal Care Alert</div>'
+            f'<p class="emergency-banner-text">{html.escape(data["emergency_message"])}</p>'
+            f'</div></div>'
+        )
+
+    # Priority badge + stage pill header
+    stage_html = (
+        f'<span class="stage-pill">{html.escape(data["stage"])}</span>'
+        if data.get("stage")
+        else ""
+    )
+    parts.append(
+        f'<div class="priority-header">'
+        f'<span class="priority-badge {badge_cls}">{badge_icon} {badge_label}</span>'
+        f'{stage_html}'
+        f'</div>'
+    )
+
+    # Title & summary
+    parts.append(f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>')
+    summary_clean = html.escape(data.get("summary", "").replace("**", ""))
+    parts.append(f'<p class="clinical-body">{summary_clean}</p>')
+
+    if data.get("detail"):
+        parts.append(f'<p class="clinical-body">{html.escape(data["detail"])}</p>')
+
+    # Individual vital status chips (for vitals assessments)
+    vital_chips = data.get("vital_chips", [])
+    if vital_chips:
+        chips_html = "".join(
+            f'<div class="vital-chip vital-chip-status-{c.get("status", "normal")}">'
+            f'{html.escape(c["label"])}: <strong>{html.escape(c["value"])}</strong></div>'
+            for c in vital_chips
+        )
+        parts.append(f'<div class="vitals-grid">{chips_html}</div>')
+
+    # Recommended actions
+    actions = data.get("recommended_actions", [])
+    if actions:
+        items_html = "".join(f'<li>{html.escape(a)}</li>' for a in actions)
+        parts.append(
+            f'<div class="clinical-section-title">Recommended Actions</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
+    # When to seek immediate care
+    seek_care = data.get("when_to_seek_care", [])
+    if seek_care:
+        items_html = "".join(f'<li>{html.escape(s)}</li>' for s in seek_care)
+        parts.append(
+            f'<div class="clinical-section-title">When to Seek Immediate Care</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
+    # Verified clinical source attribution
+    if data.get("guideline_reference"):
+        source_org = html.escape(data.get("source_org", "WHO / ACOG"))
+        ref = html.escape(data["guideline_reference"])
+        url = data.get("source_url", "#")
+        link_html = (
+            f'<a class="source-link" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">'
+            f'View Official Guideline {icon_external_link(13, "#A63D65")}</a>'
+            if url and url != "#"
+            else ""
+        )
+        parts.append(
+            f'<div class="source-footer">'
+            f'<span><strong>Clinical Source ({source_org}):</strong> {ref}</span>'
+            f'{link_html}'
+            f'</div>'
+        )
+
+    # Uncertainty & non-diagnostic notice
+    if data.get("uncertainty_note"):
+        parts.append(
+            f'<div class="uncertainty-note">'
+            f'{icon_info(15, "#64748B")}'
+            f'<span>{html.escape(data["uncertainty_note"])}</span>'
+            f'</div>'
+        )
+
+    parts.append("</div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------
+# Collapsible Sidebar (All 9 Required Items)
+# ---------------------------------------------------------
+def render_sidebar() -> None:
+    is_online, _ = check_backend_health()
+    active_view = st.session_state.active_view
+    active_session = get_active_session()
+
+    with st.sidebar:
+        # Brand header with subtle non-technical availability dot
+        dot_cls = "care-dot-online" if is_online else "care-dot-offline"
+        status_text = "Care Assistant Ready" if is_online else "Guidance Mode Active"
+        st.markdown(
+            f'<div class="sidebar-brand">'
+            f'{brand_logo(38)}'
+            f'<div>'
+            f'<div class="sidebar-brand-title">Maternal & Family Health</div>'
+            f'<div class="sidebar-brand-sub"><span class="{dot_cls}"></span> {status_text}</div>'
+            f'</div></div>',
+            unsafe_allow_html=True,
+        )
+
+        # 1. New Chat
+        if st.button("＋  New Chat", type="primary", use_container_width=True, key="sidebar_new_chat"):
+            create_new_chat()
+            st.rerun()
+
+        # 2–6. Main Navigation
+        st.markdown('<div class="sidebar-section-label">Care Workspace</div>', unsafe_allow_html=True)
+        for view_key, label in NAV_ITEMS:
+            if active_view == view_key:
+                st.markdown(f'<div class="nav-active-pill">{html.escape(label)}</div>', unsafe_allow_html=True)
+            else:
+                if st.button(label, key=f"nav_{view_key}", use_container_width=True):
+                    st.session_state.active_view = view_key
+                    st.rerun()
+
+        # 7. Chat History
+        st.markdown('<div class="sidebar-section-label">Chat History</div>', unsafe_allow_html=True)
+        has_any_history = False
+        for sid in st.session_state.chat_order[:8]:
+            sess = st.session_state.chat_sessions.get(sid)
+            if not sess or (len(sess["messages"]) == 0 and sid != active_session["id"]):
+                continue
+            has_any_history = True
+            is_current = sid == active_session["id"] and active_view == "assistant"
+            prefix = "● " if is_current else ""
+            btn_label = f"{prefix}{sess['title']}"
+            if st.button(btn_label, key=f"hist_{sid}", use_container_width=True):
+                switch_chat(sid)
+                st.rerun()
+
+        if not has_any_history:
+            st.markdown('<div class="history-empty">Your conversations will appear here.</div>', unsafe_allow_html=True)
+
+        st.divider()
+
+        # 8 & 9. Clear Chat and Export Chat
+        col_clear, col_export = st.columns(2)
+        with col_clear:
+            if st.button("Clear Chat", key="sidebar_clear_chat", use_container_width=True):
+                clear_current_chat()
+                st.session_state.active_view = "assistant"
+                st.rerun()
+
+        with col_export:
+            export_content = export_chat_text(active_session)
+            st.download_button(
+                label="Export Chat",
+                data=export_content,
+                file_name=f"maternal_health_chat_{datetime.now().strftime('%Y%m%d_%H%M')}.txt",
+                mime="text/plain",
+                use_container_width=True,
+                key="sidebar_export_chat",
+            )
+
+
+# ---------------------------------------------------------
+# View 1: AI Health Assistant (Chat)
+# ---------------------------------------------------------
+def _process_user_prompt(prompt: str) -> None:
+    """Process a user prompt through vitals screening or WHO/ACOG RAG and append to active session."""
+    append_message("user", prompt)
+
+    vitals_payload, provided, assumed = parse_vitals_from_text(prompt)
+    if vitals_payload:
+        try:
+            api_res = call_predict_api(vitals_payload)
+            structured, plain = build_vitals_response(vitals_payload, api_res, provided, assumed)
+        except Exception:
+            structured = {
+                "kind": "uncertainty",
+                "priority": "medium",
+                "is_emergency": False,
+                "title": "Vitals Screening Temporarily Unavailable",
+                "stage": "Service Notice",
+                "summary": (
+                    "The physiological vitals screening service is currently unavailable. "
+                    "You can review the standard ACOG/WHO ranges in Clinical Vitals Reference, or contact your obstetrician or midwife directly if you are concerned about your readings."
+                ),
+                "recommended_actions": [
+                    "If your blood pressure is >= 140/90 mmHg or you feel unwell, contact your maternity care provider right away.",
+                    "Open Clinical Vitals Reference in the sidebar to compare your readings against WHO/ACOG thresholds.",
+                ],
+                "uncertainty_note": "Never wait on an automated tool if you feel unwell or notice urgent pregnancy symptoms.",
+            }
+            plain = structured["summary"]
+    else:
+        rag_res = retrieve_clinical_guidance(prompt)
+        structured, plain = build_guideline_response(rag_res)
+
+    append_message("assistant", plain, structured=structured, plain_text=plain)
+
+
+def render_chat_view() -> None:
+    session = get_active_session()
+    messages = session["messages"]
+
+    # Welcoming, uncluttered header when starting a fresh conversation
+    if not messages:
+        st.markdown(
+            f'<div class="welcome-hero">'
+            f'<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
+            f'{brand_logo(42)}'
+            f'<h1>Maternal & Family Health AI Assistant</h1>'
+            f'</div>'
+            f'<p>Calm, evidence-based pregnancy support grounded in <strong>WHO and ACOG</strong> clinical guidelines. '
+            f'Ask a pregnancy question or share vitals (such as blood pressure and blood sugar) for a clear, color-coded screening summary.</p>'
+            f'<div class="welcome-badges">'
+            f'<span class="soft-pill">WHO & ACOG Aligned</span>'
+            f'<span class="soft-pill">Normal · Medium · High Priority Triage</span>'
+            f'<span class="soft-pill">Educational Support — Not a Diagnosis</span>'
+            f'</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        st.markdown('<div class="suggested-label">Suggested pregnancy questions & quick vitals checks</div>', unsafe_allow_html=True)
+        for row_idx in range(0, len(SUGGESTED_QUESTIONS), 2):
+            cols = st.columns(2)
+            for col_idx in range(2):
+                item_idx = row_idx + col_idx
+                if item_idx < len(SUGGESTED_QUESTIONS):
+                    label, prompt_text = SUGGESTED_QUESTIONS[item_idx]
+                    with cols[col_idx]:
+                        if st.button(label, key=f"suggest_{item_idx}", use_container_width=True):
+                            with st.spinner("Reviewing clinical guidance..."):
+                                _process_user_prompt(prompt_text)
+                            st.rerun()
+    else:
+        # Compact header during active conversation
+        st.markdown(
+            f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">'
+            f'{icon_heart_pulse(22, "#C85A82")}'
+            f'<span style="font-size:1.15rem;font-weight:700;color:#1E293B;">AI Health Assistant</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    # Render conversation history
+    for msg in messages:
+        if msg["role"] == "user":
+            with st.chat_message("user"):
+                st.markdown(
+                    f'<div class="user-bubble">{html.escape(msg["content"])}</div>',
+                    unsafe_allow_html=True,
+                )
+        else:
+            with st.chat_message("assistant"):
+                if msg.get("structured"):
+                    render_structured_card(msg["structured"])
+                else:
+                    st.markdown(msg["content"])
+
+    st.markdown(
+        '<div class="subtle-disclaimer">'
+        'Educational & clinical decision-support guidance only. Always confirm medical assessments and care decisions with your obstetrician, midwife, or healthcare provider.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+    # Root-level chat input -> stays genuinely fixed at the bottom of the viewport
+    user_prompt = st.chat_input("Ask a pregnancy question or enter vitals (e.g., BP 120/78, Sugar 5.5, Age 29)...")
+    if user_prompt and user_prompt.strip():
+        with st.spinner("Reviewing clinical guidance..."):
+            _process_user_prompt(user_prompt.strip())
+        st.rerun()
+
+
+# ---------------------------------------------------------
+# View 2: Direct Physiological Risk Calculator
+# ---------------------------------------------------------
+def render_calculator_view() -> None:
+    st.markdown(
+        f'<div class="page-header-card">'
+        f'<div class="page-header-icon">{icon_stethoscope(22, "#C85A82")}</div>'
+        f'<div><h2>Direct Physiological Risk Calculator</h2>'
+        f'<p>Enter maternal vitals and relevant pregnancy history for a color-coded screening summary aligned with ACOG & WHO thresholds.</p>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    calc_col1, calc_col2 = st.columns(2, gap="large")
+
+    with calc_col1:
+        st.markdown("#### Primary Vitals")
+        calc_age = st.slider("Maternal Age (Years)", min_value=15, max_value=55, value=29, step=1)
+        calc_sys = st.slider("Systolic Blood Pressure (mmHg)", min_value=70, max_value=200, value=118, step=1)
+        calc_dia = st.slider("Diastolic Blood Pressure (mmHg)", min_value=40, max_value=130, value=76, step=1)
+        calc_bs = st.slider("Blood Glucose / Sugar (mmol/L)", min_value=3.0, max_value=20.0, value=5.8, step=0.1)
+
+    with calc_col2:
+        st.markdown("#### Additional Measurements & History")
+        calc_hr = st.slider("Resting Heart Rate (bpm)", min_value=50, max_value=140, value=76, step=1)
+        calc_temp = st.slider("Body Temperature (°F)", min_value=96.0, max_value=104.0, value=98.6, step=0.1)
+        calc_bmi = st.slider("Body Mass Index (BMI)", min_value=16.0, max_value=48.0, value=24.5, step=0.1)
+
+        st.markdown("#### Relevant Clinical History")
+        c_prev = st.checkbox("Previous pregnancy complications", value=False)
+        c_p_diab = st.checkbox("Pre-existing diabetes", value=False)
+        c_g_diab = st.checkbox("Current gestational diabetes", value=False)
+
+    st.write("")
+    if st.button("Evaluate Maternal Vitals", type="primary", use_container_width=True, key="calc_submit"):
+        payload = build_vitals_payload(
+            age=calc_age,
+            sys_bp=calc_sys,
+            dia_bp=calc_dia,
+            bs_val=calc_bs,
+            hr_val=calc_hr,
+            temp_val=calc_temp,
+            bmi_val=calc_bmi,
+            prev_comp=c_prev,
+            pre_diab=c_p_diab,
+            gest_diab=c_g_diab,
+        )
+
+        with st.spinner("Evaluating physiological profile..."):
+            try:
+                api_res = call_predict_api(payload)
+                structured, _ = build_vitals_response(
+                    payload,
+                    api_res,
+                    provided_fields=["Blood Pressure", "Blood Glucose", "Maternal Age", "Heart Rate", "Body Temperature", "BMI"],
+                    assumed_defaults=[],
+                )
+                st.write("")
+                render_structured_card(structured)
+            except Exception:
+                st.warning(
+                    "The physiological screening service is temporarily unreachable. "
+                    "Please check your readings against the Clinical Vitals Reference in the sidebar or contact your obstetrician or midwife."
+                )
+
+    st.markdown(
+        '<div class="subtle-disclaimer">'
+        'Screening results highlight potential risk patterns based on physiological inputs and do not replace an in-person clinical examination or diagnosis.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
+# ---------------------------------------------------------
+# View 3: Clinical Knowledge Base
+# ---------------------------------------------------------
+def render_knowledge_base_view() -> None:
+    st.markdown(
+        f'<div class="page-header-card">'
+        f'<div class="page-header-icon">{icon_book(22, "#7C5CBF")}</div>'
+        f'<div><h2>Clinical Knowledge Base</h2>'
+        f'<p>Search and explore verified maternal and family health guidance grounded in WHO and ACOG clinical publications.</p>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    search_query = st.text_input(
+        "Search pregnancy topics",
+        placeholder="e.g., preeclampsia, gestational diabetes, iron, kick counts, caffeine, nutrition...",
+        label_visibility="collapsed",
+    )
+
+    if search_query and search_query.strip():
+        with st.spinner("Searching verified WHO & ACOG guidelines..."):
+            res = retrieve_clinical_guidance(search_query.strip())
+            structured, _ = build_guideline_response(res)
+            render_structured_card(structured)
+        st.divider()
+
+    guidelines = list_all_guidelines()
+    topics = ["All Topics"] + sorted({g.get("topic", "General") for g in guidelines})
+    selected_topic = st.selectbox("Filter by clinical category", topics)
+
+    filtered = (
+        guidelines
+        if selected_topic == "All Topics"
+        else [g for g in guidelines if g.get("topic") == selected_topic]
+    )
+
+    for item in filtered:
+        priority = item.get("priority_level", "normal")
+        badge_cls, badge_label, badge_icon = _priority_meta(priority)
+        subtopic = item.get("subtopic", item.get("topic", "Guideline"))
+        stage = item.get("pregnancy_stage", "All Trimesters")
+
+        with st.expander(f"{subtopic}  ·  {stage}", expanded=False):
+            structured, _ = build_guideline_response({**item, "status": "success"})
+            render_structured_card(structured)
+
+
+# ---------------------------------------------------------
+# View 4: Emergency Guidance
+# ---------------------------------------------------------
+def render_emergency_guidance_view() -> None:
+    st.markdown(
+        f'<div class="page-header-card" style="background:linear-gradient(135deg,#FFF5F5 0%,#FEF2F2 100%);border-color:#FECACA;">'
+        f'<div class="page-header-icon" style="background-color:#FEE2E2;">{icon_shield_alert(22, "#DC2626")}</div>'
+        f'<div><h2 style="color:#991B1B !important;">Emergency Maternal Guidance</h2>'
+        f'<p style="color:#7F1D1D;">If you or someone with you is experiencing any of the warning signs below, contact your maternity triage unit, obstetrician, or local emergency services immediately. Do not wait for a routine appointment.</p>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    red_flags = [
+        (
+            "Severe High Blood Pressure (>= 160/110 mmHg)",
+            "May signal severe gestational hypertension, severe preeclampsia, or risk of stroke/eclampsia.",
+            "Go directly to an emergency department or labor & delivery triage unit immediately for urgent blood pressure management and fetal monitoring.",
+        ),
+        (
+            "Severe Unrelenting Headache or Vision Changes",
+            "Persistent headache, blurry vision, seeing spots, flashing lights, or light sensitivity can be neurological warning signs of preeclampsia.",
+            "Seek immediate obstetric evaluation even if you do not have a blood pressure cuff at home.",
+        ),
+        (
+            "Heavy or Bright Red Vaginal Bleeding / Fluid Leakage",
+            "May indicate placental abruption, placenta previa, preterm rupture of membranes, or early pregnancy complications.",
+            "Use a clean pad (never a tampon), avoid strenuous activity, and go to maternity emergency triage right away.",
+        ),
+        (
+            "Noticeable Decrease or Absence of Fetal Movement (>= 28 Weeks)",
+            "Fewer than 10 movements in 2 hours or a sudden change from your baby's normal pattern warrants prompt fetal well-being assessment.",
+            "Contact your labor & delivery unit immediately for fetal heart rate monitoring (Non-Stress Test).",
+        ),
+        (
+            "Severe Upper Right Abdominal Pain, Chest Pain, or Trouble Breathing",
+            "Can be associated with HELLP syndrome (liver involvement), severe preeclampsia, or blood clots.",
+            "Call emergency services or go to the nearest emergency hospital immediately.",
+        ),
+        (
+            "Seizure, Fainting, High Fever (>= 100.4°F / 38°C), or Thoughts of Self-Harm",
+            "Requires immediate medical or crisis intervention to protect maternal and fetal safety.",
+            "Call local emergency services immediately and inform responders that you are pregnant or recently postpartum.",
+        ),
+    ]
+
+    for title, why, action in red_flags:
+        st.markdown(
+            f'<div class="emergency-triage-card">'
+            f'<h4>{html.escape(title)}</h4>'
+            f'<p><strong>Why it matters:</strong> {html.escape(why)}</p>'
+            f'<p style="margin-bottom:0;"><strong>Recommended Action:</strong> {html.escape(action)}</p>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        '<div class="subtle-disclaimer">'
+        'Aligned with ACOG Urgent Maternal Warning Signs and WHO Emergency Obstetric Care Guidance. Always trust your instincts—when in doubt, call your care team.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
+# ---------------------------------------------------------
+# View 5: Clinical Vitals Reference
+# ---------------------------------------------------------
+def render_vitals_reference_view() -> None:
+    st.markdown(
+        f'<div class="page-header-card">'
+        f'<div class="page-header-icon">{icon_heart_pulse(22, "#C85A82")}</div>'
+        f'<div><h2>Clinical Vitals Reference (WHO & ACOG)</h2>'
+        f'<p>Understand standard maternal physiological reference ranges using our three-level priority guide: Normal (Green), Medium (Amber), and High (Red).</p>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    col1, col2 = st.columns(2, gap="medium")
+
+    with col1:
+        st.markdown(
+            '<div class="ref-card">'
+            '<h4>Blood Pressure (mmHg)</h4>'
+            '<div class="ref-row"><span><strong>Below 120 / 80</strong></span><span class="priority-badge badge-normal">Normal</span></div>'
+            '<div class="ref-row"><span><strong>120–139 / 80–89</strong> (Elevated)</span><span class="priority-badge badge-medium">Medium</span></div>'
+            '<div class="ref-row"><span><strong>>= 140 / >= 90</strong> (Hypertension)</span><span class="priority-badge badge-high">High</span></div>'
+            '<div class="ref-row"><span><strong>>= 160 / >= 110</strong> (Severe Emergency)</span><span class="priority-badge badge-high">High · Urgent</span></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(
+            '<div class="ref-card">'
+            '<h4>Resting Maternal Heart Rate</h4>'
+            '<div class="ref-row"><span><strong>70–100 bpm</strong> (Expected pregnancy range)</span><span class="priority-badge badge-normal">Normal</span></div>'
+            '<div class="ref-row"><span><strong>101–119 bpm</strong> (Mildly elevated)</span><span class="priority-badge badge-medium">Medium</span></div>'
+            '<div class="ref-row"><span><strong>>= 120 bpm</strong> or with dizziness/chest pain</span><span class="priority-badge badge-high">High</span></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+    with col2:
+        st.markdown(
+            '<div class="ref-card">'
+            '<h4>Blood Glucose (mmol/L)</h4>'
+            '<div class="ref-row"><span><strong>Fasting &lt; 5.3</strong> · 1-hr post-meal &lt; 7.8</span><span class="priority-badge badge-normal">Normal</span></div>'
+            '<div class="ref-row"><span><strong>7.0 – 7.7 mmol/L</strong> (Borderline)</span><span class="priority-badge badge-medium">Medium</span></div>'
+            '<div class="ref-row"><span><strong>>= 7.8 mmol/L</strong> (Elevated / GDM alert)</span><span class="priority-badge badge-high">High</span></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(
+            '<div class="ref-card">'
+            '<h4>Body Temperature & Fetal Movement</h4>'
+            '<div class="ref-row"><span><strong>Temp 97.0°F – 99.5°F</strong> (36.1°C – 37.5°C)</span><span class="priority-badge badge-normal">Normal</span></div>'
+            '<div class="ref-row"><span><strong>Temp >= 100.4°F</strong> (38.0°C Fever)</span><span class="priority-badge badge-high">High</span></div>'
+            '<div class="ref-row"><span><strong>Kick Counts (>= 28 wks):</strong> >= 10 in 2 hrs</span><span class="priority-badge badge-normal">Normal</span></div>'
+            '<div class="ref-row"><span><strong>Decreased / Absent Kicks</strong></span><span class="priority-badge badge-high">High · Urgent</span></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        '<div class="subtle-disclaimer">'
+        'Reference thresholds summarize general ACOG and WHO clinical guidance. Individual target ranges may differ based on your personal health history—always confirm your personal targets with your clinician.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
