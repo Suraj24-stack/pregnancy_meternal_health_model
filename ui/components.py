@@ -31,6 +31,9 @@ from ui.icons import (
     brand_logo,
     icon_alert_octagon,
     icon_alert_triangle,
+    icon_arrow_right,
+    icon_bleeding_alert,
+    icon_blood_pressure,
     icon_book,
     icon_breastfeeding,
     icon_check_circle,
@@ -40,13 +43,16 @@ from ui.icons import (
     icon_info,
     icon_labor_delivery,
     icon_maternal_user_avatar,
+    icon_neuro_vision,
     icon_nutrition,
     icon_postpartum,
     icon_pregnancy_ai_avatar,
     icon_pregnancy_care,
+    icon_respiratory_pain,
     icon_search,
     icon_shield_alert,
     icon_stethoscope,
+    icon_urgent_crisis,
 )
 
 NAV_ITEMS = [
@@ -1235,65 +1241,151 @@ def render_knowledge_base_view() -> None:
 # ---------------------------------------------------------
 # View 4: Emergency Guidance
 # ---------------------------------------------------------
-def render_emergency_guidance_view() -> None:
-    st.markdown(
-        f'<div class="page-header-card" style="background:linear-gradient(135deg,#FFF5F5 0%,#FEF2F2 100%);border-color:#FECACA;">'
-        f'<div class="page-header-icon" style="background-color:#FEE2E2;">{icon_shield_alert(22, "#DC2626")}</div>'
-        f'<div><h2 style="color:#991B1B !important;">Emergency Maternal Guidance</h2>'
-        f'<p style="color:#7F1D1D;">If you or someone with you is experiencing any of the warning signs below, contact your maternity triage unit, obstetrician, or local emergency services immediately. Do not wait for a routine appointment.</p>'
-        f'</div></div>',
-        unsafe_allow_html=True,
+EMERGENCY_BANNER_MESSAGE = (
+    "If you or someone with you is experiencing any of the warning signs below, "
+    "contact your maternity triage unit, obstetrician, or local emergency services immediately. "
+    "Do not wait for a routine appointment."
+)
+
+EMERGENCY_DISCLAIMER_TEXT = (
+    "Aligned with ACOG Urgent Maternal Warning Signs and WHO Emergency Obstetric Care Guidance. "
+    "Always trust your instincts—when in doubt, call your care team."
+)
+
+EMERGENCY_WARNING_SIGNS: tuple[dict[str, str], ...] = (
+    {
+        "id": "severe-high-bp",
+        "icon_key": "blood_pressure",
+        "urgency_label": "Emergency Triage",
+        "title": "Severe High Blood Pressure (>= 160/110 mmHg)",
+        "why": "May signal severe gestational hypertension, severe preeclampsia, or risk of stroke/eclampsia.",
+        "action": "Go directly to an emergency department or labor & delivery triage unit immediately for urgent blood pressure management and fetal monitoring.",
+    },
+    {
+        "id": "headache-vision",
+        "icon_key": "neuro_vision",
+        "urgency_label": "Urgent Evaluation",
+        "title": "Severe Unrelenting Headache or Vision Changes",
+        "why": "Persistent headache, blurry vision, seeing spots, flashing lights, or light sensitivity can be neurological warning signs of preeclampsia.",
+        "action": "Seek immediate obstetric evaluation even if you do not have a blood pressure cuff at home.",
+    },
+    {
+        "id": "bleeding-fluid",
+        "icon_key": "bleeding_alert",
+        "urgency_label": "Emergency Triage",
+        "title": "Heavy or Bright Red Vaginal Bleeding / Fluid Leakage",
+        "why": "May indicate placental abruption, placenta previa, preterm rupture of membranes, or early pregnancy complications.",
+        "action": "Use a clean pad (never a tampon), avoid strenuous activity, and go to maternity emergency triage right away.",
+    },
+    {
+        "id": "fetal-movement",
+        "icon_key": "fetal_health",
+        "urgency_label": "Prompt Monitoring",
+        "title": "Noticeable Decrease or Absence of Fetal Movement (>= 28 Weeks)",
+        "why": "Fewer than 10 movements in 2 hours or a sudden change from your baby's normal pattern warrants prompt fetal well-being assessment.",
+        "action": "Contact your labor & delivery unit immediately for fetal heart rate monitoring (Non-Stress Test).",
+    },
+    {
+        "id": "abdominal-chest-breathing",
+        "icon_key": "respiratory_pain",
+        "urgency_label": "Call Emergency",
+        "title": "Severe Upper Right Abdominal Pain, Chest Pain, or Trouble Breathing",
+        "why": "Can be associated with HELLP syndrome (liver involvement), severe preeclampsia, or blood clots.",
+        "action": "Call emergency services or go to the nearest emergency hospital immediately.",
+    },
+    {
+        "id": "seizure-fever-crisis",
+        "icon_key": "urgent_crisis",
+        "urgency_label": "Call Emergency",
+        "title": "Seizure, Fainting, High Fever (>= 100.4°F / 38°C), or Thoughts of Self-Harm",
+        "why": "Requires immediate medical or crisis intervention to protect maternal and fetal safety.",
+        "action": "Call local emergency services immediately and inform responders that you are pregnant or recently postpartum.",
+    },
+)
+
+
+def get_emergency_warning_icon(icon_key: str, size: int = 20) -> str:
+    """Return the themed inline SVG icon for an emergency maternal warning card."""
+    icon_map = {
+        "blood_pressure": lambda: icon_blood_pressure(size, "#A63D65"),
+        "neuro_vision": lambda: icon_neuro_vision(size, "#A63D65"),
+        "bleeding_alert": lambda: icon_bleeding_alert(size, "#A63D65"),
+        "fetal_health": lambda: icon_fetal_health(size, "#A63D65"),
+        "respiratory_pain": lambda: icon_respiratory_pain(size, "#A63D65"),
+        "urgent_crisis": lambda: icon_urgent_crisis(size, "#A63D65"),
+    }
+    factory = icon_map.get(icon_key, lambda: icon_shield_alert(size, "#A63D65"))
+    return factory()
+
+
+def build_emergency_guidance_html() -> str:
+    """Build the complete, immediately visible HTML layout for the Emergency Maternal Guidance view."""
+    header_html = (
+        '<div class="emg-header">'
+        '<div class="emg-header-left">'
+        f'<div class="emg-header-icon">{icon_shield_alert(22, "#C85A82")}</div>'
+        '<div class="emg-header-text">'
+        '<h2>Emergency Maternal Guidance</h2>'
+        '<p>Recognize urgent pregnancy and postpartum warning signs quickly and take immediate action.</p>'
+        '</div>'
+        '</div>'
+        f'<span class="emg-count-pill">{len(EMERGENCY_WARNING_SIGNS)} Urgent Warning Signs</span>'
+        '</div>'
     )
 
-    red_flags = [
-        (
-            "Severe High Blood Pressure (>= 160/110 mmHg)",
-            "May signal severe gestational hypertension, severe preeclampsia, or risk of stroke/eclampsia.",
-            "Go directly to an emergency department or labor & delivery triage unit immediately for urgent blood pressure management and fetal monitoring.",
-        ),
-        (
-            "Severe Unrelenting Headache or Vision Changes",
-            "Persistent headache, blurry vision, seeing spots, flashing lights, or light sensitivity can be neurological warning signs of preeclampsia.",
-            "Seek immediate obstetric evaluation even if you do not have a blood pressure cuff at home.",
-        ),
-        (
-            "Heavy or Bright Red Vaginal Bleeding / Fluid Leakage",
-            "May indicate placental abruption, placenta previa, preterm rupture of membranes, or early pregnancy complications.",
-            "Use a clean pad (never a tampon), avoid strenuous activity, and go to maternity emergency triage right away.",
-        ),
-        (
-            "Noticeable Decrease or Absence of Fetal Movement (>= 28 Weeks)",
-            "Fewer than 10 movements in 2 hours or a sudden change from your baby's normal pattern warrants prompt fetal well-being assessment.",
-            "Contact your labor & delivery unit immediately for fetal heart rate monitoring (Non-Stress Test).",
-        ),
-        (
-            "Severe Upper Right Abdominal Pain, Chest Pain, or Trouble Breathing",
-            "Can be associated with HELLP syndrome (liver involvement), severe preeclampsia, or blood clots.",
-            "Call emergency services or go to the nearest emergency hospital immediately.",
-        ),
-        (
-            "Seizure, Fainting, High Fever (>= 100.4°F / 38°C), or Thoughts of Self-Harm",
-            "Requires immediate medical or crisis intervention to protect maternal and fetal safety.",
-            "Call local emergency services immediately and inform responders that you are pregnant or recently postpartum.",
-        ),
-    ]
+    banner_html = (
+        '<section class="emg-alert-banner" role="alert" aria-label="Immediate maternal emergency instructions">'
+        f'<div class="emg-alert-icon">{icon_alert_octagon(22, "#DC2626")}</div>'
+        '<div class="emg-alert-body">'
+        '<div class="emg-alert-kicker">Immediate Care Required</div>'
+        f'<p class="emg-alert-text">{html.escape(EMERGENCY_BANNER_MESSAGE)}</p>'
+        '<div class="emg-alert-cues">'
+        '<span class="emg-cue-chip">Contact Maternity Triage / L&amp;D</span>'
+        '<span class="emg-cue-chip">Call Local Emergency Services</span>'
+        '<span class="emg-cue-chip">Mention Pregnancy or Postpartum Status</span>'
+        '</div>'
+        '</div>'
+        '</section>'
+    )
 
-    for title, why, action in red_flags:
-        st.markdown(
-            f'<div class="emergency-triage-card">'
-            f'<h4>{html.escape(title)}</h4>'
-            f'<p><strong>Why it matters:</strong> {html.escape(why)}</p>'
-            f'<p style="margin-bottom:0;"><strong>Recommended Action:</strong> {html.escape(action)}</p>'
-            f'</div>',
-            unsafe_allow_html=True,
+    cards_html_parts: list[str] = []
+    for item in EMERGENCY_WARNING_SIGNS:
+        svg_icon = get_emergency_warning_icon(item["icon_key"], size=20)
+        arrow_svg = icon_arrow_right(13, "#B91C1C")
+        cards_html_parts.append(
+            f'<article class="emg-card" id="{html.escape(item["id"])}">'
+            '<div class="emg-card-body">'
+            '<div class="emg-card-top">'
+            f'<span class="emg-card-icon">{svg_icon}</span>'
+            f'<span class="emg-urgency-pill">{html.escape(item["urgency_label"])}</span>'
+            '</div>'
+            f'<h3 class="emg-card-title">{html.escape(item["title"])}</h3>'
+            '<div class="emg-card-why">'
+            '<span class="emg-why-label">Why it matters</span>'
+            f'<p class="emg-why-text">{html.escape(item["why"])}</p>'
+            '</div>'
+            '</div>'
+            '<div class="emg-action-box">'
+            f'<div class="emg-action-label">{arrow_svg}<span>Recommended Action</span></div>'
+            f'<p class="emg-action-text">{html.escape(item["action"])}</p>'
+            '</div>'
+            '</article>'
         )
 
-    st.markdown(
-        '<div class="subtle-disclaimer">'
-        'Aligned with ACOG Urgent Maternal Warning Signs and WHO Emergency Obstetric Care Guidance. Always trust your instincts—when in doubt, call your care team.'
-        '</div>',
-        unsafe_allow_html=True,
+    grid_html = f'<div class="emg-grid">{"".join(cards_html_parts)}</div>'
+
+    disclaimer_html = (
+        '<div class="emg-disclaimer">'
+        f'{html.escape(EMERGENCY_DISCLAIMER_TEXT)}'
+        '</div>'
     )
+
+    return f"{header_html}{banner_html}{grid_html}{disclaimer_html}"
+
+
+def render_emergency_guidance_view() -> None:
+    with st.container(key="emg_page"):
+        st.markdown(build_emergency_guidance_html(), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------

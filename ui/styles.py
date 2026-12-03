@@ -1652,6 +1652,294 @@ footer { visibility: hidden; }
         min-height: auto;
     }
 }
+
+/* =========================================================
+   Emergency Maternal Guidance Redesign (Scoped)
+   ========================================================= */
+.st-key-emg_page .emg-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 2px 0 16px 0;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.st-key-emg_page .emg-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.st-key-emg_page .emg-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.st-key-emg_page .emg-header-text h2 {
+    font-size: 1.38rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 3px 0 !important;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.st-key-emg_page .emg-header-text p {
+    font-size: 0.89rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.48;
+}
+
+.st-key-emg_page .emg-count-pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-rose-dark);
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    border-radius: 999px;
+    padding: 5px 12px;
+    white-space: nowrap;
+}
+
+/* Prominent Top Emergency Alert Banner */
+.st-key-emg_page .emg-alert-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: linear-gradient(135deg, #FEF2F2 0%, #FFF7F7 100%);
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.06);
+}
+
+.st-key-emg_page .emg-alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: #FEE2E2;
+    border: 1px solid #FECACA;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.st-key-emg_page .emg-alert-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.st-key-emg_page .emg-alert-kicker {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #B91C1C;
+    margin: 0 0 5px 0;
+}
+
+.st-key-emg_page .emg-alert-text {
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: #7F1D1D;
+    line-height: 1.55;
+    margin: 0 0 12px 0;
+}
+
+.st-key-emg_page .emg-alert-cues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.st-key-emg_page .emg-cue-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #991B1B;
+    background-color: #FFFFFF;
+    border: 1px solid #FECACA;
+    border-radius: 999px;
+    padding: 4px 11px;
+    line-height: 1.3;
+}
+
+/* 2-Column Emergency Guidance Card Grid */
+.st-key-emg_page .emg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.st-key-emg_page .emg-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.st-key-emg_page .emg-card:hover {
+    border-color: #E5B9CA;
+    box-shadow: 0 6px 18px rgba(200, 90, 130, 0.08);
+}
+
+.st-key-emg_page .emg-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.st-key-emg_page .emg-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.st-key-emg_page .emg-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.st-key-emg_page .emg-urgency-pill {
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-rose-dark);
+    background-color: #FDF2F6;
+    border: 1px solid #F3D1DF;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.st-key-emg_page .emg-card-title {
+    font-size: 0.99rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    line-height: 1.38;
+    margin: 2px 0 0 0 !important;
+    letter-spacing: -0.01em;
+}
+
+.st-key-emg_page .emg-card-why {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.st-key-emg_page .emg-why-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.st-key-emg_page .emg-why-text {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+}
+
+/* Prominently Highlighted Recommended Action Box */
+.st-key-emg_page .emg-action-box {
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-left: 3.5px solid #DC2626;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: auto;
+}
+
+.st-key-emg_page .emg-action-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #B91C1C;
+    margin-bottom: 5px;
+}
+
+.st-key-emg_page .emg-action-text {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #7F1D1D;
+    line-height: 1.52;
+    margin: 0;
+}
+
+/* Clinical Attribution Footer */
+.st-key-emg_page .emg-disclaimer {
+    font-size: 0.80rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 20px;
+    padding: 12px 16px;
+    background-color: #FAF6F8;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    line-height: 1.5;
+}
+
+/* Emergency Guidance Responsive Breakpoint */
+@media (max-width: 768px) {
+    .st-key-emg_page .emg-header {
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+    }
+    .st-key-emg_page .emg-header-text h2 {
+        font-size: 1.2rem !important;
+    }
+    .st-key-emg_page .emg-alert-banner {
+        flex-direction: column;
+        padding: 15px 16px;
+        gap: 10px;
+    }
+    .st-key-emg_page .emg-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .st-key-emg_page .emg-card {
+        padding: 15px 16px;
+    }
+}
 </style>
         """,
         unsafe_allow_html=True,

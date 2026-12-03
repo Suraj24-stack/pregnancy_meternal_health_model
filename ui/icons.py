@@ -223,3 +223,69 @@ def icon_search(size: int = 16, color: str = "#64748B") -> str:
         size=size,
         color=color,
     )
+
+
+def icon_blood_pressure(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean blood pressure / cardiovascular pulse gauge icon."""
+    return _svg(
+        '<path d="M12 21a9 9 0 1 1 9-9"/>'
+        '<path d="M12 7v5l3 2"/>'
+        '<path d="M16 19h6"/>'
+        '<path d="M19 16v6"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_neuro_vision(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean eye / neurological vision warning icon."""
+    return _svg(
+        '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>'
+        '<circle cx="12" cy="12" r="3"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_bleeding_alert(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean clinical droplet alert icon for bleeding or fluid leakage."""
+    return _svg(
+        '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
+        '<path d="M12 10v4"/>'
+        '<path d="M12 17h.01"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_respiratory_pain(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean respiratory / chest & abdominal discomfort icon."""
+    return _svg(
+        '<path d="M12 3v9"/>'
+        '<path d="M12 9c-1.5 0-3 .8-4.2 2.2C6.4 12.8 5.5 15.2 5.5 18a2.5 2.5 0 0 0 2.5 2.5h1.5a1.5 1.5 0 0 0 1.5-1.5v-5.5"/>'
+        '<path d="M12 9c1.5 0 3 .8 4.2 2.2 1.4 1.6 2.3 4 2.3 6.8a2.5 2.5 0 0 1-2.5 2.5h-1.5a1.5 1.5 0 0 1-1.5-1.5v-5.5"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_urgent_crisis(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean medical emergency cross inside rounded shield/frame for crisis or high fever."""
+    return _svg(
+        '<rect x="3" y="3" width="18" height="18" rx="4"/>'
+        '<path d="M12 8v8"/>'
+        '<path d="M8 12h8"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_arrow_right(size: int = 14, color: str = "#B91C1C") -> str:
+    """Compact directional arrow for recommended action callouts."""
+    return _svg(
+        '<path d="M5 12h14"/>'
+        '<path d="m13 6 6 6-6 6"/>',
+        size=size,
+        color=color,
+        stroke_width=2.2,
+    )
