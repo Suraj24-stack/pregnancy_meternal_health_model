@@ -8,6 +8,7 @@ __pycache__/
 
 # Virtual Environments
 venv/
+venv_new/
 env/
 ENV/
 .env
