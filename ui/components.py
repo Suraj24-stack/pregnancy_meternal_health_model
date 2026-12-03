@@ -63,32 +63,51 @@ NAV_ITEMS = [
     ("vitals_ref", "Clinical Vitals Reference"),
 ]
 
+CHAT_WELCOME_HEADING = "How can I support your pregnancy journey today?"
+CHAT_WELCOME_SUBTITLE = "Ask a pregnancy question or share your vitals for calm, evidence-based guidance."
+CHAT_DISCLAIMER_TEXT = (
+    "Educational & clinical decision-support guidance only. "
+    "Always confirm medical assessments and care decisions with your obstetrician, midwife, or healthcare provider."
+)
+
 SUGGESTED_QUESTIONS = [
     (
-        "Check High Vitals: BP 145/95, Sugar 9.2",
+        "Check Vitals (BP & Blood Sugar)",
         "Please evaluate these pregnancy vitals: BP 145/95, Sugar 9.2, Age 33.",
+        ":material/monitor_heart:",
     ),
     (
-        "Check Normal Vitals: BP 115/75, Sugar 5.4",
-        "Please evaluate these pregnancy vitals: BP 115/75, Sugar 5.4, Age 28.",
-    ),
-    (
-        "Early Warning Signs of Preeclampsia",
+        "Early Signs of Preeclampsia",
         "What are the early warning signs of preeclampsia?",
+        ":material/health_and_safety:",
     ),
     (
-        "2nd Trimester Nutrition & Hydration",
+        "Pregnancy Nutrition & Hydration",
         "What are the recommended nutrition and hydration guidelines for the 2nd trimester?",
+        ":material/nutrition:",
     ),
     (
         "How to Track Fetal Kick Counts",
         "How should I track fetal movement and kick counts in the third trimester?",
-    ),
-    (
-        "Safe Caffeine & Foods to Avoid",
-        "How much coffee can I drink during pregnancy and what foods should I avoid?",
+        ":material/favorite:",
     ),
 ]
+
+
+def build_chat_welcome_html() -> str:
+    """Build the calm, minimal welcome header for a new chat conversation."""
+    return (
+        '<div class="chat-welcome">'
+        f'<div class="chat-welcome-icon">{brand_logo(48)}</div>'
+        f'<h1>{html.escape(CHAT_WELCOME_HEADING)}</h1>'
+        f'<p>{html.escape(CHAT_WELCOME_SUBTITLE)}</p>'
+        '</div>'
+    )
+
+
+def build_chat_disclaimer_html() -> str:
+    """Build the borderless, subtle clinical disclaimer rendered below the chat input."""
+    return f'<div class="chat-bottom-disclaimer">{html.escape(CHAT_DISCLAIMER_TEXT)}</div>'
 
 
 def _priority_meta(priority: str) -> tuple[str, str, str]:
@@ -447,37 +466,27 @@ def render_chat_view() -> None:
     session = get_active_session()
     messages = session["messages"]
 
-    # Welcoming, uncluttered header when starting a fresh conversation
+    # Calm, uncluttered welcome view when starting a fresh conversation
     if not messages:
-        st.markdown(
-            f'<div class="welcome-hero">'
-            f'<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
-            f'{brand_logo(42)}'
-            f'<h1>Maternal & Family Health AI Assistant</h1>'
-            f'</div>'
-            f'<p>Calm, evidence-based pregnancy support grounded in <strong>WHO and ACOG</strong> clinical guidelines. '
-            f'Ask a pregnancy question or share vitals (such as blood pressure and blood sugar) for a clear, color-coded screening summary.</p>'
-            f'<div class="welcome-badges">'
-            f'<span class="soft-pill">WHO · ACOG · CDC · NHS · UNICEF</span>'
-            f'<span class="soft-pill">5-Tier Triage: Normal · Low · Moderate · High · Emergency</span>'
-            f'<span class="soft-pill">Educational Support — Not a Diagnosis</span>'
-            f'</div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown('<div class="suggested-label">Suggested pregnancy questions & quick vitals checks</div>', unsafe_allow_html=True)
-        for row_idx in range(0, len(SUGGESTED_QUESTIONS), 2):
-            cols = st.columns(2)
-            for col_idx in range(2):
-                item_idx = row_idx + col_idx
-                if item_idx < len(SUGGESTED_QUESTIONS):
-                    label, prompt_text = SUGGESTED_QUESTIONS[item_idx]
-                    with cols[col_idx]:
-                        if st.button(label, key=f"suggest_{item_idx}", use_container_width=True):
-                            with st.spinner("Reviewing clinical guidance..."):
-                                _process_user_prompt(prompt_text)
-                            st.rerun()
+        with st.container(key="chat_home"):
+            st.markdown(build_chat_welcome_html(), unsafe_allow_html=True)
+            with st.container(key="chat_home_suggestions"):
+                for row_idx in range(0, len(SUGGESTED_QUESTIONS), 2):
+                    cols = st.columns(2, gap="small")
+                    for col_idx in range(2):
+                        item_idx = row_idx + col_idx
+                        if item_idx < len(SUGGESTED_QUESTIONS):
+                            label, prompt_text, icon_name = SUGGESTED_QUESTIONS[item_idx]
+                            with cols[col_idx]:
+                                if st.button(
+                                    label,
+                                    icon=icon_name,
+                                    key=f"suggest_{item_idx}",
+                                    use_container_width=True,
+                                ):
+                                    with st.spinner("Reviewing clinical guidance..."):
+                                        _process_user_prompt(prompt_text)
+                                    st.rerun()
     else:
         # Compact header during active conversation
         st.markdown(
@@ -528,15 +537,12 @@ def render_chat_view() -> None:
             unsafe_allow_html=True,
         )
 
-    st.markdown(
-        '<div class="subtle-disclaimer">'
-        'Educational & clinical decision-support guidance only. Always confirm medical assessments and care decisions with your obstetrician, midwife, or healthcare provider.'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
     # Root-level chat input -> stays genuinely fixed at the bottom of the viewport
     user_prompt = st.chat_input("Ask a pregnancy question or enter vitals (e.g., BP 120/78, Sugar 5.5, Age 29)...")
+    bottom_container = st.bottom if hasattr(st, "bottom") else st._bottom
+    with bottom_container:
+        st.markdown(build_chat_disclaimer_html(), unsafe_allow_html=True)
+
     if user_prompt and user_prompt.strip():
         with st.spinner("Reviewing clinical guidance..."):
             _process_user_prompt(user_prompt.strip())
