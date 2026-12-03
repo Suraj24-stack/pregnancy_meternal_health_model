@@ -30,6 +30,8 @@ from ui.icons import (
     icon_external_link,
     icon_heart_pulse,
     icon_info,
+    icon_maternal_user_avatar,
+    icon_pregnancy_ai_avatar,
     icon_shield_alert,
     icon_stethoscope,
 )
@@ -79,34 +81,35 @@ def _priority_meta(priority: str) -> tuple[str, str, str]:
     return "badge-normal", "Normal", icon_check_circle(15, "#166534")
 
 
-def render_structured_card(data: dict) -> None:
-    """Render a structured clinical card with color-coded Normal/Medium/High priority."""
+def _escape_html_lines(text: str) -> str:
+    """Escape HTML special characters and convert line breaks to <br>."""
+    return html.escape(text.replace("\r\n", "\n")).replace("\n", "<br>")
+
+
+def build_structured_card_html(data: dict) -> str:
+    """Build structured clinical card HTML with color-coded Normal/Medium/High priority."""
     kind = data.get("kind", "guideline")
 
     if kind == "greeting":
-        st.markdown(
+        return (
             f'<div class="clinical-card clinical-card-normal">'
-            f'<p class="clinical-body" style="margin-bottom:0;">{html.escape(data.get("message", ""))}</p>'
-            f'</div>',
-            unsafe_allow_html=True,
+            f'<p class="clinical-body" style="margin-bottom:0;">{_escape_html_lines(data.get("message", ""))}</p>'
+            f'</div>'
         )
-        return
 
     if kind == "introduction":
         caps_html = "".join(
-            f'<li><strong>{html.escape(c.get("title", ""))}:</strong> {html.escape(c.get("desc", ""))}</li>'
+            f'<li><strong>{html.escape(c.get("title", ""))}:</strong> {_escape_html_lines(c.get("desc", ""))}</li>'
             for c in data.get("capabilities", [])
         )
-        st.markdown(
+        return (
             f'<div class="clinical-card clinical-card-normal">'
             f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>'
-            f'<p class="clinical-body">{html.escape(data.get("intro", "").replace("**", ""))}</p>'
+            f'<p class="clinical-body">{_escape_html_lines(data.get("intro", "").replace("**", ""))}</p>'
             f'<div class="clinical-section-title">How I Can Support You</div>'
             f'<ul class="clinical-list">{caps_html}</ul>'
-            f'</div>',
-            unsafe_allow_html=True,
+            f'</div>'
         )
-        return
 
     priority = data.get("priority", "normal")
     badge_cls, badge_label, badge_icon = _priority_meta(priority)
@@ -121,7 +124,7 @@ def render_structured_card(data: dict) -> None:
             f'{icon_shield_alert(22, "#DC2626")}'
             f'<div>'
             f'<div class="emergency-banner-title">Urgent Maternal Care Alert</div>'
-            f'<p class="emergency-banner-text">{html.escape(data["emergency_message"])}</p>'
+            f'<p class="emergency-banner-text">{_escape_html_lines(data["emergency_message"])}</p>'
             f'</div></div>'
         )
 
@@ -140,11 +143,11 @@ def render_structured_card(data: dict) -> None:
 
     # Title & summary
     parts.append(f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>')
-    summary_clean = html.escape(data.get("summary", "").replace("**", ""))
+    summary_clean = _escape_html_lines(data.get("summary", "").replace("**", ""))
     parts.append(f'<p class="clinical-body">{summary_clean}</p>')
 
     if data.get("detail"):
-        parts.append(f'<p class="clinical-body">{html.escape(data["detail"])}</p>')
+        parts.append(f'<p class="clinical-body">{_escape_html_lines(data["detail"])}</p>')
 
     # Individual vital status chips (for vitals assessments)
     vital_chips = data.get("vital_chips", [])
@@ -159,7 +162,7 @@ def render_structured_card(data: dict) -> None:
     # Recommended actions
     actions = data.get("recommended_actions", [])
     if actions:
-        items_html = "".join(f'<li>{html.escape(a)}</li>' for a in actions)
+        items_html = "".join(f'<li>{_escape_html_lines(a)}</li>' for a in actions)
         parts.append(
             f'<div class="clinical-section-title">Recommended Actions</div>'
             f'<ul class="clinical-list">{items_html}</ul>'
@@ -168,7 +171,7 @@ def render_structured_card(data: dict) -> None:
     # When to seek immediate care
     seek_care = data.get("when_to_seek_care", [])
     if seek_care:
-        items_html = "".join(f'<li>{html.escape(s)}</li>' for s in seek_care)
+        items_html = "".join(f'<li>{_escape_html_lines(s)}</li>' for s in seek_care)
         parts.append(
             f'<div class="clinical-section-title">When to Seek Immediate Care</div>'
             f'<ul class="clinical-list">{items_html}</ul>'
@@ -197,12 +200,17 @@ def render_structured_card(data: dict) -> None:
         parts.append(
             f'<div class="uncertainty-note">'
             f'{icon_info(15, "#64748B")}'
-            f'<span>{html.escape(data["uncertainty_note"])}</span>'
+            f'<span>{_escape_html_lines(data["uncertainty_note"])}</span>'
             f'</div>'
         )
 
     parts.append("</div>")
-    st.markdown("".join(parts), unsafe_allow_html=True)
+    return "".join(parts)
+
+
+def render_structured_card(data: dict) -> None:
+    """Render a structured clinical card with color-coded Normal/Medium/High priority."""
+    st.markdown(build_structured_card_html(data), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------
@@ -358,26 +366,51 @@ def render_chat_view() -> None:
         # Compact header during active conversation
         st.markdown(
             f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">'
-            f'{icon_heart_pulse(22, "#C85A82")}'
+            f'{icon_pregnancy_ai_avatar(30)}'
             f'<span style="font-size:1.15rem;font-weight:700;color:#1E293B;">AI Health Assistant</span>'
             f'</div>',
             unsafe_allow_html=True,
         )
 
     # Render conversation history
-    for msg in messages:
-        if msg["role"] == "user":
-            with st.chat_message("user"):
-                st.markdown(
-                    f'<div class="user-bubble">{html.escape(msg["content"])}</div>',
-                    unsafe_allow_html=True,
+    if messages:
+        thread_rows: list[str] = []
+        for msg in messages:
+            if msg["role"] == "user":
+                user_content_html = _escape_html_lines(msg["content"])
+                thread_rows.append(
+                    f'<div class="chat-row chat-row-user">'
+                    f'<div class="chat-avatar" aria-hidden="true">{icon_maternal_user_avatar(38)}</div>'
+                    f'<div class="chat-bubble-col chat-bubble-col-user">'
+                    f'<div class="chat-sender-label">You</div>'
+                    f'<div class="user-bubble">{user_content_html}</div>'
+                    f'</div>'
+                    f'</div>'
                 )
-        else:
-            with st.chat_message("assistant"):
+            else:
                 if msg.get("structured"):
-                    render_structured_card(msg["structured"])
+                    card_html = build_structured_card_html(msg["structured"])
                 else:
-                    st.markdown(msg["content"])
+                    assistant_content_html = _escape_html_lines(msg["content"])
+                    card_html = (
+                        f'<div class="clinical-card clinical-card-normal">'
+                        f'<p class="clinical-body" style="margin-bottom:0;">{assistant_content_html}</p>'
+                        f'</div>'
+                    )
+                thread_rows.append(
+                    f'<div class="chat-row chat-row-assistant">'
+                    f'<div class="chat-avatar" aria-hidden="true">{icon_pregnancy_ai_avatar(38)}</div>'
+                    f'<div class="chat-bubble-col chat-bubble-col-assistant">'
+                    f'<div class="chat-sender-label">Maternal Care AI</div>'
+                    f'{card_html}'
+                    f'</div>'
+                    f'</div>'
+                )
+
+        st.markdown(
+            f'<div class="chat-thread" role="log" aria-label="Conversation history">{"".join(thread_rows)}</div>',
+            unsafe_allow_html=True,
+        )
 
     st.markdown(
         '<div class="subtle-disclaimer">'

@@ -109,3 +109,46 @@ def icon_external_link(size: int = 14, color: str = "#A63D65") -> str:
         size=size,
         color=color,
     )
+
+
+def icon_pregnancy_ai_avatar(size: int = 38) -> str:
+    """Soft rose rounded badge with a maternal heart-and-baby care emblem for the AI assistant."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 40 40" '
+        f'fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true">'
+        '<defs>'
+        '<linearGradient id="maternalAiBadgeGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="#FCE7F0"/>'
+        '<stop offset="100%" stop-color="#F8D4E4"/>'
+        '</linearGradient>'
+        '</defs>'
+        '<rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11.5" '
+        'fill="url(#maternalAiBadgeGrad)" stroke="#F0BED3" stroke-width="1.5"/>'
+        '<path d="M20 31C20 31 9.6 24.4 9.6 16.8C9.6 13.3 12.4 10.8 15.6 10.8C17.6 10.8 19.2 11.9 20 13.3'
+        'C20.8 11.9 22.4 10.8 24.4 10.8C27.6 10.8 30.4 13.3 30.4 16.8C30.4 24.4 20 31 20 31Z" '
+        'fill="#FFF7FA" stroke="#C85A82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="20" cy="17.5" r="2.35" fill="#A63D65"/>'
+        '<path d="M15.3 21.8C16.7 24.8 23.3 24.8 24.7 21.8C23.2 20.9 21.6 20.5 20 20.5C18.4 20.5 16.8 20.9 15.3 21.8Z" '
+        'fill="#C85A82" stroke="#A63D65" stroke-width="1.25" stroke-linejoin="round"/>'
+        '<path d="M32.4 5.8L33.05 7.55L34.8 8.2L33.05 8.85L32.4 10.6L31.75 8.85L30 8.2L31.75 7.55Z" '
+        'fill="#A63D65"/>'
+        '</svg>'
+    )
+
+
+def icon_maternal_user_avatar(size: int = 38) -> str:
+    """Soft lavender-blush rounded badge with a minimal expectant-mother silhouette."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 40 40" '
+        f'fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true">'
+        '<rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11.5" '
+        'fill="#F5F1FE" stroke="#E3D9FB" stroke-width="1.5"/>'
+        '<circle cx="21.4" cy="12.1" r="4" fill="#7C5CBF"/>'
+        '<circle cx="25.5" cy="11.4" r="1.75" fill="#7C5CBF"/>'
+        '<path d="M17.8 18.2C19.4 17 23.1 17 24.5 18.5C25.9 20 26.2 26.4 25.5 32.3C25.4 33 24.8 33.5 24.1 33.5'
+        'H16.2C15.4 33.5 14.8 32.8 14.8 32C14.8 30.2 13.2 28 13.2 25.2C13.2 22.5 15.1 21 16 19.8'
+        'C16.5 19 17 18.6 17.8 18.2Z" fill="#7C5CBF"/>'
+        '<path d="M21.2 21.6C21.1 24.4 19.2 26.7 16.3 26.8" '
+        'stroke="#F5F1FE" stroke-width="1.45" stroke-linecap="round"/>'
+        '</svg>'
+    )

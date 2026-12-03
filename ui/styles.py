@@ -314,19 +314,83 @@ footer { visibility: hidden; }
 }
 
 /* Chat Messages */
-[data-testid="stChatMessage"] {
-    background-color: transparent !important;
-    padding: 0.45rem 0 !important;
+.chat-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 6px;
+    margin-bottom: 10px;
+}
+
+.chat-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+}
+
+.chat-row-user {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+.chat-row-assistant {
+    flex-direction: row;
+    justify-content: flex-start;
+}
+
+.chat-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.chat-bubble-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-bubble-col-user {
+    align-items: flex-end;
+    max-width: 72%;
+}
+
+.chat-bubble-col-assistant {
+    align-items: stretch;
+    flex: 1;
+    max-width: 88%;
+}
+
+.chat-sender-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 0 4px 5px 4px;
+    letter-spacing: 0.01em;
 }
 
 .user-bubble {
-    background-color: #FDF2F6;
-    border: 1px solid #F4D5E2;
-    border-radius: 16px;
+    background: linear-gradient(135deg, #FDF2F6 0%, #FCE7F0 100%);
+    border: 1px solid #F3C6D8;
+    border-radius: 18px 4px 18px 18px;
     padding: 12px 16px;
     color: var(--text-primary);
     font-size: 0.95rem;
     line-height: 1.55;
+    box-shadow: 0 2px 8px rgba(200, 90, 130, 0.08);
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.chat-row-assistant .clinical-card {
+    border-radius: 4px 18px 18px 18px;
 }
 
 /* Structured Clinical Priority Cards */
@@ -637,6 +701,23 @@ footer { visibility: hidden; }
     }
     .clinical-card {
         padding: 16px;
+    }
+    .chat-row {
+        gap: 8px;
+    }
+    .chat-avatar {
+        width: 32px;
+        height: 32px;
+    }
+    .chat-avatar svg {
+        width: 32px;
+        height: 32px;
+    }
+    .chat-bubble-col-user {
+        max-width: 86%;
+    }
+    .chat-bubble-col-assistant {
+        max-width: 100%;
     }
 }
 </style>
