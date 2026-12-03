@@ -5,14 +5,30 @@
         "subtopic": "Preeclampsia Warning Signs",
         "user_intent": "Symptom Triage",
         "pregnancy_stage": "Second / Third Trimester (>20 weeks)",
+        "priority_level": "high",
+        "status_type": "emergency",
         "clinical_triggers": [
             "severe headache",
             "blurry vision",
             "high blood pressure",
             "epigastric pain",
-            "swelling in face"
+            "swelling in face",
+            "preeclampsia symptoms",
+            "preeclampsia warning signs"
         ],
-        "recommendation": "Immediate emergency obstetric evaluation required. Persistent severe headache, visual disturbances, and right upper quadrant pain are critical signs of preeclampsia with severe features. Blood pressure levels >= 140/90 mmHg represent high maternal risk requiring clinical admission and continuous fetal monitoring.",
+        "summary": "Preeclampsia is a serious pregnancy-related blood pressure condition that typically develops after 20 weeks of pregnancy and requires prompt medical evaluation to protect both mother and baby.",
+        "recommendation": "Immediate emergency obstetric evaluation is required if you experience a persistent severe headache, visual changes (blurry vision, flashing lights, or dark spots), pain under your ribs on the right side, sudden facial or hand swelling, or blood pressure readings at or above 140/90 mmHg. Severe features require urgent hospital assessment and continuous monitoring.",
+        "recommended_actions": [
+            "Seek urgent evaluation at a maternity triage unit or emergency department if you have any severe warning symptoms.",
+            "If you have a validated home blood pressure cuff and feel well otherwise, re-check your reading after resting quietly for 5 minutes and contact your obstetrician or midwife right away if it remains >= 140/90 mmHg.",
+            "Do not wait for your next routine antenatal appointment if symptoms are worsening or sudden."
+        ],
+        "when_to_seek_care": [
+            "Blood pressure >= 160/110 mmHg (emergency — go to emergency obstetric care immediately)",
+            "Severe headache that does not improve with rest or usual remedies",
+            "Blurred vision, seeing spots, flashing lights, or temporary vision loss",
+            "Pain in the upper right abdomen or shoulder, shortness of breath, or sudden swelling of the face and hands"
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020)",
@@ -25,13 +41,24 @@
         "subtopic": "Folic Acid & Neural Tube Defect Prevention",
         "user_intent": "Nutritional Guidance",
         "pregnancy_stage": "Preconception / First Trimester",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "folic acid dose",
             "prenatal vitamins",
             "prevent birth defects",
             "folate daily intake"
         ],
-        "recommendation": "Consume a daily supplement containing 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid starting at least one month prior to conception and continuing through the first 12 weeks of pregnancy to significantly reduce the risk of neural tube defects.",
+        "summary": "Daily folic acid supplementation before conception and during early pregnancy helps support healthy development of the baby's brain and spine.",
+        "recommendation": "Take a daily supplement containing 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid starting at least one month before conception and continuing through the first 12 weeks of pregnancy to significantly reduce the risk of neural tube defects.",
+        "recommended_actions": [
+            "Take a daily prenatal vitamin containing 400–800 mcg of folic acid alongside a balanced diet rich in leafy greens, legumes, and fortified grains.",
+            "If you have had a previous pregnancy affected by a neural tube defect or take certain medications, ask your clinician whether a higher prescribed dose is appropriate.",
+            "Continue routine prenatal vitamins throughout pregnancy as advised by your provider."
+        ],
+        "when_to_seek_care": [
+            "Contact your obstetrician or midwife if prenatal vitamins cause severe nausea so they can recommend an alternative formulation or timing."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG / USPSTF",
         "guideline_reference": "Clinical Consensus No. 1: Folic Acid Supplementation (Reaffirmed 2023)",
@@ -44,13 +71,25 @@
         "subtopic": "Gestational Diabetes (GDM) Screening",
         "user_intent": "Diagnostic Inquiry",
         "pregnancy_stage": "Second Trimester (24–28 weeks)",
+        "priority_level": "medium",
+        "status_type": "monitor",
         "clinical_triggers": [
             "gestational diabetes test",
             "glucose screening",
             "sugar test weeks",
-            "OGTT protocol"
+            "OGTT protocol",
+            "high blood sugar pregnancy"
         ],
-        "recommendation": "Universal screening for gestational diabetes mellitus (GDM) is standard at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour oral glucose tolerance test if blood glucose exceeds the clinical threshold (>= 130-140 mg/dL).",
+        "summary": "Routine screening for gestational diabetes occurs between 24 and 28 weeks of pregnancy so elevated blood sugar can be identified and managed early.",
+        "recommendation": "Universal screening for gestational diabetes mellitus (GDM) is recommended at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour oral glucose tolerance test if initial screening exceeds clinical thresholds (>= 130–140 mg/dL, or approximately 7.2–7.8 mmol/L). Earlier screening may be advised if you have additional risk factors.",
+        "recommended_actions": [
+            "Schedule your routine glucose screening between 24 and 28 weeks of pregnancy (or earlier if your provider notes risk factors).",
+            "Follow your clinic's specific instructions on whether fasting is required before your screening test.",
+            "If you are monitoring blood glucose at home, keep a dated log of fasting and post-meal readings to review with your obstetric team."
+        ],
+        "when_to_seek_care": [
+            "Contact your healthcare provider promptly if repeated home glucose readings are elevated (fasting >= 5.3 mmol/L or 2-hour post-meal >= 6.7–7.8 mmol/L), or if you experience excessive thirst, frequent urination, or dizziness."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 190: Gestational Diabetes Mellitus (Reaffirmed 2023)",
@@ -63,13 +102,25 @@
         "subtopic": "Maternal Anemia & Iron Intake",
         "user_intent": "Nutritional Guidance",
         "pregnancy_stage": "All Trimesters / Antenatal",
+        "priority_level": "medium",
+        "status_type": "monitor",
         "clinical_triggers": [
             "iron supplement",
             "anemia in pregnancy",
             "low hemoglobin",
-            "elemental iron dose"
+            "elemental iron dose",
+            "feeling tired dizzy anemia"
         ],
-        "recommendation": "Daily oral iron supplementation containing 30 to 60 mg of elemental iron combined with 400 mcg of folic acid is recommended throughout pregnancy to prevent maternal anemia, puerperal sepsis, low birth weight, and preterm birth.",
+        "summary": "Adequate iron intake during pregnancy supports increased maternal blood volume and healthy fetal growth while helping prevent maternal anemia.",
+        "recommendation": "WHO recommends daily oral iron supplementation containing 30 to 60 mg of elemental iron combined with 400 mcg of folic acid throughout pregnancy to help prevent maternal anemia, low birth weight, and preterm birth. Your provider will also check your hemoglobin levels during routine antenatal labs.",
+        "recommended_actions": [
+            "Take your recommended iron supplement consistently; pairing iron with vitamin C-rich foods (such as citrus or bell peppers) can improve absorption.",
+            "Include iron-rich foods such as lean meats, lentils, beans, spinach, and iron-fortified cereals in daily meals.",
+            "Avoid taking iron at the exact same time as calcium supplements, tea, or coffee, which can reduce absorption."
+        ],
+        "when_to_seek_care": [
+            "Consult your obstetrician or midwife if you experience persistent extreme fatigue, dizziness, shortness of breath, pale skin, or a rapid heartbeat so they can check your hemoglobin and tailor your dose."
+        ],
         "evidence_level": "Strong Recommendation",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Daily iron and folic acid supplementation in pregnant women",
@@ -82,13 +133,27 @@
         "subtopic": "Fetal Movement & Kick Counts",
         "user_intent": "Fetal Health Assessment",
         "pregnancy_stage": "Third Trimester (>= 28 weeks)",
+        "priority_level": "high",
+        "status_type": "emergency",
         "clinical_triggers": [
             "baby not moving",
             "decreased fetal movement",
             "kick counts",
-            "fetal activity slow"
+            "fetal activity slow",
+            "how to count kicks"
         ],
-        "recommendation": "Decreased fetal movement warrants immediate clinical assessment. While resting on your side, track kicks—expect at least 10 distinct movements within a 2-hour window. If movement is significantly reduced or absent, contact your labor and delivery unit immediately for a non-stress test (NST).",
+        "summary": "Tracking your baby's regular movement pattern in the third trimester is an important way to monitor fetal well-being; a noticeable drop in movement should be evaluated promptly.",
+        "recommendation": "Starting around 28 weeks, pay attention to your baby's daily movement pattern. When doing a kick count, rest quietly on your side—expect at least 10 distinct movements (kicks, rolls, or flutters) within a 2-hour window. If fetal movement feels noticeably reduced, weaker than usual, or absent, contact your maternity triage unit promptly for evaluation.",
+        "recommended_actions": [
+            "Choose a time of day when your baby is usually active (often after a meal) and rest on your left side while counting movements.",
+            "Note how long it takes to feel 10 distinct movements; most healthy babies reach 10 movements well within 2 hours.",
+            "If you do not feel 10 movements within 2 hours, or if you notice a sudden change from your baby's usual pattern, contact labor and delivery right away."
+        ],
+        "when_to_seek_care": [
+            "Fewer than 10 movements in 2 hours after 28 weeks",
+            "A sudden or persistent decrease in your baby's usual activity level",
+            "Complete absence of fetal movement — seek immediate maternity evaluation rather than waiting until the next day"
+        ],
         "evidence_level": "Level B",
         "source_org": "ACOG",
         "guideline_reference": "Practice Advisory: Management of Decreased Fetal Movement",
@@ -101,13 +166,27 @@
         "subtopic": "Obstetric Vaginal Bleeding",
         "user_intent": "Emergency Triage",
         "pregnancy_stage": "All Trimesters",
+        "priority_level": "high",
+        "status_type": "emergency",
         "clinical_triggers": [
             "vaginal bleeding",
             "spotting bright red",
             "blood with cramps",
-            "placenta abruption signs"
+            "placenta abruption signs",
+            "heavy bleeding pregnancy"
         ],
-        "recommendation": "Any bright red vaginal bleeding during pregnancy is a critical red flag requiring urgent clinical evaluation. Early bleeding may indicate ectopic pregnancy or threatened miscarriage; late bleeding may indicate placental abruption or placenta previa. Avoid tampons and sexual activity; seek immediate emergency care.",
+        "summary": "Vaginal bleeding during pregnancy—especially bright red, heavy, or painful bleeding—requires prompt medical assessment to determine the cause safely.",
+        "recommendation": "Any bright red or heavy vaginal bleeding during pregnancy is an important warning sign requiring urgent clinical evaluation. In early pregnancy, bleeding needs assessment to rule out ectopic pregnancy or threatened pregnancy loss; in later pregnancy, it may signal placental abruption or placenta previa. Avoid tampons and sexual intercourse until evaluated by a clinician.",
+        "recommended_actions": [
+            "Seek immediate medical evaluation at a maternity triage unit or emergency department for heavy bleeding, bright red bleeding, or bleeding with pain.",
+            "Wear a clean pad (not a tampon) so your care team can estimate the amount and color of bleeding.",
+            "If you feel faint, dizzy, or have severe abdominal or shoulder pain, call emergency services immediately."
+        ],
+        "when_to_seek_care": [
+            "Soaking through a sanitary pad or passing blood clots",
+            "Any bright red vaginal bleeding in the second or third trimester",
+            "Bleeding accompanied by abdominal cramping, back pain, dizziness, fever, or fluid leakage"
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG / WHO",
         "guideline_reference": "WHO Maternal Health: Antepartum and Postpartum Hemorrhage Protocols",
@@ -120,13 +199,26 @@
         "subtopic": "True Labor vs. Braxton Hicks",
         "user_intent": "Labor Assessment",
         "pregnancy_stage": "Third Trimester / Full Term (37–41 weeks)",
+        "priority_level": "medium",
+        "status_type": "monitor",
         "clinical_triggers": [
             "contractions timing",
             "am I in labor",
             "Braxton Hicks vs real labor",
             "5-1-1 rule"
         ],
-        "recommendation": "True labor contractions occur at regular intervals, progressively become closer together, last 30 to 70 seconds, and intensify with walking. Follow the 5-1-1 rule (contractions every 5 minutes, lasting 1 minute, for at least 1 hour). Braxton Hicks contractions remain irregular, do not intensify, and subside with rest or hydration.",
+        "summary": "Distinguishing regular, strengthening true labor contractions from irregular practice (Braxton Hicks) contractions helps you know when to contact your birth team.",
+        "recommendation": "True labor contractions occur at regular intervals, gradually become closer together, last 30 to 70 seconds, and grow stronger even when you change position or rest. Many providers use the 5-1-1 guide for full-term first pregnancies (contractions every 5 minutes, lasting about 1 minute, for at least 1 hour). Braxton Hicks contractions remain irregular, do not steadily intensify, and often ease with hydration or rest.",
+        "recommended_actions": [
+            "Time contractions from the start of one contraction to the start of the next, and note how long each lasts.",
+            "Drink a glass of water and rest on your side to see whether mild, irregular tightening eases.",
+            "Call your obstetrician, midwife, or labor and delivery unit when contractions become regular and follow your personalized labor plan."
+        ],
+        "when_to_seek_care": [
+            "Regular contractions before 37 weeks of pregnancy (possible preterm labor)",
+            "Your water breaks (a gush or steady trickle of fluid)",
+            "Vaginal bleeding, severe constant abdominal pain, or decreased fetal movement"
+        ],
         "evidence_level": "Level B",
         "source_org": "ACOG",
         "guideline_reference": "Committee Opinion No. 766: Approaches to Limit Intervention During Labor (2019)",
@@ -139,13 +231,25 @@
         "subtopic": "Postpartum Depression (PPD) & Mental Health",
         "user_intent": "Mental Health Support",
         "pregnancy_stage": "Postpartum (0–12 months)",
+        "priority_level": "medium",
+        "status_type": "monitor",
         "clinical_triggers": [
             "postpartum depression",
             "feeling sad after birth",
             "disconnected from baby",
-            "baby blues duration"
+            "baby blues duration",
+            "postpartum anxiety"
         ],
-        "recommendation": "Symptoms of sadness, severe anxiety, exhaustion, or detachment lasting beyond two weeks postpartum are indicative of postpartum depression rather than transient baby blues. Professional screening using the Edinburgh Postnatal Depression Scale (EPDS) and evidence-based clinical support (counseling or medication) should be initiated promptly.",
+        "summary": "Perinatal and postpartum depression is a common, treatable medical condition—not a personal failing—and early support makes recovery much smoother.",
+        "recommendation": "While mild mood shifts ('baby blues') typically resolve within 2 weeks after birth, persistent sadness, overwhelming anxiety, exhaustion, trouble sleeping even when the baby rests, or feeling disconnected lasting longer than two weeks may indicate postpartum depression. ACOG recommends validated screening (such as the Edinburgh Postnatal Depression Scale) and prompt access to counseling, support, or safe medication.",
+        "recommended_actions": [
+            "Reach out to your obstetrician, midwife, or primary care clinician to discuss how you are feeling and request a perinatal mood screening.",
+            "Share what you are experiencing with a trusted partner, family member, or support network so you do not carry it alone.",
+            "Remember that effective, breastfeeding-compatible therapies and medical treatments are available."
+        ],
+        "when_to_seek_care": [
+            "Seek immediate emergency help or call a local crisis lifeline right away if you have any thoughts of harming yourself or your baby, or experience confusion, hallucinations, or severe panic."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Consensus No. 4: Screening for Perinatal Depression (2023)",
@@ -158,13 +262,24 @@
         "subtopic": "Exclusive Breastfeeding Duration",
         "user_intent": "Infant Feeding Guidance",
         "pregnancy_stage": "Postpartum / Newborn (0–6 months)",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "how long to breastfeed",
             "exclusive breastfeeding months",
             "when to start solid food",
             "infant nutrition guidelines"
         ],
-        "recommendation": "Exclusive breastfeeding is recommended for the first 6 months of life (180 days) to provide optimal nutrition, antibodies, and gastrointestinal protection. Complementary solid foods should be introduced at 6 months of age alongside continued breastfeeding up to 2 years or beyond.",
+        "summary": "WHO recommends exclusive breastfeeding for the first 6 months of life to provide complete infant nutrition and immune protection.",
+        "recommendation": "Exclusive breastfeeding is recommended for the first 6 months of life (180 days), providing optimal nutrition, hydration, and protective antibodies. Nutritionally adequate and safe complementary solid foods should be introduced at 6 months of age alongside continued breastfeeding for up to 2 years or beyond, as mutually desired by parent and child.",
+        "recommended_actions": [
+            "Feed on demand in the early weeks and watch for newborn hunger cues and steady wet diaper output.",
+            "Consult a certified lactation consultant or pediatrician if you experience latch pain, low supply concerns, or feeding challenges.",
+            "Discuss vitamin D supplementation for breastfed infants with your baby's pediatrician."
+        ],
+        "when_to_seek_care": [
+            "Contact your pediatrician if your newborn has fewer wet diapers than expected, difficulty waking to feed, or poor weight gain, or contact your clinician if you develop breast redness, fever, or flu-like symptoms (possible mastitis)."
+        ],
         "evidence_level": "Strong Recommendation",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Infant and Young Child Feeding Practices",
@@ -177,13 +292,25 @@
         "subtopic": "Dietary Restrictions & Caffeine Limits",
         "user_intent": "Nutritional Safety",
         "pregnancy_stage": "All Trimesters",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "can I drink coffee pregnant",
             "caffeine limit mg",
             "can I eat sushi",
-            "foods to avoid pregnancy"
+            "foods to avoid pregnancy",
+            "food safety pregnancy"
         ],
-        "recommendation": "Limit daily caffeine consumption to under 200 mg per day (approximately one 12-ounce cup of brewed coffee). Completely avoid unpasteurized soft cheeses, unpasteurized milk, undercooked meats, raw fish, and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infections.",
+        "summary": "Moderate caffeine intake is generally considered safe during pregnancy, while avoiding high-risk raw or unpasteurized foods protects against foodborne infections.",
+        "recommendation": "Limit daily caffeine consumption to under 200 mg per day (roughly one 12-ounce cup of brewed coffee, keeping in mind tea, soda, and chocolate also contain caffeine). Avoid unpasteurized milk and soft cheeses, raw or undercooked fish and meats, high-mercury fish (such as shark, swordfish, king mackerel, and tilefish), and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infections.",
+        "recommended_actions": [
+            "Track total daily caffeine across coffee, tea, energy drinks, and chocolate to stay comfortably below 200 mg/day.",
+            "Choose pasteurized dairy, thoroughly cooked meats and seafood, and washed fresh fruits and vegetables.",
+            "Enjoy low-mercury cooked fish (such as salmon, sardines, or trout) 2–3 times per week for omega-3 support."
+        ],
+        "when_to_seek_care": [
+            "Contact your healthcare provider if you develop fever, chills, severe diarrhea, or flu-like symptoms after eating a potentially contaminated food."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023)",
@@ -196,6 +323,8 @@
         "subtopic": "Early Pregnancy & First Weeks (Weeks 1 to 4)",
         "user_intent": "General Inquiry",
         "pregnancy_stage": "First Trimester (Weeks 1–4)",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "first week of pregnancy",
             "early pregnancy signs",
@@ -205,7 +334,16 @@
             "conception timeline",
             "what to expect early"
         ],
-        "recommendation": "In obstetric practice, pregnancy dating begins from the first day of your last menstrual period (LMP), meaning weeks 1-2 represent conception preparation and ovulation. By week 3-4, fertilization and implantation occur. Key early steps include taking 400-800 mcg of daily folic acid, confirming pregnancy with a urine hCG test, scheduling your first prenatal visit (usually around 8 weeks), and avoiding alcohol, smoking, and unpasteurized foods.",
+        "summary": "In standard obstetric dating, pregnancy weeks are counted from the first day of your last menstrual period, with early care focusing on folic acid and scheduling your first prenatal visit.",
+        "recommendation": "In obstetric practice, pregnancy dating begins from the first day of your last menstrual period (LMP), so weeks 1–2 cover menstrual cycle preparation and ovulation, while fertilization and implantation occur around weeks 3–4. Key early steps include taking 400–800 mcg of daily folic acid, confirming pregnancy with a urine hCG test, scheduling your first prenatal visit (typically around 8 weeks), and avoiding alcohol, tobacco, and unpasteurized foods.",
+        "recommended_actions": [
+            "Start or continue a daily prenatal vitamin with 400–800 mcg folic acid immediately.",
+            "Schedule your initial antenatal visit with an obstetrician or midwife and review any current prescription medications for pregnancy safety.",
+            "Avoid alcohol, smoking, and high-risk foods while prioritizing hydration and rest."
+        ],
+        "when_to_seek_care": [
+            "Seek prompt medical care if you experience sharp one-sided abdominal pain, dizziness, shoulder tip pain, or heavy vaginal bleeding in early pregnancy."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "ACOG Patient Education: Having a Baby - Weeks 1 to 4",
@@ -218,17 +356,91 @@
         "subtopic": "Morning Sickness & Nausea",
         "user_intent": "Symptom Guidance",
         "pregnancy_stage": "First Trimester (Weeks 4–12)",
+        "priority_level": "medium",
+        "status_type": "monitor",
         "clinical_triggers": [
             "morning sickness",
             "nausea in pregnancy",
             "vomiting early pregnancy",
             "first trimester sickness"
         ],
-        "recommendation": "Mild to moderate nausea and vomiting ('morning sickness') is common in the first trimester. Recommended initial management includes eating small, frequent meals rich in protein and complex carbohydrates, staying hydrated, taking Vitamin B6 (pyridoxine) with doxylamine if advised by your provider, and avoiding triggers. Seek medical evaluation if unable to keep fluids down for 24 hours (hyperemesis gravidarum).",
+        "summary": "Mild to moderate nausea and vomiting are very common in the first trimester and can usually be eased with dietary adjustments and safe clinician-guided options.",
+        "recommendation": "Mild to moderate nausea and vomiting ('morning sickness') commonly peaks in the first trimester and often improves by weeks 14–16. First-line ACOG-supported steps include eating small, frequent bland meals rich in protein and complex carbohydrates, sipping fluids throughout the day, using ginger, and discussing Vitamin B6 (pyridoxine) with or without doxylamine with your provider.",
+        "recommended_actions": [
+            "Eat small snacks every 2–3 hours so your stomach is neither completely empty nor overly full.",
+            "Sip cold water, electrolyte drinks, or ginger tea slowly between meals rather than large amounts at once.",
+            "Ask your clinician before starting over-the-counter Vitamin B6 or anti-nausea medications to confirm the right dose for you."
+        ],
+        "when_to_seek_care": [
+            "Seek medical evaluation promptly if you cannot keep fluids down for 24 hours, have dark or minimal urine, feel dizzy when standing, or lose weight (possible hyperemesis gravidarum)."
+        ],
         "evidence_level": "Level A",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 189: Nausea and Vomiting of Pregnancy",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/01/nausea-and-vomiting-of-pregnancy",
+        "verified": true
+    },
+    {
+        "id": "KB-013",
+        "topic": "Nutrition & Supplementation",
+        "subtopic": "Second Trimester Nutrition & Hydration",
+        "user_intent": "Nutritional Guidance",
+        "pregnancy_stage": "Second Trimester (Weeks 13–27)",
+        "priority_level": "normal",
+        "status_type": "routine",
+        "clinical_triggers": [
+            "2nd trimester nutrition",
+            "second trimester diet",
+            "pregnancy hydration water",
+            "what to eat second trimester",
+            "calories second trimester",
+            "healthy pregnancy diet"
+        ],
+        "summary": "During the second trimester, steady hydration and nutrient-dense meals support rapid fetal growth, increased blood volume, and maternal energy.",
+        "recommendation": "ACOG and WHO recommend a balanced diet emphasizing lean proteins, whole grains, colorful fruits and vegetables, calcium-rich dairy or fortified alternatives (about 1,000 mg calcium/day), iron, and omega-3 fatty acids. Most single-fetus pregnancies need roughly 340 extra calories per day in the second trimester, alongside about 8 to 12 cups (2.0–2.8 liters) of fluids daily—primarily water—to support amniotic fluid and healthy circulation.",
+        "recommended_actions": [
+            "Aim for 8–12 cups of water daily, adjusting upward in warm weather or with light physical activity.",
+            "Build balanced meals with protein, complex carbohydrates, healthy fats, calcium (dairy, fortified plant milk, leafy greens), and iron-rich foods.",
+            "Continue daily prenatal vitamins containing folic acid, iron, iodine, and DHA as advised by your clinician."
+        ],
+        "when_to_seek_care": [
+            "Consult your obstetrician or midwife if you experience persistent difficulty eating, signs of dehydration (dark urine, dizziness), or questions about healthy pregnancy weight gain."
+        ],
+        "evidence_level": "Level A",
+        "source_org": "ACOG / WHO",
+        "guideline_reference": "WHO Recommendations on Antenatal Care & ACOG Nutrition During Pregnancy",
+        "source_url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
+        "verified": true
+    },
+    {
+        "id": "KB-014",
+        "topic": "Antenatal Care",
+        "subtopic": "Blood Pressure Monitoring & Gestational Hypertension",
+        "user_intent": "Vital Monitoring",
+        "pregnancy_stage": "All Trimesters",
+        "priority_level": "medium",
+        "status_type": "monitor",
+        "clinical_triggers": [
+            "blood pressure during pregnancy",
+            "elevated blood pressure pregnant",
+            "gestational hypertension",
+            "normal bp in pregnancy",
+            "how to check blood pressure"
+        ],
+        "summary": "Monitoring blood pressure throughout pregnancy helps detect elevated readings early so your obstetric team can guide safe follow-up.",
+        "recommendation": "Per ACOG and WHO guidelines, normal blood pressure in pregnancy is below 120/80 mmHg. Readings between 120–139 systolic or 80–89 diastolic warrant closer observation and discussion at antenatal visits. Sustained blood pressure at or above 140/90 mmHg (measured on two occasions at least 4 hours apart) meets criteria for gestational hypertension and requires prompt clinical evaluation; readings >= 160/110 mmHg are an obstetric emergency.",
+        "recommended_actions": [
+            "Sit quietly with feet flat and arm supported at heart level for 5 minutes before taking a home blood pressure reading.",
+            "Record the date, time, and reading in a log to share with your obstetrician or midwife.",
+            "Contact your provider promptly if a reading reaches >= 140/90 mmHg, even if you feel well."
+        ],
+        "when_to_seek_care": [
+            "Seek immediate emergency obstetric care if your blood pressure is >= 160/110 mmHg or if any elevated reading is paired with a severe headache, vision changes, upper abdominal pain, or chest discomfort."
+        ],
+        "evidence_level": "Level A",
+        "source_org": "ACOG / WHO",
+        "guideline_reference": "ACOG Practice Bulletin No. 222 & WHO Recommendations for Prevention and Treatment of Pre-eclampsia",
+        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
         "verified": true
     }
 ]

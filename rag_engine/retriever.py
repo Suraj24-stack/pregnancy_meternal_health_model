@@ -15,6 +15,7 @@ _store_mtime = None
 _guidelines_dict = None
 _guidelines_mtime = None
 
+
 def reload_rag_store():
     global _store, _store_mtime, _guidelines_dict, _guidelines_mtime
     _store = None
@@ -23,6 +24,7 @@ def reload_rag_store():
     _guidelines_mtime = None
     get_guidelines_data()
     get_rag_resources()
+
 
 def get_guidelines_data():
     global _guidelines_dict, _guidelines_mtime
@@ -39,6 +41,44 @@ def get_guidelines_data():
             _guidelines_dict = {}
     return _guidelines_dict
 
+
+def list_all_guidelines() -> list:
+    """Return all verified clinical guidelines for browsing in the Knowledge Base."""
+    data = get_guidelines_data()
+    return list(data.get("_list", []))
+
+
+def _build_document_text(item: dict) -> str:
+    triggers = ", ".join(item.get("clinical_triggers", []))
+    return (
+        f"Topic: {item.get('topic', '')}. "
+        f"Subtopic: {item.get('subtopic', '')}. "
+        f"Stage: {item.get('pregnancy_stage', '')}. "
+        f"Triggers: {triggers}. "
+        f"Summary: {item.get('summary', '')} "
+        f"Recommendation: {item.get('recommendation', '')}"
+    )
+
+
+def rebuild_embeddings_store(model=None):
+    """Rebuild and persist guidelines_embeddings.joblib from verified_clinical_guidelines.json."""
+    items = list_all_guidelines()
+    if not items:
+        return None
+    if model is None:
+        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    docs = [_build_document_text(item) for item in items]
+    embeddings = model.encode(docs, convert_to_numpy=True, normalize_embeddings=True)
+    store = {
+        "documents": docs,
+        "metadatas": items,
+        "embeddings": embeddings,
+    }
+    os.makedirs(os.path.dirname(STORE_PATH), exist_ok=True)
+    joblib.dump(store, STORE_PATH)
+    return store
+
+
 def get_rag_resources():
     global _model, _store, _store_mtime
     if _model is None:
@@ -47,7 +87,7 @@ def get_rag_resources():
         except Exception as e:
             print(f"Warning loading embedding model: {e}")
             _model = None
-            
+
     mtime = os.path.getmtime(STORE_PATH) if os.path.exists(STORE_PATH) else None
     if _store is None or _store_mtime != mtime:
         try:
@@ -56,12 +96,27 @@ def get_rag_resources():
         except Exception as e:
             print(f"Warning loading store: {e}")
             _store = None
+
+    # Auto-sync embeddings if verified_clinical_guidelines.json has new/updated entries
+    guidelines_list = list_all_guidelines()
+    if _model is not None and guidelines_list:
+        store_ids = [m.get("id") for m in _store.get("metadatas", [])] if _store else []
+        json_ids = [g.get("id") for g in guidelines_list]
+        if _store is None or store_ids != json_ids:
+            try:
+                _store = rebuild_embeddings_store(_model)
+                _store_mtime = os.path.getmtime(STORE_PATH) if os.path.exists(STORE_PATH) else None
+            except Exception as e:
+                print(f"Warning rebuilding embeddings store: {e}")
+
     return _model, _store
 
+
 RED_FLAG_KEYWORDS = [
-    "heavy bleeding", "bright red blood", "seizure", "passed out", 
-    "baby not moving", "no movement", "loss of fluid", "water broke early",
-    "severe headache", "blurry vision", "unbearable pain"
+    "heavy bleeding", "bright red blood", "vaginal bleeding", "seizure", "passed out",
+    "baby not moving", "no movement", "decreased fetal movement", "loss of fluid",
+    "water broke early", "severe headache", "blurry vision", "vision changes",
+    "unbearable pain", "chest pain", "trouble breathing", "shortness of breath"
 ]
 
 SIMPLE_GREETING_PATTERNS = [
@@ -73,23 +128,27 @@ CAPABILITY_PATTERNS = [
     r"^\s*(?:who\s+are\s+you|what\s+can\s+you\s+do|what\s+is\s+svasti|introduce\s+yourself|tell\s+me\s+about\s+yourself|help\b|help\s+me)\b"
 ]
 
+
 def is_simple_greeting(query: str) -> bool:
     query_clean = query.strip().lower()
     return any(re.search(pattern, query_clean) for pattern in SIMPLE_GREETING_PATTERNS)
+
 
 def is_capability_query(query: str) -> bool:
     query_clean = query.strip().lower()
     return any(re.search(pattern, query_clean) for pattern in CAPABILITY_PATTERNS)
 
+
 def get_simple_greeting_response(query: str) -> str:
     query_clean = query.strip().lower()
     if "good morning" in query_clean:
-        return "🌸 Good morning! How can I help you today?"
+        return "Good morning! I'm here to support you with evidence-based pregnancy guidance and maternal vitals checks. How can I help you today?"
     elif "good afternoon" in query_clean:
-        return "🌸 Good afternoon! How can I help you today?"
+        return "Good afternoon! I'm here to support you with evidence-based pregnancy guidance and maternal vitals checks. How can I help you today?"
     elif "good evening" in query_clean:
-        return "🌸 Good evening! How can I help you today?"
-    return "🌸 Hello! How can I help you today?"
+        return "Good evening! I'm here to support you with evidence-based pregnancy guidance and maternal vitals checks. How can I help you today?"
+    return "Hello! I'm here to support you with evidence-based pregnancy guidance and maternal vitals checks. How can I help you today?"
+
 
 def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
     query_lower = query.lower().strip()
@@ -100,6 +159,7 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         return {
             "status": "simple_greeting",
             "is_emergency": False,
+            "priority_level": "normal",
             "message": get_simple_greeting_response(query_lower),
             "confidence_score": 100.0
         }
@@ -109,38 +169,31 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         return {
             "status": "introduction",
             "is_emergency": False,
+            "priority_level": "normal",
             "confidence_score": 100.0,
-            "title": "Hello! I am Svasti AI Assistant, how can I help you today?",
+            "title": "Welcome to your Maternal & Family Health AI Assistant",
             "intro": (
-                "I am your dedicated **Maternal & Family Health AI Companion**, designed to provide clear, "
-                "evidence-based prenatal guidance and real-time physiological risk evaluation to support you throughout pregnancy."
+                "I provide clear, compassionate, evidence-based pregnancy guidance grounded in **WHO and ACOG** clinical guidelines, "
+                "alongside physiological vitals screening to help you know what is routine, what needs follow-up, and when to seek urgent care."
             ),
             "capabilities": [
                 {
-                    "icon": "🩺",
-                    "title": "Physiological Risk Assessment",
-                    "desc": "Input maternal vitals (BP, Blood Glucose, Age, etc.) for instant ML-driven risk evaluation."
+                    "title": "Physiological Vitals Check",
+                    "desc": "Share blood pressure, blood glucose, age, or heart rate for a color-coded screening summary."
                 },
                 {
-                    "icon": "📋",
-                    "title": "Verified Clinical Guidelines",
-                    "desc": "Ask questions answered by evidence-based ACOG & WHO maternal health standards."
+                    "title": "Verified WHO & ACOG Guidelines",
+                    "desc": "Ask pregnancy, nutrition, milestone, labor, or postpartum questions backed by trusted obstetric references."
                 },
                 {
-                    "icon": "🥗",
-                    "title": "Nutrition & Lifestyle Advice",
-                    "desc": "Get recommendations on safe prenatal foods, caffeine thresholds, vitamins, and wellness."
-                },
-                {
-                    "icon": "⚠️",
-                    "title": "Warning Signs & Red Flags",
-                    "desc": "Detect crucial alert symptoms such as preeclampsia signs, severe headaches, or emergency indicators."
+                    "title": "Warning Signs & Emergency Guidance",
+                    "desc": "Quickly recognize red-flag symptoms such as preeclampsia signs, bleeding, or reduced fetal movement."
                 }
             ],
             "sample_prompts": [
-                "BP 140/90, Sugar 8.5, Age 32",
-                "Can I drink coffee and what foods should I avoid?",
-                "What are the warning signs of preeclampsia?"
+                "BP 145/95, Sugar 9.2, Age 33",
+                "What is recommended for 2nd trimester nutrition and hydration?",
+                "What are the early warning signs of preeclampsia?"
             ]
         }
 
@@ -149,7 +202,8 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         return {
             "status": "fallback",
             "is_emergency": is_emergency,
-            "message": "Clinical guidance service is currently optimizing. For urgent symptoms, please contact your maternity provider immediately.",
+            "priority_level": "high" if is_emergency else "medium",
+            "message": "Our clinical guideline library is temporarily unavailable. If you are experiencing urgent symptoms, please contact your maternity care team or emergency services right away.",
             "confidence_score": 0.0
         }
 
@@ -166,12 +220,16 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         return {
             "status": "low_confidence",
             "is_emergency": is_emergency,
-            "message": "This question does not closely match verified ACOG/WHO guidelines in our database. Please consult your prenatal healthcare provider directly.",
+            "priority_level": "high" if is_emergency else "medium",
+            "message": (
+                "I do not have a verified WHO or ACOG guideline in my library that closely matches this specific question. "
+                "To avoid giving incomplete or inaccurate medical advice, please discuss this directly with your obstetrician, midwife, or healthcare provider."
+            ),
             "confidence_score": round(best_score * 100, 2)
         }
 
     best_meta = store["metadatas"][best_idx]
-    
+
     # Dynamically bind fresh structured data from verified_clinical_guidelines.json
     g_data = get_guidelines_data()
     meta_id = best_meta.get("id")
@@ -182,27 +240,30 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
     else:
         fresh_item = best_meta
 
-    # If query matches emergency red flags or guideline status is emergency
-    effective_emergency = is_emergency or (fresh_item.get("status_type") == "emergency")
+    # Determine effective priority level and emergency status
+    raw_priority = fresh_item.get("priority_level")
+    if not raw_priority:
+        raw_priority = "high" if fresh_item.get("status_type") == "emergency" else "normal"
+
+    effective_emergency = is_emergency or (raw_priority == "high") or (fresh_item.get("status_type") == "emergency")
+    effective_priority = "high" if effective_emergency else raw_priority
 
     return {
         "status": "success",
+        "id": fresh_item.get("id", ""),
         "is_emergency": effective_emergency,
+        "priority_level": effective_priority,
         "status_type": fresh_item.get("status_type", "emergency" if effective_emergency else "routine"),
-        "status_label": fresh_item.get("status_label", "🚨 Urgent Clinical Triage" if effective_emergency else "🟢 Routine Prenatal Care"),
         "topic": fresh_item.get("topic", "Clinical Guidance"),
         "subtopic": fresh_item.get("subtopic", ""),
         "pregnancy_stage": fresh_item.get("pregnancy_stage", "All Trimesters"),
         "evidence_level": fresh_item.get("evidence_level", "Level A"),
         "summary": fresh_item.get("summary", ""),
-        "immediate_actions": fresh_item.get("immediate_actions", []),
-        "warning_signs": fresh_item.get("warning_signs", []),
-        "recommendations": fresh_item.get("recommendations", []),
         "recommendation": fresh_item.get("recommendation", ""),
+        "recommended_actions": fresh_item.get("recommended_actions", []),
+        "when_to_seek_care": fresh_item.get("when_to_seek_care", []),
         "source_org": fresh_item.get("source_org", "ACOG / WHO"),
         "guideline_reference": fresh_item.get("guideline_reference", ""),
         "source_url": fresh_item.get("source_url", "#"),
         "confidence_score": round(best_score * 100, 2)
     }
-
-
