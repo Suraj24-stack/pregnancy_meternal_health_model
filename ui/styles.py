@@ -1781,7 +1781,7 @@ footer { visibility: hidden; }
     line-height: 1.3;
 }
 
-/* 2-Column Emergency Guidance Card Grid */
+/* 2-Column Interactive Emergency Guidance Cards */
 .st-key-emg_page .emg-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1789,22 +1789,63 @@ footer { visibility: hidden; }
     align-items: stretch;
 }
 
-.st-key-emg_page .emg-card {
-    background-color: #FFFFFF;
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 18px 20px;
+.st-key-emg_page .emg-card,
+.st-key-emg_page [class*="st-key-emg_card_"] {
+    position: relative !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 16px !important;
+    padding: 18px 20px 16px 20px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease !important;
+    cursor: pointer !important;
+}
+
+.st-key-emg_page .emg-card:hover,
+.st-key-emg_page [class*="st-key-emg_card_"]:hover {
+    border-color: #E5B9CA !important;
+    box-shadow: 0 6px 18px rgba(200, 90, 130, 0.10) !important;
+    transform: translateY(-1px);
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"] > [data-testid="stVerticalBlock"] {
+    gap: 0.75rem !important;
+}
+
+.st-key-emg_page .emg-card-inner {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.st-key-emg_page .emg-card:hover {
-    border-color: #E5B9CA;
-    box-shadow: 0 6px 18px rgba(200, 90, 130, 0.08);
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button {
+    position: static !important;
+    background-color: #FDF7FA !important;
+    border: 1px solid #F0D9E3 !important;
+    border-radius: 10px !important;
+    color: var(--accent-rose-dark) !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    padding: 0.44rem 0.85rem !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    z-index: 2;
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"]:hover .stButton > button {
+    background-color: #FCE7F0 !important;
+    border-color: #DF9EB9 !important;
+    color: #882348 !important;
 }
 
 .st-key-emg_page .emg-card-body {
@@ -1905,6 +1946,194 @@ footer { visibility: hidden; }
     margin: 0;
 }
 
+/* =========================================================
+   Emergency Guidance Standalone Details Page (Scoped)
+   ========================================================= */
+.st-key-emg_back_wrap .stButton > button {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 10px !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.83rem !important;
+    font-weight: 600 !important;
+    padding: 0.44rem 0.9rem !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+}
+
+.st-key-emg_back_wrap .stButton > button:hover {
+    background-color: var(--bg-soft-rose) !important;
+    border-color: #E5B9CA !important;
+    color: var(--accent-rose-dark) !important;
+}
+
+.st-key-emg_page .emg-detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 4px 0;
+}
+
+.st-key-emg_page .emg-detail-breadcrumb strong {
+    color: var(--accent-rose-dark);
+    font-weight: 600;
+}
+
+.st-key-emg_page .emg-detail-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #FDF7FA 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 22px 24px;
+    margin: 8px 0 18px 0;
+}
+
+.st-key-emg_page .emg-detail-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.st-key-emg_page .emg-detail-hero-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.st-key-emg_page .emg-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.st-key-emg_page .emg-stage-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #475569;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+.st-key-emg_page .emg-detail-title {
+    font-size: 1.32rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    line-height: 1.3;
+    margin: 0 0 6px 0 !important;
+    letter-spacing: -0.015em;
+}
+
+.st-key-emg_page .emg-detail-source {
+    font-size: 0.80rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.st-key-emg_page .emg-detail-action-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: linear-gradient(135deg, #FEF2F2 0%, #FFF7F7 100%);
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.06);
+}
+
+.st-key-emg_page .emg-detail-action-text {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #7F1D1D;
+    line-height: 1.58;
+    margin: 0;
+}
+
+.st-key-emg_page .emg-detail-why-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-left: 3.5px solid var(--accent-rose);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+}
+
+.st-key-emg_page .emg-detail-section-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-rose-dark);
+    margin-bottom: 5px;
+}
+
+.st-key-emg_page .emg-detail-why-text {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    line-height: 1.58;
+    margin: 0;
+}
+
+.st-key-emg_page .emg-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.st-key-emg_page .emg-detail-section {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.st-key-emg_page .emg-detail-section-caution {
+    background-color: #FFFCFD;
+    border-color: #F3D1DF;
+}
+
+.st-key-emg_page .emg-detail-section-title {
+    font-size: 0.94rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 10px 0 !important;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #F4EAEF;
+}
+
+.st-key-emg_page .emg-detail-list,
+.st-key-emg_page .emg-detail-ordered-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: var(--text-secondary);
+    font-size: 0.87rem;
+    line-height: 1.58;
+}
+
+.st-key-emg_page .emg-detail-list li,
+.st-key-emg_page .emg-detail-ordered-list li {
+    margin-bottom: 7px;
+}
+
+.st-key-emg_page .emg-detail-list li:last-child,
+.st-key-emg_page .emg-detail-ordered-list li:last-child {
+    margin-bottom: 0;
+}
+
 /* Clinical Attribution Footer */
 .st-key-emg_page .emg-disclaimer {
     font-size: 0.80rem;
@@ -1927,17 +2156,25 @@ footer { visibility: hidden; }
     .st-key-emg_page .emg-header-text h2 {
         font-size: 1.2rem !important;
     }
-    .st-key-emg_page .emg-alert-banner {
+    .st-key-emg_page .emg-alert-banner,
+    .st-key-emg_page .emg-detail-action-banner,
+    .st-key-emg_page .emg-detail-hero {
         flex-direction: column;
         padding: 15px 16px;
         gap: 10px;
     }
-    .st-key-emg_page .emg-grid {
+    .st-key-emg_page .emg-grid,
+    .st-key-emg_page .emg-detail-grid {
         grid-template-columns: 1fr;
         gap: 12px;
     }
-    .st-key-emg_page .emg-card {
-        padding: 15px 16px;
+    .st-key-emg_page .emg-card,
+    .st-key-emg_page [class*="st-key-emg_card_"],
+    .st-key-emg_page .emg-detail-section {
+        padding: 15px 16px !important;
+    }
+    .st-key-emg_page .emg-detail-title {
+        font-size: 1.15rem !important;
     }
 }
 </style>

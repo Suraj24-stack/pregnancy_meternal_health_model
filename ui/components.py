@@ -1252,56 +1252,224 @@ EMERGENCY_DISCLAIMER_TEXT = (
     "Always trust your instincts—when in doubt, call your care team."
 )
 
-EMERGENCY_WARNING_SIGNS: tuple[dict[str, str], ...] = (
+EMERGENCY_WARNING_SIGNS: tuple[dict, ...] = (
     {
         "id": "severe-high-bp",
         "icon_key": "blood_pressure",
         "urgency_label": "Emergency Triage",
+        "pregnancy_stage": "Second / Third Trimester (>20 weeks) & Postpartum",
+        "source_reference": "ACOG Practice Bulletin No. 222 & WHO Emergency Obstetric Care",
         "title": "Severe High Blood Pressure (>= 160/110 mmHg)",
         "why": "May signal severe gestational hypertension, severe preeclampsia, or risk of stroke/eclampsia.",
         "action": "Go directly to an emergency department or labor & delivery triage unit immediately for urgent blood pressure management and fetal monitoring.",
+        "symptoms_to_watch": (
+            "Systolic blood pressure >= 160 mmHg or diastolic blood pressure >= 110 mmHg.",
+            "Sudden swelling of the face, around the eyes, or in the hands.",
+            "Accompanying severe headache, visual disturbances, or upper right abdominal pain.",
+            "Shortness of breath, chest tightness, or feeling suddenly unwell.",
+        ),
+        "step_by_step_actions": (
+            "Go immediately to your nearest emergency department or labor & delivery triage unit.",
+            "If possible, have a family member, partner, or emergency services transport you safely.",
+            "Bring a record of your recent blood pressure readings and current medications if readily available.",
+            "Alert triage staff upon arrival that you are pregnant or recently postpartum with severe high blood pressure.",
+        ),
+        "precautions": (
+            "Do not wait to see if the blood pressure comes down on its own or wait for a routine appointment.",
+            "Do not take unprescribed blood pressure medications or double a dose without clinician direction.",
+            "Avoid driving yourself if you feel dizzy, have vision changes, or have a severe headache.",
+        ),
+        "what_to_tell_team": (
+            "Your exact blood pressure reading(s) and the time they were measured.",
+            "How many weeks pregnant you are (or how many days/weeks postpartum).",
+            "Any accompanying symptoms (headache, vision changes, upper abdominal pain, swelling).",
+            "Any history of chronic hypertension, preeclampsia, or current blood pressure prescriptions.",
+        ),
     },
     {
         "id": "headache-vision",
         "icon_key": "neuro_vision",
         "urgency_label": "Urgent Evaluation",
+        "pregnancy_stage": "Second / Third Trimester (>20 weeks) & Postpartum",
+        "source_reference": "ACOG Practice Bulletin No. 222 (Gestational Hypertension & Preeclampsia)",
         "title": "Severe Unrelenting Headache or Vision Changes",
         "why": "Persistent headache, blurry vision, seeing spots, flashing lights, or light sensitivity can be neurological warning signs of preeclampsia.",
         "action": "Seek immediate obstetric evaluation even if you do not have a blood pressure cuff at home.",
+        "symptoms_to_watch": (
+            "Throbbing or severe headache that does not improve with rest or usual safe remedies.",
+            "Blurred vision, double vision, or temporary loss of vision.",
+            "Seeing spots, floaters, flashing lights, or sudden sensitivity to light.",
+            "Confusion, dizziness, or sudden swelling in the face or hands.",
+        ),
+        "step_by_step_actions": (
+            "Contact your obstetrician, midwife, or maternity triage unit right away for urgent evaluation.",
+            "If you have a validated home blood pressure cuff, rest quietly for 5 minutes and note one reading—do not delay care if you do not have one.",
+            "Arrange safe transportation to maternity triage or the emergency department.",
+            "Mention both your pregnancy/postpartum status and the exact neurological symptoms at triage.",
+        ),
+        "precautions": (
+            "Do not take unprescribed pain relievers to mask a severe pregnancy headache before being evaluated.",
+            "Do not drive yourself while experiencing blurred vision, flashing lights, or dizziness.",
+            "Do not assume a normal earlier prenatal visit rules out sudden-onset preeclampsia.",
+        ),
+        "what_to_tell_team": (
+            "When the headache or vision changes started and whether they are worsening.",
+            "Your gestational age or postpartum timeline.",
+            "Any recent blood pressure readings or prior history of elevated blood pressure.",
+            "Whether you have noticed swelling, upper abdominal pain, or changes in baby's movement.",
+        ),
     },
     {
         "id": "bleeding-fluid",
         "icon_key": "bleeding_alert",
         "urgency_label": "Emergency Triage",
+        "pregnancy_stage": "All Trimesters & Postpartum",
+        "source_reference": "ACOG Practice Bulletin No. 217 & WHO Obstetric Emergency Guidance",
         "title": "Heavy or Bright Red Vaginal Bleeding / Fluid Leakage",
         "why": "May indicate placental abruption, placenta previa, preterm rupture of membranes, or early pregnancy complications.",
         "action": "Use a clean pad (never a tampon), avoid strenuous activity, and go to maternity emergency triage right away.",
+        "symptoms_to_watch": (
+            "Bright red vaginal bleeding, soaking through a pad, or passing blood clots.",
+            "A sudden gush or continuous trickle of clear, pink, or blood-tinged amniotic fluid.",
+            "Greenish or brownish fluid leakage (possible meconium) or foul-smelling discharge.",
+            "Abdominal cramping, back pain, uterine tenderness, or regular contractions before 37 weeks.",
+        ),
+        "step_by_step_actions": (
+            "Place a clean sanitary pad to monitor the volume, color, and odor of bleeding or fluid.",
+            "Note the exact time bleeding or fluid leakage started.",
+            "Go directly to maternity emergency triage or the nearest emergency department immediately.",
+            "Call emergency services at once if bleeding is heavy, you feel faint, or you feel something in the vagina.",
+        ),
+        "precautions": (
+            "Never insert a tampon, douche, or anything into the vagina.",
+            "Do not take tub baths or have sexual intercourse after fluid leakage or bleeding.",
+            "Avoid strenuous activity, heavy lifting, or delaying evaluation even if bleeding slows down.",
+        ),
+        "what_to_tell_team": (
+            "The exact time bleeding or fluid leakage began and how many pads have been soaked.",
+            "The color and odor of the fluid or bleeding (bright red, clots, clear, pink, or green/brown).",
+            "Your gestational age (especially if under 37 weeks) and known placental location if told previously.",
+            "Whether you have abdominal pain, contractions, fever, or decreased fetal movement.",
+        ),
     },
     {
         "id": "fetal-movement",
         "icon_key": "fetal_health",
         "urgency_label": "Prompt Monitoring",
+        "pregnancy_stage": "Third Trimester (>= 28 weeks)",
+        "source_reference": "ACOG Fetal Movement Assessment & WHO Antenatal Care Guidance",
         "title": "Noticeable Decrease or Absence of Fetal Movement (>= 28 Weeks)",
         "why": "Fewer than 10 movements in 2 hours or a sudden change from your baby's normal pattern warrants prompt fetal well-being assessment.",
         "action": "Contact your labor & delivery unit immediately for fetal heart rate monitoring (Non-Stress Test).",
+        "symptoms_to_watch": (
+            "Fewer than 10 distinct movements (kicks, rolls, or flutters) within a 2-hour rest period.",
+            "A sudden decrease in how strongly or how frequently your baby normally moves.",
+            "Complete absence of fetal movement compared to your baby's usual daily rhythm.",
+            "Reduced movement accompanied by bleeding, fluid leakage, or abdominal pain.",
+        ),
+        "step_by_step_actions": (
+            "Contact your labor & delivery unit or maternity triage immediately—do not wait until the next day.",
+            "If you are starting a kick count, rest quietly on your left side and count every distinct kick, roll, or flutter.",
+            "If you do not reach 10 movements in 2 hours, or if movement feels noticeably weaker than usual, go in for a Non-Stress Test (NST).",
+            "Trust your instincts: any sudden change from your baby's normal pattern deserves prompt in-person monitoring.",
+        ),
+        "precautions": (
+            "Do not rely on home Doppler devices or phone apps to reassure yourself when movements decrease.",
+            "Do not wait overnight or until your next scheduled prenatal visit to report reduced movement.",
+            "Do not assume babies naturally slow down dramatically at the end of pregnancy—movement patterns should stay consistent.",
+        ),
+        "what_to_tell_team": (
+            "When you last felt your baby's normal movement pattern.",
+            "How many movements you counted and over what time period.",
+            "Your current gestational week and any pregnancy risk factors (such as high blood pressure or diabetes).",
+            "Any other symptoms such as contractions, cramping, bleeding, or fluid leakage.",
+        ),
     },
     {
         "id": "abdominal-chest-breathing",
         "icon_key": "respiratory_pain",
         "urgency_label": "Call Emergency",
+        "pregnancy_stage": "All Trimesters & Postpartum",
+        "source_reference": "ACOG Urgent Maternal Warning Signs & CDC HEAR HER Guidance",
         "title": "Severe Upper Right Abdominal Pain, Chest Pain, or Trouble Breathing",
         "why": "Can be associated with HELLP syndrome (liver involvement), severe preeclampsia, or blood clots.",
         "action": "Call emergency services or go to the nearest emergency hospital immediately.",
+        "symptoms_to_watch": (
+            "Severe or worsening pain under the ribs on the right side (upper right abdomen) or in the upper center of the stomach.",
+            "Chest pain, chest pressure, or pain that radiates to the back, neck, or shoulder.",
+            "Sudden shortness of breath, difficulty catching your breath, or rapid heartbeat.",
+            "Nausea/vomiting with upper abdominal pain, or one-sided leg swelling, redness, or warmth.",
+        ),
+        "step_by_step_actions": (
+            "Call local emergency services immediately if you have chest pain, severe trouble breathing, or feel faint.",
+            "Otherwise, go immediately to the nearest emergency hospital or maternity emergency department.",
+            "Sit upright in a comfortable position that eases breathing while awaiting help.",
+            "Inform responders and triage staff immediately that you are pregnant or recently postpartum.",
+        ),
+        "precautions": (
+            "Do not dismiss severe upper right abdominal pain as routine heartburn or indigestion.",
+            "Do not attempt to drive yourself if you are short of breath or having chest pain.",
+            "Do not wait for symptoms to pass—blood clots (pulmonary embolism) and HELLP syndrome require urgent hospital care.",
+        ),
+        "what_to_tell_team": (
+            "Exact location and severity of the pain (upper right abdomen, chest, shoulder) and when it began.",
+            "Whether breathing feels labored, painful, or accompanied by dizziness or racing heart.",
+            "Your gestational age or how recently you gave birth.",
+            "Any history of blood clots, preeclampsia, elevated blood pressure, or recent surgery/cesarean delivery.",
+        ),
     },
     {
         "id": "seizure-fever-crisis",
         "icon_key": "urgent_crisis",
         "urgency_label": "Call Emergency",
+        "pregnancy_stage": "All Trimesters & Postpartum (0–12 weeks)",
+        "source_reference": "WHO Emergency Obstetric Care, ACOG & CDC Maternal Safety Guidance",
         "title": "Seizure, Fainting, High Fever (>= 100.4°F / 38°C), or Thoughts of Self-Harm",
         "why": "Requires immediate medical or crisis intervention to protect maternal and fetal safety.",
         "action": "Call local emergency services immediately and inform responders that you are pregnant or recently postpartum.",
+        "symptoms_to_watch": (
+            "Any seizure activity, sudden loss of consciousness, fainting, or extreme confusion.",
+            "High fever >= 100.4°F (38.0°C), shaking chills, or foul-smelling discharge/incision redness.",
+            "Overwhelming thoughts of harming yourself or your baby, or feeling unsafe to be alone.",
+            "Severe weakness, stiff neck, or rapid deterioration in alertness.",
+        ),
+        "step_by_step_actions": (
+            "Call local emergency services immediately and clearly state that the person is pregnant or recently postpartum.",
+            "If someone is having a seizure, gently help them onto their left side, clear nearby hazards, and do not place anything in their mouth.",
+            "If experiencing thoughts of self-harm or crisis, stay with a trusted person and contact emergency services or a local crisis helpline immediately.",
+            "Keep medication lists and recent maternity records ready for emergency responders if available.",
+        ),
+        "precautions": (
+            "Never leave someone experiencing a seizure, fainting, confusion, or self-harm thoughts alone.",
+            "Do not restrain a person during a seizure or give food, drink, or oral medication while drowsy.",
+            "Do not ignore a high fever during pregnancy or postpartum—infections can progress rapidly.",
+        ),
+        "what_to_tell_team": (
+            "That you (or the patient) are pregnant or recently postpartum and the approximate week/delivery date.",
+            "What happened (duration of seizure or fainting, measured temperature, or mental health crisis details).",
+            "Any recent delivery, cesarean incision, water breaking, or elevated blood pressure history.",
+            "Current medications and known drug allergies.",
+        ),
     },
 )
+
+
+def get_emergency_warning_by_id(item_id: str | None) -> dict | None:
+    """Return the emergency warning sign dictionary matching item_id, or None."""
+    if not item_id:
+        return None
+    for item in EMERGENCY_WARNING_SIGNS:
+        if item["id"] == item_id:
+            return item
+    return None
+
+
+def _open_emergency_detail(item_id: str) -> None:
+    st.session_state["emg_selected_id"] = item_id
+
+
+def _close_emergency_detail() -> None:
+    st.session_state["emg_selected_id"] = None
 
 
 def get_emergency_warning_icon(icon_key: str, size: int = 20) -> str:
@@ -1318,15 +1486,15 @@ def get_emergency_warning_icon(icon_key: str, size: int = 20) -> str:
     return factory()
 
 
-def build_emergency_guidance_html() -> str:
-    """Build the complete, immediately visible HTML layout for the Emergency Maternal Guidance view."""
+def build_emergency_overview_header_html() -> str:
+    """Build the clean header and prominent top emergency alert banner for the overview mode."""
     header_html = (
         '<div class="emg-header">'
         '<div class="emg-header-left">'
         f'<div class="emg-header-icon">{icon_shield_alert(22, "#C85A82")}</div>'
         '<div class="emg-header-text">'
         '<h2>Emergency Maternal Guidance</h2>'
-        '<p>Recognize urgent pregnancy and postpartum warning signs quickly and take immediate action.</p>'
+        '<p>Recognize urgent pregnancy and postpartum warning signs quickly. Select any card for full step-by-step guidance.</p>'
         '</div>'
         '</div>'
         f'<span class="emg-count-pill">{len(EMERGENCY_WARNING_SIGNS)} Urgent Warning Signs</span>'
@@ -1347,32 +1515,109 @@ def build_emergency_guidance_html() -> str:
         '</div>'
         '</section>'
     )
+    return f"{header_html}{banner_html}"
 
-    cards_html_parts: list[str] = []
-    for item in EMERGENCY_WARNING_SIGNS:
-        svg_icon = get_emergency_warning_icon(item["icon_key"], size=20)
-        arrow_svg = icon_arrow_right(13, "#B91C1C")
-        cards_html_parts.append(
-            f'<article class="emg-card" id="{html.escape(item["id"])}">'
-            '<div class="emg-card-body">'
-            '<div class="emg-card-top">'
-            f'<span class="emg-card-icon">{svg_icon}</span>'
-            f'<span class="emg-urgency-pill">{html.escape(item["urgency_label"])}</span>'
-            '</div>'
-            f'<h3 class="emg-card-title">{html.escape(item["title"])}</h3>'
-            '<div class="emg-card-why">'
-            '<span class="emg-why-label">Why it matters</span>'
-            f'<p class="emg-why-text">{html.escape(item["why"])}</p>'
-            '</div>'
-            '</div>'
-            '<div class="emg-action-box">'
-            f'<div class="emg-action-label">{arrow_svg}<span>Recommended Action</span></div>'
-            f'<p class="emg-action-text">{html.escape(item["action"])}</p>'
-            '</div>'
-            '</article>'
-        )
 
-    grid_html = f'<div class="emg-grid">{"".join(cards_html_parts)}</div>'
+def build_emergency_card_html(item: dict) -> str:
+    """Build the HTML body for a single clickable Emergency Maternal Guidance card."""
+    svg_icon = get_emergency_warning_icon(item["icon_key"], size=20)
+    arrow_svg = icon_arrow_right(13, "#B91C1C")
+    return (
+        f'<div class="emg-card-inner" id="{html.escape(item["id"])}">'
+        '<div class="emg-card-body">'
+        '<div class="emg-card-top">'
+        f'<span class="emg-card-icon">{svg_icon}</span>'
+        f'<span class="emg-urgency-pill">{html.escape(item["urgency_label"])}</span>'
+        '</div>'
+        f'<h3 class="emg-card-title">{html.escape(item["title"])}</h3>'
+        '<div class="emg-card-why">'
+        '<span class="emg-why-label">Why it matters</span>'
+        f'<p class="emg-why-text">{html.escape(item["why"])}</p>'
+        '</div>'
+        '</div>'
+        '<div class="emg-action-box">'
+        f'<div class="emg-action-label">{arrow_svg}<span>Recommended Action</span></div>'
+        f'<p class="emg-action-text">{html.escape(item["action"])}</p>'
+        '</div>'
+        '</div>'
+    )
+
+
+def build_emergency_guidance_html() -> str:
+    """Build the full overview HTML (header, alert banner, 6 cards, and disclaimer)."""
+    cards_html = "".join(
+        f'<article class="emg-card">{build_emergency_card_html(item)}</article>'
+        for item in EMERGENCY_WARNING_SIGNS
+    )
+    return (
+        f"{build_emergency_overview_header_html()}"
+        f'<div class="emg-grid">{cards_html}</div>'
+        f'<div class="emg-disclaimer">{html.escape(EMERGENCY_DISCLAIMER_TEXT)}</div>'
+    )
+
+
+def build_emergency_detail_html(item: dict) -> str:
+    """Build the standalone, single-topic details page HTML for a selected emergency warning sign."""
+    svg_icon = get_emergency_warning_icon(item["icon_key"], size=24)
+    arrow_svg = icon_arrow_right(14, "#B91C1C")
+
+    def _bullet_list(items: tuple[str, ...] | list[str]) -> str:
+        return "".join(f"<li>{html.escape(entry)}</li>" for entry in items)
+
+    def _ordered_list(items: tuple[str, ...] | list[str]) -> str:
+        return "".join(f"<li>{html.escape(entry)}</li>" for entry in items)
+
+    hero_html = (
+        '<div class="emg-detail-hero">'
+        f'<div class="emg-detail-icon">{svg_icon}</div>'
+        '<div class="emg-detail-hero-body">'
+        '<div class="emg-detail-badges">'
+        f'<span class="emg-urgency-pill">{html.escape(item["urgency_label"])}</span>'
+        f'<span class="emg-stage-pill">{html.escape(item["pregnancy_stage"])}</span>'
+        '</div>'
+        f'<h2 class="emg-detail-title">{html.escape(item["title"])}</h2>'
+        f'<p class="emg-detail-source">Clinical Reference: {html.escape(item["source_reference"])}</p>'
+        '</div>'
+        '</div>'
+    )
+
+    immediate_action_html = (
+        '<section class="emg-detail-action-banner" role="alert" aria-label="Recommended immediate action">'
+        f'<div class="emg-alert-icon">{icon_alert_octagon(22, "#DC2626")}</div>'
+        '<div class="emg-alert-body">'
+        f'<div class="emg-action-label">{arrow_svg}<span>Immediate Recommended Action</span></div>'
+        f'<p class="emg-detail-action-text">{html.escape(item["action"])}</p>'
+        '</div>'
+        '</section>'
+    )
+
+    why_html = (
+        '<section class="emg-detail-why-card">'
+        '<div class="emg-detail-section-kicker">Why It Matters</div>'
+        f'<p class="emg-detail-why-text">{html.escape(item["why"])}</p>'
+        '</section>'
+    )
+
+    sections_grid_html = (
+        '<div class="emg-detail-grid">'
+        '<section class="emg-detail-section">'
+        '<h3 class="emg-detail-section-title">Symptoms &amp; Signs to Watch For</h3>'
+        f'<ul class="emg-detail-list">{_bullet_list(item["symptoms_to_watch"])}</ul>'
+        '</section>'
+        '<section class="emg-detail-section">'
+        '<h3 class="emg-detail-section-title">Step-by-Step Immediate Actions</h3>'
+        f'<ol class="emg-detail-ordered-list">{_ordered_list(item["step_by_step_actions"])}</ol>'
+        '</section>'
+        '<section class="emg-detail-section emg-detail-section-caution">'
+        '<h3 class="emg-detail-section-title">Important Precautions (What to Avoid)</h3>'
+        f'<ul class="emg-detail-list">{_bullet_list(item["precautions"])}</ul>'
+        '</section>'
+        '<section class="emg-detail-section">'
+        '<h3 class="emg-detail-section-title">What to Tell Your Care Team / Responders</h3>'
+        f'<ul class="emg-detail-list">{_bullet_list(item["what_to_tell_team"])}</ul>'
+        '</section>'
+        '</div>'
+    )
 
     disclaimer_html = (
         '<div class="emg-disclaimer">'
@@ -1380,12 +1625,69 @@ def build_emergency_guidance_html() -> str:
         '</div>'
     )
 
-    return f"{header_html}{banner_html}{grid_html}{disclaimer_html}"
+    return f"{hero_html}{immediate_action_html}{why_html}{sections_grid_html}{disclaimer_html}"
+
+
+def _render_emergency_card(item: dict) -> None:
+    """Render a single clickable Emergency Guidance box."""
+    safe_key = "".join(ch if ch.isalnum() else "_" for ch in item["id"])
+    with st.container(border=True, key=f"emg_card_{safe_key}"):
+        st.markdown(build_emergency_card_html(item), unsafe_allow_html=True)
+        st.button(
+            "View Details →",
+            key=f"emg_open_{safe_key}",
+            use_container_width=True,
+            on_click=_open_emergency_detail,
+            args=(item["id"],),
+        )
+
+
+def _render_emergency_detail_view(item: dict) -> None:
+    """Render ONLY the dedicated details page for the selected emergency warning sign."""
+    nav_col1, nav_col2 = st.columns([1.35, 3.65], vertical_alignment="center")
+    with nav_col1:
+        with st.container(key="emg_back_wrap"):
+            st.button(
+                "← Back to Emergency Guidance",
+                key="emg_back_btn",
+                use_container_width=True,
+                on_click=_close_emergency_detail,
+            )
+    with nav_col2:
+        st.markdown(
+            f'<div class="emg-detail-breadcrumb">'
+            f'<span>Emergency Guidance &nbsp;/&nbsp; <strong>{html.escape(item["urgency_label"])}</strong></span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(build_emergency_detail_html(item), unsafe_allow_html=True)
 
 
 def render_emergency_guidance_view() -> None:
+    if "emg_selected_id" not in st.session_state:
+        st.session_state["emg_selected_id"] = None
+
     with st.container(key="emg_page"):
-        st.markdown(build_emergency_guidance_html(), unsafe_allow_html=True)
+        selected_item = get_emergency_warning_by_id(st.session_state.get("emg_selected_id"))
+        if selected_item is not None:
+            _render_emergency_detail_view(selected_item)
+            return
+
+        st.markdown(build_emergency_overview_header_html(), unsafe_allow_html=True)
+
+        for row_start in range(0, len(EMERGENCY_WARNING_SIGNS), 2):
+            cols = st.columns(2, gap="medium")
+            for col_idx in range(2):
+                idx = row_start + col_idx
+                if idx < len(EMERGENCY_WARNING_SIGNS):
+                    with cols[col_idx]:
+                        _render_emergency_card(EMERGENCY_WARNING_SIGNS[idx])
+
+        st.markdown(
+            f'<div class="emg-disclaimer">{html.escape(EMERGENCY_DISCLAIMER_TEXT)}</div>',
+            unsafe_allow_html=True,
+        )
 
 
 # ---------------------------------------------------------
