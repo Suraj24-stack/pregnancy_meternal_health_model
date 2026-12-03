@@ -115,8 +115,24 @@ def get_rag_resources():
 RED_FLAG_KEYWORDS = [
     "heavy bleeding", "bright red blood", "vaginal bleeding", "seizure", "passed out",
     "baby not moving", "no movement", "decreased fetal movement", "loss of fluid",
-    "water broke early", "severe headache", "blurry vision", "vision changes",
-    "unbearable pain", "chest pain", "trouble breathing", "shortness of breath"
+    "water broke", "water breaking", "rupture of membranes", "cord prolapse",
+    "severe headache", "blurry vision", "vision changes", "flashing lights",
+    "unbearable pain", "chest pain", "trouble breathing", "shortness of breath",
+    "soaking a pad", "soaking through", "thoughts of harming"
+]
+
+MATERNAL_DOMAIN_KEYWORDS = [
+    "pregnan", "maternal", "trimester", "antenatal", "prenatal", "postpartum", "postnatal",
+    "fetal", "fetus", "baby", "kick", "labor", "labour", "contraction", "delivery", "birth",
+    "c-section", "cesarean", "breastfeed", "lactation", "milk", "colostrum", "newborn",
+    "placenta", "amniotic", "cervix", "uterus", "uterine", "folic", "folate", "iron",
+    "anemia", "preeclampsia", "eclampsia", "gestational", "hypertension", "blood pressure",
+    "blood sugar", "glucose", "diabetes", "morning sickness", "nausea", "hyperemesis",
+    "miscarriage", "ectopic", "bleeding", "spotting", "cramp", "swelling", "lochia",
+    "midwife", "obstetric", "obgyn", "ob/gyn", "ultrasound", "vaccine", "tdap", "rsv",
+    "supplement", "vitamin", "medication", "medicine", "ibuprofen", "acetaminophen",
+    "paracetamol", "caffeine", "conception", "preconception", "ovulation", "implantation",
+    "week", "weeks", "womb", "pelvic", "perineal", "mastitis", "episiotomy", "doula"
 ]
 
 SIMPLE_GREETING_PATTERNS = [
@@ -150,7 +166,26 @@ def get_simple_greeting_response(query: str) -> str:
     return "Hello! I'm here to support you with evidence-based pregnancy guidance and maternal vitals checks. How can I help you today?"
 
 
-def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
+def is_maternal_domain_query(query: str) -> bool:
+    query_clean = query.strip().lower()
+    return any(kw in query_clean for kw in MATERNAL_DOMAIN_KEYWORDS)
+
+
+def _normalize_priority_level(raw_priority: str | None, status_type: str | None, is_emergency: bool) -> str:
+    if is_emergency or status_type == "emergency":
+        return "emergency"
+    mapping = {
+        "normal": "normal",
+        "low": "low",
+        "moderate": "moderate",
+        "medium": "moderate",
+        "high": "high",
+        "emergency": "emergency",
+    }
+    return mapping.get((raw_priority or "normal").lower(), "normal")
+
+
+def retrieve_clinical_guidance(query: str, stage: str | None = None, top_k: int = 1) -> dict:
     query_lower = query.lower().strip()
     is_emergency = any(kw in query_lower for kw in RED_FLAG_KEYWORDS)
 
@@ -171,23 +206,24 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
             "is_emergency": False,
             "priority_level": "normal",
             "confidence_score": 100.0,
-            "title": "Welcome to your Maternal & Family Health AI Assistant",
+            "title": "Welcome to your Pregnancy & Maternal Healthcare AI Assistant",
             "intro": (
-                "I provide clear, compassionate, evidence-based pregnancy guidance grounded in **WHO and ACOG** clinical guidelines, "
-                "alongside physiological vitals screening to help you know what is routine, what needs follow-up, and when to seek urgent care."
+                "I provide clear, compassionate, evidence-based pregnancy and maternal healthcare guidance grounded in "
+                "**WHO, ACOG, CDC, NHS, and UNICEF** guidelines, alongside physiological vitals screening classified across "
+                "5 urgency levels (**NORMAL**, **LOW**, **MODERATE**, **HIGH**, **EMERGENCY**)."
             ),
             "capabilities": [
                 {
-                    "title": "Physiological Vitals Check",
+                    "title": "5-Tier Physiological Vitals Screening",
                     "desc": "Share blood pressure, blood glucose, age, or heart rate for a color-coded screening summary."
                 },
                 {
-                    "title": "Verified WHO & ACOG Guidelines",
-                    "desc": "Ask pregnancy, nutrition, milestone, labor, or postpartum questions backed by trusted obstetric references."
+                    "title": "Verified WHO, ACOG, CDC, NHS & UNICEF Guidelines",
+                    "desc": "Ask antenatal, nutrition, fetal development, labor, postpartum, breastfeeding, or medication safety questions."
                 },
                 {
-                    "title": "Warning Signs & Emergency Guidance",
-                    "desc": "Quickly recognize red-flag symptoms such as preeclampsia signs, bleeding, or reduced fetal movement."
+                    "title": "Immediate Emergency Recognition",
+                    "desc": "Quickly identify obstetric red flags such as preeclampsia signs, heavy bleeding, water breaking, or reduced fetal movement."
                 }
             ],
             "sample_prompts": [
@@ -202,7 +238,7 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         return {
             "status": "fallback",
             "is_emergency": is_emergency,
-            "priority_level": "high" if is_emergency else "medium",
+            "priority_level": "emergency" if is_emergency else "moderate",
             "message": "Our clinical guideline library is temporarily unavailable. If you are experiencing urgent symptoms, please contact your maternity care team or emergency services right away.",
             "confidence_score": 0.0
         }
@@ -210,19 +246,38 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
     # Generate query embedding
     query_vec = model.encode([query], convert_to_numpy=True, normalize_embeddings=True)
 
-    # Calculate cosine similarities
-    similarities = cosine_similarity(query_vec, store["embeddings"])[0]
+    # Calculate cosine similarities with optional stage relevance boost
+    similarities = cosine_similarity(query_vec, store["embeddings"])[0].copy()
+    if stage and stage.lower() not in ("all", "unspecified", "all trimesters"):
+        stage_tokens = [tok for tok in re.split(r"[\s/&(),]+", stage.lower()) if len(tok) > 2]
+        for idx, meta in enumerate(store.get("metadatas", [])):
+            item_stage = meta.get("pregnancy_stage", "").lower()
+            if any(tok in item_stage for tok in stage_tokens):
+                similarities[idx] += 0.06
+
     best_idx = int(np.argmax(similarities))
     best_score = float(similarities[best_idx])
 
-    # Guardrail threshold: similarity below 0.35 indicates low relevance
+    # Guardrail threshold: similarity below 0.35 indicates low relevance or off-topic query
     if best_score < 0.35:
+        if not is_emergency and not is_maternal_domain_query(query_lower):
+            return {
+                "status": "off_topic",
+                "is_emergency": False,
+                "priority_level": "normal",
+                "message": (
+                    "I am dedicated exclusively to pregnancy and maternal healthcare guidance. "
+                    "I cannot answer unrelated topics, but I would be glad to help with questions about pregnancy, "
+                    "antenatal care, maternal nutrition, fetal development, labor, postpartum recovery, breastfeeding, or maternal vitals."
+                ),
+                "confidence_score": round(best_score * 100, 2)
+            }
         return {
             "status": "low_confidence",
             "is_emergency": is_emergency,
-            "priority_level": "high" if is_emergency else "medium",
+            "priority_level": "emergency" if is_emergency else "moderate",
             "message": (
-                "I do not have a verified WHO or ACOG guideline in my library that closely matches this specific question. "
+                "I do not have a verified WHO, ACOG, CDC, NHS, or UNICEF guideline in my library that closely matches this specific question. "
                 "To avoid giving incomplete or inaccurate medical advice, please discuss this directly with your obstetrician, midwife, or healthcare provider."
             ),
             "confidence_score": round(best_score * 100, 2)
@@ -240,20 +295,18 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
     else:
         fresh_item = best_meta
 
-    # Determine effective priority level and emergency status
+    # Determine effective 5-tier priority level and emergency status
     raw_priority = fresh_item.get("priority_level")
-    if not raw_priority:
-        raw_priority = "high" if fresh_item.get("status_type") == "emergency" else "normal"
-
-    effective_emergency = is_emergency or (raw_priority == "high") or (fresh_item.get("status_type") == "emergency")
-    effective_priority = "high" if effective_emergency else raw_priority
+    status_type = fresh_item.get("status_type")
+    effective_emergency = is_emergency or (raw_priority == "emergency") or (status_type == "emergency")
+    effective_priority = _normalize_priority_level(raw_priority, status_type, effective_emergency)
 
     return {
         "status": "success",
         "id": fresh_item.get("id", ""),
         "is_emergency": effective_emergency,
         "priority_level": effective_priority,
-        "status_type": fresh_item.get("status_type", "emergency" if effective_emergency else "routine"),
+        "status_type": status_type or ("emergency" if effective_emergency else "routine"),
         "topic": fresh_item.get("topic", "Clinical Guidance"),
         "subtopic": fresh_item.get("subtopic", ""),
         "pregnancy_stage": fresh_item.get("pregnancy_stage", "All Trimesters"),
@@ -261,6 +314,8 @@ def retrieve_clinical_guidance(query: str, top_k: int = 1) -> dict:
         "summary": fresh_item.get("summary", ""),
         "recommendation": fresh_item.get("recommendation", ""),
         "recommended_actions": fresh_item.get("recommended_actions", []),
+        "precautions": fresh_item.get("precautions", []),
+        "warning_signs": fresh_item.get("warning_signs", []),
         "when_to_seek_care": fresh_item.get("when_to_seek_care", []),
         "source_org": fresh_item.get("source_org", "ACOG / WHO"),
         "guideline_reference": fresh_item.get("guideline_reference", ""),

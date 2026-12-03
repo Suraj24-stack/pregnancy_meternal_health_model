@@ -1,9 +1,19 @@
-"""Backend integration, vitals parsing, 3-tier clinical priority classification, and response formatting."""
+"""Backend integration, vitals parsing, 5-tier clinical priority classification, and response formatting."""
 
 import re
 import requests
 
 BACKEND_BASE_URL = "http://127.0.0.1:8000"
+
+SYSTEM_PROMPT = (
+    "You are a specialized Pregnancy and Maternal Healthcare AI Assistant, dedicated exclusively to providing "
+    "accurate, genuine, evidence-based, and personalized educational guidance on pregnancy, antenatal care, "
+    "maternal nutrition, fetal development, pregnancy symptoms, maternal complications, physiological risk assessment, "
+    "labor, childbirth, postpartum recovery, breastfeeding, medications, supplements, and maternal emergencies. "
+    "Classify clinically relevant responses using NORMAL (Green), LOW (Blue), MODERATE (Yellow), HIGH (Orange), "
+    "and EMERGENCY (Red) priority levels based on verified WHO, ACOG, CDC, NHS, and UNICEF guidelines. "
+    "Core Principle: Patient Safety > Medical Accuracy > Clinical Evidence > Clarity > Personalization."
+)
 
 
 def check_backend_health() -> tuple[bool, dict | None]:
@@ -140,10 +150,12 @@ def parse_vitals_from_text(text: str) -> tuple[dict | None, list[str], list[str]
 
 def classify_vitals_priority(vitals: dict, api_result: dict) -> dict:
     """
-    Classify physiological vitals + ML screening output into a 3-tier clinical priority:
+    Classify physiological vitals + ML screening output into a 5-tier clinical priority:
     - normal (Green)
-    - medium (Amber)
-    - high (Red)
+    - low (Blue)
+    - moderate (Yellow)
+    - high (Orange)
+    - emergency (Red)
     """
     sys_bp = float(vitals.get("SystolicBP", 120.0))
     dia_bp = float(vitals.get("DiastolicBP", 80.0))
@@ -184,7 +196,7 @@ def classify_vitals_priority(vitals: dict, api_result: dict) -> dict:
         reasons.append(f"Blood glucose ({bs_val:.1f} mmol/L) is near the upper end of the expected pregnancy range.")
 
     if high_fever:
-        reasons.append(f"Body temperature ({temp_val:.1f}°F) indicates a fever requiring clinical review.")
+        reasons.append(f"Body temperature ({temp_val:.1f}°F) indicates a fever requiring urgent clinical review.")
     if high_hr:
         reasons.append(f"Resting heart rate ({int(hr_val)} bpm) is significantly elevated.")
     elif elevated_hr:
@@ -194,26 +206,32 @@ def classify_vitals_priority(vitals: dict, api_result: dict) -> dict:
     if has_modifiers:
         reasons.append("Selected pregnancy history or diabetes factors call for closer personalized clinical follow-up.")
 
-    # Priority decision matrix
-    if severe_bp or high_bp or high_fever or high_hr or (pred_label == "High Risk" and p_high >= 0.65) or (high_bs and pred_label == "High Risk"):
+    # 5-tier Priority decision matrix
+    if severe_bp or high_fever or high_hr or (pred_label == "High Risk" and p_high >= 0.75):
+        priority = "emergency"
+        is_emergency = True
+    elif high_bp or (high_bs and pred_label == "High Risk") or (pred_label == "High Risk" and p_high >= 0.65):
         priority = "high"
-        is_emergency = severe_bp or high_bp or high_fever or high_hr or p_high >= 0.75
-    elif elevated_bp or high_bs or borderline_bs or elevated_hr or (0.35 <= p_high < 0.65) or has_modifiers or age_val >= 35:
-        priority = "medium"
+        is_emergency = False
+    elif elevated_bp or high_bs or borderline_bs or elevated_hr or (0.35 <= p_high < 0.65):
+        priority = "moderate"
+        is_emergency = False
+    elif has_modifiers or age_val >= 35:
+        priority = "low"
         is_emergency = False
     else:
         priority = "normal"
         is_emergency = False
 
     # Individual vital chips for clear scannability
-    bp_status = "high" if high_bp else ("medium" if elevated_bp else "normal")
-    bs_status = "high" if high_bs else ("medium" if borderline_bs else "normal")
-    hr_status = "high" if high_hr else ("medium" if elevated_hr else "normal")
+    bp_status = "emergency" if severe_bp else ("high" if high_bp else ("moderate" if elevated_bp else "normal"))
+    bs_status = "high" if high_bs else ("moderate" if borderline_bs else "normal")
+    hr_status = "emergency" if high_hr else ("moderate" if elevated_hr else "normal")
 
     vital_chips = [
         {"label": "Blood Pressure", "value": f"{int(sys_bp)}/{int(dia_bp)} mmHg", "status": bp_status},
         {"label": "Blood Glucose", "value": f"{bs_val:.1f} mmol/L", "status": bs_status},
-        {"label": "Maternal Age", "value": f"{int(age_val)} yrs", "status": "medium" if age_val >= 35 else "normal"},
+        {"label": "Maternal Age", "value": f"{int(age_val)} yrs", "status": "low" if age_val >= 35 else "normal"},
         {"label": "Heart Rate", "value": f"{int(hr_val)} bpm", "status": hr_status},
     ]
 
@@ -237,8 +255,8 @@ def build_vitals_response(
     priority = cls["priority"]
     is_emergency = cls["is_emergency"]
 
-    if priority == "high":
-        title = "Elevated Maternal Vitals — Prompt Clinical Evaluation Recommended"
+    if priority == "emergency":
+        title = "Emergency Maternal Vitals Alert — Immediate Obstetric Care Required"
         if cls["severe_bp"]:
             emergency_message = (
                 "Your blood pressure reading is in the severe range (>= 160/110 mmHg). "
@@ -246,35 +264,82 @@ def build_vitals_response(
             )
         else:
             emergency_message = (
-                "One or more physiological readings exceed standard pregnancy safety thresholds. "
-                "Please contact your obstetrician, midwife, or maternity triage unit promptly for direct evaluation—especially if you also feel a headache, vision changes, upper abdominal pain, or reduced baby movement."
+                "Critical physiological readings were detected. "
+                "Please contact your maternity triage unit, obstetrician, or local emergency services immediately—do not wait for a routine appointment."
             )
         summary = (
-            "Based on the readings you shared, this screening indicates a **High Priority** maternal risk profile. "
-            + (" ".join(cls["reasons"]) if cls["reasons"] else "Readings fall outside typical low-risk pregnancy ranges.")
+            "Based on the readings you shared, this screening indicates an **EMERGENCY (Red)** maternal risk profile. "
+            + (" ".join(cls["reasons"]) if cls["reasons"] else "Readings fall in a critical range requiring immediate care.")
         )
         actions = [
-            "Contact your obstetrician, midwife, or maternity triage clinic promptly to review these measurements.",
-            "If checking blood pressure at home, rest quietly for 5 minutes and repeat once—do not delay urgent care if readings remain >= 140/90 mmHg or if you feel unwell.",
-            "Watch closely for warning symptoms: severe headache, blurry vision, upper right abdominal pain, chest tightness, swelling, or decreased fetal movement.",
+            "Seek immediate in-person evaluation at your nearest maternity triage unit or emergency department.",
+            "Do not drive yourself if you feel dizzy, short of breath, or have visual changes.",
+            "Bring a record of your recent blood pressure, glucose, and temperature readings.",
         ]
-    elif priority == "medium":
-        title = "Borderline Readings — Closer Monitoring & Follow-Up Suggested"
+        precautions = [
+            "Do not take unprescribed medications to lower blood pressure or mask a severe headache before being evaluated.",
+        ]
+        warning_signs = [
+            "Severe headache, blurry vision or flashing lights, upper right abdominal pain, chest pain, shortness of breath, or decreased fetal movement."
+        ]
+    elif priority == "high":
+        title = "High Priority Vitals — Prompt Clinical Evaluation Recommended"
         emergency_message = None
         summary = (
-            "This screening indicates a **Medium Priority** profile. While these readings do not immediately signal an emergency on their own, "
+            "Based on the readings you shared, this screening indicates a **HIGH (Orange)** maternal risk profile. "
+            + (" ".join(cls["reasons"]) if cls["reasons"] else "Readings exceed standard pregnancy thresholds and need prompt obstetric review.")
+        )
+        actions = [
+            "Contact your obstetrician, midwife, or maternity triage clinic promptly today to review these measurements.",
+            "If checking blood pressure at home, rest quietly for 5 minutes and repeat once—do not delay urgent care if readings remain >= 140/90 mmHg or if you feel unwell.",
+            "Keep a dated log of your readings to share with your care team.",
+        ]
+        precautions = [
+            "Avoid strenuous exertion and monitor closely for any new symptoms while awaiting clinical review.",
+        ]
+        warning_signs = [
+            "Blood pressure >= 160/110 mmHg, severe headache, vision changes, upper right abdominal pain, sudden swelling, or decreased fetal movement."
+        ]
+    elif priority == "moderate":
+        title = "Moderate Priority — Closer Monitoring & Follow-Up Suggested"
+        emergency_message = None
+        summary = (
+            "This screening indicates a **MODERATE (Yellow)** profile. While these readings do not immediately signal an emergency on their own, "
             + (" ".join(cls["reasons"]) if cls["reasons"] else "some indicators sit near clinical thresholds and merit closer attention.")
         )
         actions = [
             "Share these readings with your obstetrician or midwife so they can advise whether earlier follow-up or repeat testing is needed.",
             "Keep a brief daily log of blood pressure and/or blood glucose readings (with date and time) to help your clinician spot trends.",
-            "Maintain steady hydration, balanced meals, and rest, and seek prompt care if readings rise into the high range (>= 140/90 mmHg or >= 7.8 mmol/L) or new symptoms appear.",
+            "Maintain steady hydration, balanced meals, and rest, and seek prompt care if readings rise into the high range (>= 140/90 mmHg or >= 7.8 mmol/L).",
         ]
-    else:
-        title = "Reassuring Vitals — Within Typical Pregnancy Reference Ranges"
+        precautions = [
+            "Use a properly sized upper-arm cuff after resting quietly for 5 minutes before re-checking blood pressure.",
+        ]
+        warning_signs = [
+            "Readings rising to >= 140/90 mmHg, persistent headache, visual changes, or reduced fetal movement."
+        ]
+    elif priority == "low":
+        title = "Low Priority — Routine Care With Personalized Monitoring"
         emergency_message = None
         summary = (
-            "Based on the readings you shared, this screening indicates a **Normal Priority** profile. "
+            "This screening indicates a **LOW (Blue)** profile. Your current vitals are within typical pregnancy ranges, "
+            + (" ".join(cls["reasons"]) if cls["reasons"] else "with mild background factors that benefit from routine personalized follow-up.")
+        )
+        actions = [
+            "Continue your scheduled antenatal visits and share any relevant medical or pregnancy history with your care team.",
+            "Stay well hydrated, follow balanced pregnancy nutrition, and maintain your routine monitoring plan.",
+        ]
+        precautions = [
+            "Do not skip scheduled screenings (such as glucose or blood pressure checks) even when you feel well.",
+        ]
+        warning_signs = [
+            "Any new headache, vision changes, vaginal bleeding, fluid leakage, fever, or decreased fetal movement."
+        ]
+    else:
+        title = "Normal Vitals — Within Typical Pregnancy Reference Ranges"
+        emergency_message = None
+        summary = (
+            "Based on the readings you shared, this screening indicates a **NORMAL (Green)** profile. "
             "Your blood pressure and blood glucose sit within typical ACOG/WHO baseline targets for routine antenatal care."
         )
         actions = [
@@ -282,6 +347,10 @@ def build_vitals_response(
             "Stay well hydrated, follow balanced pregnancy nutrition, and monitor your baby's regular movement pattern in the third trimester.",
             "Always reach out to your care team if you notice new symptoms, even when home vitals appear normal.",
         ]
+        precautions = [
+            "Home vitals are a helpful snapshot, not a substitute for routine clinic blood pressure, urine, and fetal growth checks.",
+        ]
+        warning_signs = []
 
     # Clear uncertainty & non-diagnostic disclosure
     uncertainty_parts = [
@@ -304,6 +373,8 @@ def build_vitals_response(
         "summary": summary,
         "vital_chips": cls["vital_chips"],
         "recommended_actions": actions,
+        "precautions": precautions,
+        "warning_signs": warning_signs,
         "when_to_seek_care": [
             "Blood pressure >= 160/110 mmHg, severe headache, vision changes, vaginal bleeding, fluid leakage, or noticeably decreased fetal movement."
         ] if priority != "normal" else [],
@@ -323,10 +394,16 @@ def build_vitals_response(
         "",
         "Recommended Actions:",
         *[f"- {a}" for a in actions],
+    ]
+    if precautions:
+        plain_lines.extend(["", "Precautions:", *[f"- {p}" for p in precautions]])
+    if warning_signs:
+        plain_lines.extend(["", "Warning Signs:", *[f"- {w}" for w in warning_signs]])
+    plain_lines.extend([
         "",
         f"Reference: {structured['guideline_reference']}",
         f"Note: {structured['uncertainty_note']}",
-    ]
+    ])
     return structured, "\n".join(plain_lines)
 
 
@@ -349,12 +426,34 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
         plain = structured["title"] + "\n" + structured["intro"].replace("**", "")
         return structured, plain
 
-    if status in ("low_confidence", "fallback"):
-        is_emg = bool(rag_res.get("is_emergency", False))
-        priority = "high" if is_emg else "medium"
+    if status == "off_topic":
         msg = rag_res.get(
             "message",
-            "I do not have a verified WHO or ACOG guideline closely matching this question. Please consult your obstetrician or midwife.",
+            "I am dedicated exclusively to pregnancy and maternal healthcare guidance. Please ask a pregnancy or maternal health question.",
+        )
+        structured = {
+            "kind": "off_topic",
+            "priority": "normal",
+            "is_emergency": False,
+            "emergency_message": None,
+            "title": "Pregnancy & Maternal Healthcare Scope",
+            "stage": "Scope Redirect",
+            "summary": msg,
+            "recommended_actions": [
+                "Ask about pregnancy symptoms, antenatal care, maternal nutrition, fetal development, labor, postpartum recovery, breastfeeding, or medication safety.",
+                "Share physiological vitals (e.g., BP 125/82, Sugar 6.5) for a 5-tier maternal risk screening.",
+            ],
+            "uncertainty_note": "This assistant is dedicated exclusively to evidence-based pregnancy and maternal healthcare education.",
+        }
+        plain = f"PRIORITY: NORMAL\n{structured['title']}\n\n{msg}"
+        return structured, plain
+
+    if status in ("low_confidence", "fallback"):
+        is_emg = bool(rag_res.get("is_emergency", False))
+        priority = "emergency" if is_emg else "moderate"
+        msg = rag_res.get(
+            "message",
+            "I do not have a verified WHO, ACOG, CDC, NHS, or UNICEF guideline closely matching this question. Please consult your obstetrician or midwife.",
         )
         structured = {
             "kind": "uncertainty",
@@ -373,7 +472,7 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
                 "Discuss personalized symptoms or medication questions directly with your obstetrician or midwife.",
             ],
             "uncertainty_note": (
-                "To keep maternal health guidance safe and accurate, this assistant avoids guessing when a topic is outside its verified WHO & ACOG guideline library."
+                "To keep maternal health guidance safe and accurate, this assistant avoids guessing when a topic is outside its verified WHO, ACOG, CDC, NHS & UNICEF guideline library."
             ),
         }
         plain = f"PRIORITY: {priority.upper()}\n{structured['title']}\n\n{msg}\n\nNote: {structured['uncertainty_note']}"
@@ -381,13 +480,15 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
 
     # Verified clinical guideline match
     priority = rag_res.get("priority_level", "normal")
-    is_emg = bool(rag_res.get("is_emergency", False)) or priority == "high"
+    is_emg = bool(rag_res.get("is_emergency", False)) or priority == "emergency"
     topic = rag_res.get("topic", "Clinical Guidance")
     subtopic = rag_res.get("subtopic", "")
     title = f"{subtopic}" if subtopic else topic
     summary = rag_res.get("summary") or rag_res.get("recommendation", "")
     detail = rag_res.get("recommendation", "")
     actions = rag_res.get("recommended_actions", [])
+    precautions = rag_res.get("precautions", [])
+    warning_signs = rag_res.get("warning_signs", [])
     seek_care = rag_res.get("when_to_seek_care", [])
 
     emergency_message = None
@@ -408,12 +509,14 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
         "summary": summary,
         "detail": detail if detail != summary else "",
         "recommended_actions": actions,
+        "precautions": precautions,
+        "warning_signs": warning_signs,
         "when_to_seek_care": seek_care,
         "source_org": rag_res.get("source_org", "WHO / ACOG"),
         "guideline_reference": rag_res.get("guideline_reference", ""),
         "source_url": rag_res.get("source_url", "#"),
         "uncertainty_note": (
-            "This information summarizes general WHO/ACOG clinical guidance for educational support and is not a personal medical diagnosis. "
+            "This information summarizes general WHO/ACOG/CDC/NHS/UNICEF clinical guidance for educational support and is not a personal medical diagnosis. "
             "Your obstetrician or midwife can tailor advice to your specific medical history."
         ),
     }
@@ -428,6 +531,10 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
         plain_lines.extend(["", structured["detail"]])
     if actions:
         plain_lines.extend(["", "Recommended Actions:", *[f"- {a}" for a in actions]])
+    if precautions:
+        plain_lines.extend(["", "Precautions:", *[f"- {p}" for p in precautions]])
+    if warning_signs:
+        plain_lines.extend(["", "Warning Signs:", *[f"- {w}" for w in warning_signs]])
     if seek_care:
         plain_lines.extend(["", "When to Seek Immediate Care:", *[f"- {s}" for s in seek_care]])
     plain_lines.extend([

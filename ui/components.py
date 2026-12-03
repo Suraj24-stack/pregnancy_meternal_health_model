@@ -73,12 +73,17 @@ SUGGESTED_QUESTIONS = [
 
 
 def _priority_meta(priority: str) -> tuple[str, str, str]:
-    """Return (badge_class, label, svg_icon) for normal | medium | high."""
-    if priority == "high":
-        return "badge-high", "High Priority", icon_alert_octagon(15, "#991B1B")
-    if priority == "medium":
-        return "badge-medium", "Medium Priority", icon_alert_triangle(15, "#92400E")
-    return "badge-normal", "Normal", icon_check_circle(15, "#166534")
+    """Return (badge_class, label, svg_icon) for normal | low | moderate | high | emergency."""
+    p = (priority or "normal").lower()
+    if p == "emergency":
+        return "badge-emergency", "EMERGENCY", icon_alert_octagon(15, "#991B1B")
+    if p == "high":
+        return "badge-high", "HIGH Priority", icon_alert_octagon(15, "#C2410C")
+    if p in ("moderate", "medium"):
+        return "badge-moderate", "MODERATE Priority", icon_alert_triangle(15, "#854D0E")
+    if p == "low":
+        return "badge-low", "LOW Priority", icon_info(15, "#1D4ED8")
+    return "badge-normal", "NORMAL", icon_check_circle(15, "#166534")
 
 
 def _escape_html_lines(text: str) -> str:
@@ -168,6 +173,24 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
+    # Precautions
+    precautions = data.get("precautions", [])
+    if precautions:
+        items_html = "".join(f'<li>{_escape_html_lines(p)}</li>' for p in precautions)
+        parts.append(
+            f'<div class="clinical-section-title">Precautions</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
+    # Warning signs
+    warning_signs = data.get("warning_signs", [])
+    if warning_signs:
+        items_html = "".join(f'<li>{_escape_html_lines(w)}</li>' for w in warning_signs)
+        parts.append(
+            f'<div class="clinical-section-title">Warning Signs</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
     # When to seek immediate care
     seek_care = data.get("when_to_seek_care", [])
     if seek_care:
@@ -250,6 +273,24 @@ def render_sidebar() -> None:
                     st.session_state.active_view = view_key
                     st.rerun()
 
+        # Pregnancy Stage Context Selector
+        st.markdown('<div class="sidebar-section-label">Pregnancy Stage</div>', unsafe_allow_html=True)
+        stage_options = [
+            "All / Unspecified",
+            "Preconception",
+            "First Trimester (1–12 wks)",
+            "Second Trimester (13–27 wks)",
+            "Third Trimester (28–40+ wks)",
+            "Labor & Delivery",
+            "Postpartum & Breastfeeding",
+        ]
+        st.selectbox(
+            "Current stage (optional)",
+            options=stage_options,
+            key="pregnancy_stage",
+            help="Helps tailor retrieved clinical guidance to your current stage without guessing.",
+        )
+
         # 7. Chat History
         st.markdown('<div class="sidebar-section-label">Chat History</div>', unsafe_allow_html=True)
         has_any_history = False
@@ -321,7 +362,8 @@ def _process_user_prompt(prompt: str) -> None:
             }
             plain = structured["summary"]
     else:
-        rag_res = retrieve_clinical_guidance(prompt)
+        stage_ctx = st.session_state.get("pregnancy_stage", "All / Unspecified")
+        rag_res = retrieve_clinical_guidance(prompt, stage=None if stage_ctx == "All / Unspecified" else stage_ctx)
         structured, plain = build_guideline_response(rag_res)
 
     append_message("assistant", plain, structured=structured, plain_text=plain)
@@ -342,8 +384,8 @@ def render_chat_view() -> None:
             f'<p>Calm, evidence-based pregnancy support grounded in <strong>WHO and ACOG</strong> clinical guidelines. '
             f'Ask a pregnancy question or share vitals (such as blood pressure and blood sugar) for a clear, color-coded screening summary.</p>'
             f'<div class="welcome-badges">'
-            f'<span class="soft-pill">WHO & ACOG Aligned</span>'
-            f'<span class="soft-pill">Normal · Medium · High Priority Triage</span>'
+            f'<span class="soft-pill">WHO · ACOG · CDC · NHS · UNICEF</span>'
+            f'<span class="soft-pill">5-Tier Triage: Normal · Low · Moderate · High · Emergency</span>'
             f'<span class="soft-pill">Educational Support — Not a Diagnosis</span>'
             f'</div>'
             f'</div>',
@@ -619,7 +661,7 @@ def render_vitals_reference_view() -> None:
         f'<div class="page-header-card">'
         f'<div class="page-header-icon">{icon_heart_pulse(22, "#C85A82")}</div>'
         f'<div><h2>Clinical Vitals Reference (WHO & ACOG)</h2>'
-        f'<p>Understand standard maternal physiological reference ranges using our three-level priority guide: Normal (Green), Medium (Amber), and High (Red).</p>'
+        f'<p>Understand standard maternal physiological reference ranges using our 5-level priority guide: Normal (Green), Low (Blue), Moderate (Yellow), High (Orange), and Emergency (Red).</p>'
         f'</div></div>',
         unsafe_allow_html=True,
     )
@@ -631,9 +673,9 @@ def render_vitals_reference_view() -> None:
             '<div class="ref-card">'
             '<h4>Blood Pressure (mmHg)</h4>'
             '<div class="ref-row"><span><strong>Below 120 / 80</strong></span><span class="priority-badge badge-normal">Normal</span></div>'
-            '<div class="ref-row"><span><strong>120–139 / 80–89</strong> (Elevated)</span><span class="priority-badge badge-medium">Medium</span></div>'
-            '<div class="ref-row"><span><strong>>= 140 / >= 90</strong> (Hypertension)</span><span class="priority-badge badge-high">High</span></div>'
-            '<div class="ref-row"><span><strong>>= 160 / >= 110</strong> (Severe Emergency)</span><span class="priority-badge badge-high">High · Urgent</span></div>'
+            '<div class="ref-row"><span><strong>120–139 / 80–89</strong> (Elevated)</span><span class="priority-badge badge-moderate">Moderate</span></div>'
+            '<div class="ref-row"><span><strong>140–159 / 90–109</strong> (Hypertension)</span><span class="priority-badge badge-high">High</span></div>'
+            '<div class="ref-row"><span><strong>>= 160 / >= 110</strong> (Severe Emergency)</span><span class="priority-badge badge-emergency">Emergency</span></div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -642,8 +684,8 @@ def render_vitals_reference_view() -> None:
             '<div class="ref-card">'
             '<h4>Resting Maternal Heart Rate</h4>'
             '<div class="ref-row"><span><strong>70–100 bpm</strong> (Expected pregnancy range)</span><span class="priority-badge badge-normal">Normal</span></div>'
-            '<div class="ref-row"><span><strong>101–119 bpm</strong> (Mildly elevated)</span><span class="priority-badge badge-medium">Medium</span></div>'
-            '<div class="ref-row"><span><strong>>= 120 bpm</strong> or with dizziness/chest pain</span><span class="priority-badge badge-high">High</span></div>'
+            '<div class="ref-row"><span><strong>101–119 bpm</strong> (Mildly elevated)</span><span class="priority-badge badge-moderate">Moderate</span></div>'
+            '<div class="ref-row"><span><strong>>= 120 bpm</strong> or with dizziness/chest pain</span><span class="priority-badge badge-emergency">Emergency</span></div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -653,7 +695,7 @@ def render_vitals_reference_view() -> None:
             '<div class="ref-card">'
             '<h4>Blood Glucose (mmol/L)</h4>'
             '<div class="ref-row"><span><strong>Fasting &lt; 5.3</strong> · 1-hr post-meal &lt; 7.8</span><span class="priority-badge badge-normal">Normal</span></div>'
-            '<div class="ref-row"><span><strong>7.0 – 7.7 mmol/L</strong> (Borderline)</span><span class="priority-badge badge-medium">Medium</span></div>'
+            '<div class="ref-row"><span><strong>7.0 – 7.7 mmol/L</strong> (Borderline)</span><span class="priority-badge badge-moderate">Moderate</span></div>'
             '<div class="ref-row"><span><strong>>= 7.8 mmol/L</strong> (Elevated / GDM alert)</span><span class="priority-badge badge-high">High</span></div>'
             '</div>',
             unsafe_allow_html=True,
@@ -663,9 +705,9 @@ def render_vitals_reference_view() -> None:
             '<div class="ref-card">'
             '<h4>Body Temperature & Fetal Movement</h4>'
             '<div class="ref-row"><span><strong>Temp 97.0°F – 99.5°F</strong> (36.1°C – 37.5°C)</span><span class="priority-badge badge-normal">Normal</span></div>'
-            '<div class="ref-row"><span><strong>Temp >= 100.4°F</strong> (38.0°C Fever)</span><span class="priority-badge badge-high">High</span></div>'
+            '<div class="ref-row"><span><strong>Temp >= 100.4°F</strong> (38.0°C Fever)</span><span class="priority-badge badge-emergency">Emergency</span></div>'
             '<div class="ref-row"><span><strong>Kick Counts (>= 28 wks):</strong> >= 10 in 2 hrs</span><span class="priority-badge badge-normal">Normal</span></div>'
-            '<div class="ref-row"><span><strong>Decreased / Absent Kicks</strong></span><span class="priority-badge badge-high">High · Urgent</span></div>'
+            '<div class="ref-row"><span><strong>Decreased / Absent Kicks</strong></span><span class="priority-badge badge-emergency">Emergency</span></div>'
             '</div>',
             unsafe_allow_html=True,
         )

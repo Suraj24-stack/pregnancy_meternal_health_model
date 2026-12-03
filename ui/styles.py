@@ -406,11 +406,20 @@ footer { visibility: hidden; }
     border-left: 4px solid #22C55E;
 }
 
+.clinical-card-low {
+    border-left: 4px solid #3B82F6;
+}
+
+.clinical-card-moderate,
 .clinical-card-medium {
-    border-left: 4px solid #F59E0B;
+    border-left: 4px solid #EAB308;
 }
 
 .clinical-card-high {
+    border-left: 4px solid #F97316;
+}
+
+.clinical-card-emergency {
     border-left: 4px solid #EF4444;
 }
 
@@ -440,13 +449,26 @@ footer { visibility: hidden; }
     border: 1px solid var(--green-border);
 }
 
+.badge-low {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+.badge-moderate,
 .badge-medium {
-    background-color: var(--bg-soft-amber);
-    color: var(--amber-text);
-    border: 1px solid var(--amber-border);
+    background-color: #FEFCE8;
+    color: #854D0E;
+    border: 1px solid #FDE047;
 }
 
 .badge-high {
+    background-color: #FFF7ED;
+    color: #C2410C;
+    border: 1px solid #FDBA74;
+}
+
+.badge-emergency {
     background-color: var(--bg-soft-red);
     color: var(--red-text);
     border: 1px solid var(--red-border);
@@ -550,12 +572,23 @@ footer { visibility: hidden; }
     background-color: #F3FDF7;
 }
 
+.vital-chip-status-low {
+    border-color: #BFDBFE;
+    background-color: #EFF6FF;
+}
+
+.vital-chip-status-moderate,
 .vital-chip-status-medium {
-    border-color: var(--amber-border);
-    background-color: #FFFDF2;
+    border-color: #FDE047;
+    background-color: #FEFCE8;
 }
 
 .vital-chip-status-high {
+    border-color: #FDBA74;
+    background-color: #FFF7ED;
+}
+
+.vital-chip-status-emergency {
     border-color: var(--red-border);
     background-color: #FFF5F5;
 }
