@@ -954,7 +954,6 @@ footer { visibility: hidden; }
 /* Flat hairline-bordered form sections */
 .st-key-calc_sec_context,
 .st-key-calc_sec_primary,
-.st-key-calc_sec_history,
 .st-key-calc_sec_symptoms {
     background-color: #FFFFFF !important;
     border: 1px solid var(--border-subtle) !important;
@@ -965,7 +964,6 @@ footer { visibility: hidden; }
 
 .st-key-calc_sec_context > [data-testid="stVerticalBlock"],
 .st-key-calc_sec_primary > [data-testid="stVerticalBlock"],
-.st-key-calc_sec_history > [data-testid="stVerticalBlock"],
 .st-key-calc_sec_symptoms > [data-testid="stVerticalBlock"] {
     gap: 0.7rem !important;
 }
@@ -1033,7 +1031,6 @@ footer { visibility: hidden; }
 }
 
 /* Compact, scannable checkbox groups */
-.st-key-calc_sec_history [data-testid="stVerticalBlock"],
 .st-key-calc_urgent_group [data-testid="stVerticalBlock"],
 .st-key-calc_other_group [data-testid="stVerticalBlock"] {
     gap: 0.28rem !important;
@@ -1166,7 +1163,6 @@ footer { visibility: hidden; }
     }
     .st-key-calc_sec_context,
     .st-key-calc_sec_primary,
-    .st-key-calc_sec_history,
     .st-key-calc_sec_symptoms {
         padding: 0.85rem 0.9rem 0.95rem 0.9rem !important;
     }

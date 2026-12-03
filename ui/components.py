@@ -652,34 +652,13 @@ def render_calculator_view() -> None:
                     key="calc_age",
                 )
 
-        # Additional optional measurements omitted from UI (kept None for downstream logic compatibility)
+        # Additional optional measurements & clinical history omitted from UI (kept empty for downstream logic compatibility)
         calc_hr = None
         calc_temp = None
         calc_bmi = None
+        selected_history: list[str] = []
 
-        # Section 3: Relevant Clinical History
-        with st.container(border=True, key="calc_sec_history"):
-            st.markdown(
-                '<div class="calc-section-header">'
-                '<div class="calc-section-title">Relevant Clinical History</div>'
-                '<div class="calc-section-desc">Select any prior or ongoing conditions that apply.</div>'
-                '</div>',
-                unsafe_allow_html=True,
-            )
-            selected_history: list[str] = []
-            hist_items = list(CLINICAL_HISTORY_OPTIONS.items())
-            hist_mid = (len(hist_items) + 1) // 2
-            hist_col1, hist_col2 = st.columns(2, gap="medium")
-            with hist_col1:
-                for h_key, h_label in hist_items[:hist_mid]:
-                    if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
-                        selected_history.append(h_key)
-            with hist_col2:
-                for h_key, h_label in hist_items[hist_mid:]:
-                    if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
-                        selected_history.append(h_key)
-
-        # Section 5: Current Symptoms
+        # Section 3: Current Symptoms
         with st.container(border=True, key="calc_sec_symptoms"):
             st.markdown(
                 '<div class="calc-section-header">'
