@@ -652,52 +652,12 @@ def render_calculator_view() -> None:
                     key="calc_age",
                 )
 
-        # Section 3: Additional Measurements
-        with st.container(border=True, key="calc_sec_additional"):
-            st.markdown(
-                '<div class="calc-section-header">'
-                '<div class="calc-section-title">Additional Measurements</div>'
-                '<div class="calc-section-desc">Optional physiological metrics to enrich your screening summary.</div>'
-                '</div>',
-                unsafe_allow_html=True,
-            )
-            add_row1_col1, add_row1_col2 = st.columns(2, gap="medium")
-            with add_row1_col1:
-                calc_hr = st.number_input(
-                    "Resting Heart Rate (bpm)",
-                    min_value=30,
-                    max_value=220,
-                    value=None,
-                    step=1,
-                    placeholder="Optional, e.g. 76",
-                    key="calc_hr",
-                )
-            with add_row1_col2:
-                calc_temp = st.number_input(
-                    "Body Temperature (°F)",
-                    min_value=93.0,
-                    max_value=107.0,
-                    value=None,
-                    step=0.1,
-                    format="%.1f",
-                    placeholder="Optional, e.g. 98.6",
-                    key="calc_temp",
-                )
+        # Additional optional measurements omitted from UI (kept None for downstream logic compatibility)
+        calc_hr = None
+        calc_temp = None
+        calc_bmi = None
 
-            add_row2_col1, _ = st.columns(2, gap="medium")
-            with add_row2_col1:
-                calc_bmi = st.number_input(
-                    "Body Mass Index (BMI)",
-                    min_value=12.0,
-                    max_value=70.0,
-                    value=None,
-                    step=0.1,
-                    format="%.1f",
-                    placeholder="Optional, e.g. 24.5",
-                    key="calc_bmi",
-                )
-
-        # Section 4: Relevant Clinical History
+        # Section 3: Relevant Clinical History
         with st.container(border=True, key="calc_sec_history"):
             st.markdown(
                 '<div class="calc-section-header">'
