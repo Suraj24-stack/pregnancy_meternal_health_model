@@ -879,6 +879,305 @@ footer { visibility: hidden; }
         max-width: 100%;
     }
 }
+
+/* =========================================================
+   Direct Physiological Risk Calculator — Scoped UI Styles
+   Strictly isolated to .st-key-calc_page
+   ========================================================= */
+.st-key-calc_page {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.st-key-calc_page > [data-testid="stVerticalBlock"] {
+    gap: 0.85rem !important;
+}
+
+/* Clean flat clinical header (no gradient, no heavy shadow) */
+.st-key-calc_page .calc-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 0 0 16px 0;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+}
+
+.st-key-calc_page .calc-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.st-key-calc_page .calc-header-text {
+    flex: 1;
+    min-width: 220px;
+}
+
+.st-key-calc_page .calc-header-text h2 {
+    font-size: 1.32rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 4px 0 !important;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.st-key-calc_page .calc-header-text p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.st-key-calc_page .calc-required-note {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-rose-dark);
+    background-color: var(--bg-soft-rose);
+    border: 1px solid #F3D1DF;
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    align-self: center;
+}
+
+/* Flat hairline-bordered form sections */
+.st-key-calc_sec_context,
+.st-key-calc_sec_primary,
+.st-key-calc_sec_additional,
+.st-key-calc_sec_history,
+.st-key-calc_sec_symptoms {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px !important;
+    padding: 1.05rem 1.2rem 1.15rem 1.2rem !important;
+    box-shadow: none !important;
+}
+
+.st-key-calc_sec_context > [data-testid="stVerticalBlock"],
+.st-key-calc_sec_primary > [data-testid="stVerticalBlock"],
+.st-key-calc_sec_additional > [data-testid="stVerticalBlock"],
+.st-key-calc_sec_history > [data-testid="stVerticalBlock"],
+.st-key-calc_sec_symptoms > [data-testid="stVerticalBlock"] {
+    gap: 0.7rem !important;
+}
+
+/* Section header typography */
+.st-key-calc_page .calc-section-header {
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid #F5EDF1;
+}
+
+.st-key-calc_page .calc-section-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.st-key-calc_page .calc-section-desc {
+    font-size: 0.80rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+/* Refined input labels & controls scoped strictly to calculator */
+.st-key-calc_page [data-testid="stWidgetLabel"] p {
+    font-size: 0.83rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+}
+
+.st-key-calc_page [data-testid="stNumberInputContainer"],
+.st-key-calc_page [data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    border: 1px solid #DDD3D8 !important;
+    border-radius: 9px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.st-key-calc_page [data-testid="stNumberInputContainer"]:focus-within,
+.st-key-calc_page [data-baseweb="select"] > div:focus-within {
+    border-color: var(--accent-rose) !important;
+    box-shadow: 0 0 0 3px rgba(200, 90, 130, 0.12) !important;
+}
+
+.st-key-calc_page [data-testid="stNumberInput"] input {
+    background-color: #FFFFFF !important;
+    font-size: 0.90rem !important;
+    color: var(--text-primary) !important;
+}
+
+.st-key-calc_page [data-testid="stNumberInputStepDown"],
+.st-key-calc_page [data-testid="stNumberInputStepUp"] {
+    background-color: transparent !important;
+    color: var(--text-muted) !important;
+    border-left: 1px solid #F1E8EC !important;
+}
+
+.st-key-calc_page [data-testid="stNumberInputStepDown"]:hover,
+.st-key-calc_page [data-testid="stNumberInputStepUp"]:hover {
+    background-color: var(--bg-soft-rose) !important;
+    color: var(--accent-rose-dark) !important;
+}
+
+/* Compact, scannable checkbox groups */
+.st-key-calc_sec_history [data-testid="stVerticalBlock"],
+.st-key-calc_urgent_group [data-testid="stVerticalBlock"],
+.st-key-calc_other_group [data-testid="stVerticalBlock"] {
+    gap: 0.28rem !important;
+}
+
+.st-key-calc_page .stCheckbox {
+    margin: 0 !important;
+}
+
+.st-key-calc_page .stCheckbox label {
+    padding: 5px 8px !important;
+    border-radius: 8px !important;
+    transition: background-color 0.14s ease !important;
+    width: 100%;
+    align-items: flex-start !important;
+}
+
+.st-key-calc_page .stCheckbox label:hover {
+    background-color: #FAF6F8 !important;
+}
+
+.st-key-calc_page .stCheckbox label p {
+    font-size: 0.855rem !important;
+    font-weight: 500 !important;
+    color: var(--text-primary) !important;
+    line-height: 1.4 !important;
+}
+
+/* Urgent / Red-Flag Symptoms subtle red accent box */
+.st-key-calc_urgent_group {
+    background-color: #FFF9F9 !important;
+    border: 1px solid #FECACA !important;
+    border-left: 3.5px solid #DC2626 !important;
+    border-radius: 10px !important;
+    padding: 0.85rem 1rem 0.9rem 1rem !important;
+    box-shadow: none !important;
+}
+
+.st-key-calc_urgent_group .stCheckbox label:hover {
+    background-color: #FEF2F2 !important;
+}
+
+.st-key-calc_page .calc-urgent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #FEE2E2;
+}
+
+.st-key-calc_page .calc-urgent-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #991B1B;
+}
+
+.st-key-calc_page .calc-urgent-badge {
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #991B1B;
+    background-color: #FEE2E2;
+    border: 1px solid #FECACA;
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+/* Other Current Symptoms subtle neutral subgroup */
+.st-key-calc_other_group {
+    background-color: #FCFAFB !important;
+    border: 1px solid #EFE3E8 !important;
+    border-radius: 10px !important;
+    padding: 0.85rem 1rem 0.9rem 1rem !important;
+    box-shadow: none !important;
+}
+
+.st-key-calc_page .calc-subgroup-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #F3EAEF;
+}
+
+/* Prominent Evaluation Button */
+.st-key-calc_action_bar {
+    padding-top: 0.25rem;
+}
+
+.st-key-calc_action_bar .stButton > button[kind="primary"] {
+    min-height: 48px !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    border-radius: 12px !important;
+    background-color: var(--accent-rose) !important;
+    border: 1px solid var(--accent-rose) !important;
+    box-shadow: 0 2px 6px rgba(200, 90, 130, 0.20) !important;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.st-key-calc_action_bar .stButton > button[kind="primary"]:hover {
+    background-color: var(--accent-rose-dark) !important;
+    border-color: var(--accent-rose-dark) !important;
+    box-shadow: 0 3px 10px rgba(166, 61, 101, 0.26) !important;
+}
+
+.st-key-calc_page .subtle-disclaimer {
+    margin-top: 6px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+}
+
+/* Calculator mobile responsiveness */
+@media (max-width: 768px) {
+    .st-key-calc_page .calc-header {
+        padding-bottom: 12px;
+        gap: 10px;
+    }
+    .st-key-calc_page .calc-header-text h2 {
+        font-size: 1.18rem !important;
+    }
+    .st-key-calc_sec_context,
+    .st-key-calc_sec_primary,
+    .st-key-calc_sec_additional,
+    .st-key-calc_sec_history,
+    .st-key-calc_sec_symptoms {
+        padding: 0.85rem 0.9rem 0.95rem 0.9rem !important;
+    }
+    .st-key-calc_urgent_group,
+    .st-key-calc_other_group {
+        padding: 0.75rem 0.8rem !important;
+    }
+}
 </style>
         """,
         unsafe_allow_html=True,

@@ -534,207 +534,297 @@ def render_chat_view() -> None:
 # View 2: Direct Physiological Risk Calculator
 # ---------------------------------------------------------
 def render_calculator_view() -> None:
-    st.markdown(
-        f'<div class="page-header-card">'
-        f'<div class="page-header-icon">{icon_stethoscope(22, "#C85A82")}</div>'
-        f'<div><h2>Direct Physiological Risk Calculator</h2>'
-        f'<p>Enter your actual vital measurements, pregnancy context, symptoms, and history for a 5-tier evidence-based screening aligned with ACOG, WHO, CDC, and NHS guidelines.</p>'
-        f'</div></div>',
-        unsafe_allow_html=True,
-    )
-
-    stage_options = [
-        "All / Unspecified",
-        "Preconception",
-        "First Trimester (1–12 wks)",
-        "Second Trimester (13–27 wks)",
-        "Third Trimester (28–40+ wks)",
-        "Labor & Delivery",
-        "Postpartum & Breastfeeding",
-    ]
-    sidebar_stage = st.session_state.get("pregnancy_stage", "All / Unspecified")
-    default_stage_idx = stage_options.index(sidebar_stage) if sidebar_stage in stage_options else 0
-
-    ctx_col1, ctx_col2 = st.columns(2, gap="large")
-    with ctx_col1:
-        calc_stage = st.selectbox(
-            "Pregnancy Stage",
-            options=stage_options,
-            index=default_stage_idx,
-            key="calc_pregnancy_stage",
-            help="Contextualizes blood pressure, fetal movement, and postpartum screening rules.",
-        )
-    with ctx_col2:
-        calc_ga = st.number_input(
-            "Gestational Age (Weeks)",
-            min_value=1,
-            max_value=42,
-            value=None,
-            step=1,
-            placeholder="Optional (1–42 wks)",
-            key="calc_gestational_age",
+    with st.container(key="calc_page"):
+        st.markdown(
+            f'<div class="calc-header">'
+            f'<div class="calc-header-icon">{icon_stethoscope(20, "#C85A82")}</div>'
+            f'<div class="calc-header-text">'
+            f'<h2>Direct Physiological Risk Calculator</h2>'
+            f'<p>Enter your actual vital measurements, pregnancy context, symptoms, and history for a 5-tier evidence-based screening aligned with ACOG, WHO, CDC, and NHS guidelines.</p>'
+            f'</div>'
+            f'<span class="calc-required-note">* Required for core screening</span>'
+            f'</div>',
+            unsafe_allow_html=True,
         )
 
-    st.write("")
-    calc_col1, calc_col2 = st.columns(2, gap="large")
+        stage_options = [
+            "All / Unspecified",
+            "Preconception",
+            "First Trimester (1–12 wks)",
+            "Second Trimester (13–27 wks)",
+            "Third Trimester (28–40+ wks)",
+            "Labor & Delivery",
+            "Postpartum & Breastfeeding",
+        ]
+        sidebar_stage = st.session_state.get("pregnancy_stage", "All / Unspecified")
+        default_stage_idx = stage_options.index(sidebar_stage) if sidebar_stage in stage_options else 0
 
-    with calc_col1:
-        st.markdown("#### Primary Vitals")
-        calc_sys = st.number_input(
-            "Systolic Blood Pressure (mmHg) *",
-            min_value=50,
-            max_value=260,
-            value=None,
-            step=1,
-            placeholder="Enter reading, e.g. 118",
-            key="calc_sys_bp",
+        # Section 1: Pregnancy Context
+        with st.container(border=True, key="calc_sec_context"):
+            st.markdown(
+                '<div class="calc-section-header">'
+                '<div class="calc-section-title">Pregnancy Context</div>'
+                '<div class="calc-section-desc">Tailors blood pressure, fetal movement, and stage-specific screening thresholds.</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            ctx_col1, ctx_col2 = st.columns(2, gap="medium")
+            with ctx_col1:
+                calc_stage = st.selectbox(
+                    "Pregnancy Stage",
+                    options=stage_options,
+                    index=default_stage_idx,
+                    key="calc_pregnancy_stage",
+                    help="Contextualizes blood pressure, fetal movement, and postpartum screening rules.",
+                )
+            with ctx_col2:
+                calc_ga = st.number_input(
+                    "Gestational Age (Weeks)",
+                    min_value=1,
+                    max_value=42,
+                    value=None,
+                    step=1,
+                    placeholder="Optional (1–42 wks)",
+                    key="calc_gestational_age",
+                )
+
+        # Section 2: Primary Vitals
+        with st.container(border=True, key="calc_sec_primary"):
+            st.markdown(
+                '<div class="calc-section-header">'
+                '<div class="calc-section-title">Primary Vitals</div>'
+                '<div class="calc-section-desc">Core blood pressure, blood glucose, and maternal age readings.</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            bp_col1, bp_col2 = st.columns(2, gap="medium")
+            with bp_col1:
+                calc_sys = st.number_input(
+                    "Systolic Blood Pressure (mmHg) *",
+                    min_value=50,
+                    max_value=260,
+                    value=None,
+                    step=1,
+                    placeholder="Enter reading, e.g. 118",
+                    key="calc_sys_bp",
+                )
+            with bp_col2:
+                calc_dia = st.number_input(
+                    "Diastolic Blood Pressure (mmHg) *",
+                    min_value=30,
+                    max_value=160,
+                    value=None,
+                    step=1,
+                    placeholder="Enter reading, e.g. 76",
+                    key="calc_dia_bp",
+                )
+
+            glu_col1, glu_col2 = st.columns(2, gap="medium")
+            with glu_col1:
+                calc_glucose_type = st.selectbox(
+                    "Blood Glucose Measurement Type",
+                    options=GLUCOSE_MEASUREMENT_TYPES,
+                    index=0,
+                    key="calc_glucose_type",
+                    help="ACOG targets differ for Fasting (< 5.3), 1-hr Post-Meal (< 7.8), and 2-hr Post-Meal (< 6.7 mmol/L).",
+                )
+            with glu_col2:
+                calc_bs = st.number_input(
+                    "Blood Glucose / Sugar (mmol/L) *",
+                    min_value=1.0,
+                    max_value=40.0,
+                    value=None,
+                    step=0.1,
+                    format="%.1f",
+                    placeholder="Enter reading, e.g. 5.4",
+                    key="calc_bs",
+                )
+
+            age_col1, _ = st.columns(2, gap="medium")
+            with age_col1:
+                calc_age = st.number_input(
+                    "Maternal Age (Years)",
+                    min_value=12,
+                    max_value=60,
+                    value=None,
+                    step=1,
+                    placeholder="Optional, e.g. 29",
+                    key="calc_age",
+                )
+
+        # Section 3: Additional Measurements
+        with st.container(border=True, key="calc_sec_additional"):
+            st.markdown(
+                '<div class="calc-section-header">'
+                '<div class="calc-section-title">Additional Measurements</div>'
+                '<div class="calc-section-desc">Optional physiological metrics to enrich your screening summary.</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            add_row1_col1, add_row1_col2 = st.columns(2, gap="medium")
+            with add_row1_col1:
+                calc_hr = st.number_input(
+                    "Resting Heart Rate (bpm)",
+                    min_value=30,
+                    max_value=220,
+                    value=None,
+                    step=1,
+                    placeholder="Optional, e.g. 76",
+                    key="calc_hr",
+                )
+            with add_row1_col2:
+                calc_temp = st.number_input(
+                    "Body Temperature (°F)",
+                    min_value=93.0,
+                    max_value=107.0,
+                    value=None,
+                    step=0.1,
+                    format="%.1f",
+                    placeholder="Optional, e.g. 98.6",
+                    key="calc_temp",
+                )
+
+            add_row2_col1, _ = st.columns(2, gap="medium")
+            with add_row2_col1:
+                calc_bmi = st.number_input(
+                    "Body Mass Index (BMI)",
+                    min_value=12.0,
+                    max_value=70.0,
+                    value=None,
+                    step=0.1,
+                    format="%.1f",
+                    placeholder="Optional, e.g. 24.5",
+                    key="calc_bmi",
+                )
+
+        # Section 4: Relevant Clinical History
+        with st.container(border=True, key="calc_sec_history"):
+            st.markdown(
+                '<div class="calc-section-header">'
+                '<div class="calc-section-title">Relevant Clinical History</div>'
+                '<div class="calc-section-desc">Select any prior or ongoing conditions that apply.</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            selected_history: list[str] = []
+            hist_items = list(CLINICAL_HISTORY_OPTIONS.items())
+            hist_mid = (len(hist_items) + 1) // 2
+            hist_col1, hist_col2 = st.columns(2, gap="medium")
+            with hist_col1:
+                for h_key, h_label in hist_items[:hist_mid]:
+                    if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
+                        selected_history.append(h_key)
+            with hist_col2:
+                for h_key, h_label in hist_items[hist_mid:]:
+                    if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
+                        selected_history.append(h_key)
+
+        # Section 5: Current Symptoms
+        with st.container(border=True, key="calc_sec_symptoms"):
+            st.markdown(
+                '<div class="calc-section-header">'
+                '<div class="calc-section-title">Current Symptoms</div>'
+                '<div class="calc-section-desc">Indicate any symptoms you are currently experiencing.</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            selected_emergency_symptoms: list[str] = []
+            selected_monitoring_symptoms: list[str] = []
+
+            with st.container(border=True, key="calc_urgent_group"):
+                st.markdown(
+                    f'<div class="calc-urgent-header">'
+                    f'<span class="calc-urgent-title">{icon_alert_triangle(15, "#DC2626")} Urgent / Red-Flag Symptoms (immediate evaluation)</span>'
+                    f'<span class="calc-urgent-badge">Priority Check</span>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+                emg_items = list(EMERGENCY_SYMPTOM_OPTIONS.items())
+                emg_mid = (len(emg_items) + 1) // 2
+                emg_col1, emg_col2 = st.columns(2, gap="medium")
+                with emg_col1:
+                    for s_key, s_label in emg_items[:emg_mid]:
+                        if st.checkbox(s_label, value=False, key=f"calc_emg_{s_key}"):
+                            selected_emergency_symptoms.append(s_key)
+                with emg_col2:
+                    for s_key, s_label in emg_items[emg_mid:]:
+                        if st.checkbox(s_label, value=False, key=f"calc_emg_{s_key}"):
+                            selected_emergency_symptoms.append(s_key)
+
+            with st.container(border=True, key="calc_other_group"):
+                st.markdown(
+                    '<div class="calc-subgroup-title">Other Current Symptoms</div>',
+                    unsafe_allow_html=True,
+                )
+                mon_items = list(MONITORING_SYMPTOM_OPTIONS.items())
+                mon_mid = (len(mon_items) + 1) // 2
+                mon_col1, mon_col2 = st.columns(2, gap="medium")
+                with mon_col1:
+                    for m_key, m_label in mon_items[:mon_mid]:
+                        if st.checkbox(m_label, value=False, key=f"calc_mon_{m_key}"):
+                            selected_monitoring_symptoms.append(m_key)
+                with mon_col2:
+                    for m_key, m_label in mon_items[mon_mid:]:
+                        if st.checkbox(m_label, value=False, key=f"calc_mon_{m_key}"):
+                            selected_monitoring_symptoms.append(m_key)
+
+        # Action Bar
+        with st.container(key="calc_action_bar"):
+            submitted = st.button("Evaluate Maternal Vitals", type="primary", use_container_width=True, key="calc_submit")
+
+        if submitted:
+            inputs = {
+                "age": calc_age,
+                "sys_bp": calc_sys,
+                "dia_bp": calc_dia,
+                "blood_glucose": calc_bs,
+                "glucose_type": calc_glucose_type,
+                "heart_rate": calc_hr,
+                "body_temp": calc_temp,
+                "bmi": calc_bmi,
+                "pregnancy_stage": calc_stage,
+                "gestational_age_weeks": calc_ga,
+                "emergency_symptoms": selected_emergency_symptoms,
+                "monitoring_symptoms": selected_monitoring_symptoms,
+                "clinical_history": selected_history,
+            }
+
+            is_valid, validation_errors = validate_calculator_inputs(inputs)
+            if not is_valid:
+                for err in validation_errors:
+                    st.error(err)
+            else:
+                api_res = None
+                # Only query auxiliary ML model when all required ML features were actually entered
+                if all(v is not None for v in (calc_age, calc_sys, calc_dia, calc_bs, calc_hr, calc_temp, calc_bmi)):
+                    try:
+                        payload = build_vitals_payload(
+                            age=calc_age,
+                            sys_bp=calc_sys,
+                            dia_bp=calc_dia,
+                            bs_val=calc_bs,
+                            hr_val=calc_hr,
+                            temp_val=calc_temp,
+                            bmi_val=calc_bmi,
+                            prev_comp=("prev_complications" in selected_history or "prev_preeclampsia" in selected_history),
+                            pre_diab=("pre_diabetes" in selected_history),
+                            gest_diab=("gest_diabetes" in selected_history),
+                        )
+                        api_res = call_predict_api(payload)
+                    except Exception:
+                        api_res = None
+
+                with st.spinner("Evaluating physiological profile..."):
+                    structured, _ = build_calculator_response(inputs, api_result=api_res)
+                    st.write("")
+                    render_structured_card(structured)
+
+        st.markdown(
+            '<div class="subtle-disclaimer">'
+            'Screening results highlight potential risk patterns based on physiological inputs and do not replace an in-person clinical examination or diagnosis.'
+            '</div>',
+            unsafe_allow_html=True,
         )
-        calc_dia = st.number_input(
-            "Diastolic Blood Pressure (mmHg) *",
-            min_value=30,
-            max_value=160,
-            value=None,
-            step=1,
-            placeholder="Enter reading, e.g. 76",
-            key="calc_dia_bp",
-        )
-        calc_glucose_type = st.selectbox(
-            "Blood Glucose Measurement Type",
-            options=GLUCOSE_MEASUREMENT_TYPES,
-            index=0,
-            key="calc_glucose_type",
-            help="ACOG targets differ for Fasting (< 5.3), 1-hr Post-Meal (< 7.8), and 2-hr Post-Meal (< 6.7 mmol/L).",
-        )
-        calc_bs = st.number_input(
-            "Blood Glucose / Sugar (mmol/L) *",
-            min_value=1.0,
-            max_value=40.0,
-            value=None,
-            step=0.1,
-            format="%.1f",
-            placeholder="Enter reading, e.g. 5.4",
-            key="calc_bs",
-        )
-        calc_age = st.number_input(
-            "Maternal Age (Years)",
-            min_value=12,
-            max_value=60,
-            value=None,
-            step=1,
-            placeholder="Optional, e.g. 29",
-            key="calc_age",
-        )
-
-    with calc_col2:
-        st.markdown("#### Additional Measurements")
-        calc_hr = st.number_input(
-            "Resting Heart Rate (bpm)",
-            min_value=30,
-            max_value=220,
-            value=None,
-            step=1,
-            placeholder="Optional, e.g. 76",
-            key="calc_hr",
-        )
-        calc_temp = st.number_input(
-            "Body Temperature (°F)",
-            min_value=93.0,
-            max_value=107.0,
-            value=None,
-            step=0.1,
-            format="%.1f",
-            placeholder="Optional, e.g. 98.6",
-            key="calc_temp",
-        )
-        calc_bmi = st.number_input(
-            "Body Mass Index (BMI)",
-            min_value=12.0,
-            max_value=70.0,
-            value=None,
-            step=0.1,
-            format="%.1f",
-            placeholder="Optional, e.g. 24.5",
-            key="calc_bmi",
-        )
-
-        st.markdown("#### Relevant Clinical History")
-        selected_history: list[str] = []
-        for h_key, h_label in CLINICAL_HISTORY_OPTIONS.items():
-            if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
-                selected_history.append(h_key)
-
-    st.write("")
-    st.markdown("#### Current Symptoms")
-    sym_col1, sym_col2 = st.columns(2, gap="large")
-    selected_emergency_symptoms: list[str] = []
-    selected_monitoring_symptoms: list[str] = []
-
-    with sym_col1:
-        st.caption("Urgent / Red-Flag Symptoms (immediate evaluation)")
-        for s_key, s_label in EMERGENCY_SYMPTOM_OPTIONS.items():
-            if st.checkbox(s_label, value=False, key=f"calc_emg_{s_key}"):
-                selected_emergency_symptoms.append(s_key)
-
-    with sym_col2:
-        st.caption("Other Current Symptoms")
-        for m_key, m_label in MONITORING_SYMPTOM_OPTIONS.items():
-            if st.checkbox(m_label, value=False, key=f"calc_mon_{m_key}"):
-                selected_monitoring_symptoms.append(m_key)
-
-    st.write("")
-    if st.button("Evaluate Maternal Vitals", type="primary", use_container_width=True, key="calc_submit"):
-        inputs = {
-            "age": calc_age,
-            "sys_bp": calc_sys,
-            "dia_bp": calc_dia,
-            "blood_glucose": calc_bs,
-            "glucose_type": calc_glucose_type,
-            "heart_rate": calc_hr,
-            "body_temp": calc_temp,
-            "bmi": calc_bmi,
-            "pregnancy_stage": calc_stage,
-            "gestational_age_weeks": calc_ga,
-            "emergency_symptoms": selected_emergency_symptoms,
-            "monitoring_symptoms": selected_monitoring_symptoms,
-            "clinical_history": selected_history,
-        }
-
-        is_valid, validation_errors = validate_calculator_inputs(inputs)
-        if not is_valid:
-            for err in validation_errors:
-                st.error(err)
-        else:
-            api_res = None
-            # Only query auxiliary ML model when all required ML features were actually entered
-            if all(v is not None for v in (calc_age, calc_sys, calc_dia, calc_bs, calc_hr, calc_temp, calc_bmi)):
-                try:
-                    payload = build_vitals_payload(
-                        age=calc_age,
-                        sys_bp=calc_sys,
-                        dia_bp=calc_dia,
-                        bs_val=calc_bs,
-                        hr_val=calc_hr,
-                        temp_val=calc_temp,
-                        bmi_val=calc_bmi,
-                        prev_comp=("prev_complications" in selected_history or "prev_preeclampsia" in selected_history),
-                        pre_diab=("pre_diabetes" in selected_history),
-                        gest_diab=("gest_diabetes" in selected_history),
-                    )
-                    api_res = call_predict_api(payload)
-                except Exception:
-                    api_res = None
-
-            with st.spinner("Evaluating physiological profile..."):
-                structured, _ = build_calculator_response(inputs, api_result=api_res)
-                st.write("")
-                render_structured_card(structured)
-
-    st.markdown(
-        '<div class="subtle-disclaimer">'
-        'Screening results highlight potential risk patterns based on physiological inputs and do not replace an in-person clinical examination or diagnosis.'
-        '</div>',
-        unsafe_allow_html=True,
-    )
 
 
 # ---------------------------------------------------------
