@@ -32,12 +32,19 @@ from ui.icons import (
     icon_alert_octagon,
     icon_alert_triangle,
     icon_book,
+    icon_breastfeeding,
     icon_check_circle,
     icon_external_link,
+    icon_fetal_health,
     icon_heart_pulse,
     icon_info,
+    icon_labor_delivery,
     icon_maternal_user_avatar,
+    icon_nutrition,
+    icon_postpartum,
     icon_pregnancy_ai_avatar,
+    icon_pregnancy_care,
+    icon_search,
     icon_shield_alert,
     icon_stethoscope,
 )
@@ -790,48 +797,439 @@ def render_calculator_view() -> None:
 # ---------------------------------------------------------
 # View 3: Clinical Knowledge Base
 # ---------------------------------------------------------
-def render_knowledge_base_view() -> None:
+KB_CATEGORIES: list[str] = [
+    "Pregnancy Care",
+    "Maternal Nutrition",
+    "Maternal Complications",
+    "Fetal Health",
+    "Labor & Delivery",
+    "Postpartum Care",
+    "Breastfeeding",
+]
+
+KB_STAGE_OPTIONS: list[str] = [
+    "All Stages",
+    "Preconception",
+    "First Trimester",
+    "Second Trimester",
+    "Third Trimester",
+    "Postpartum & Newborn",
+    "All Trimesters",
+]
+
+_KB_ID_CATEGORY_MAP: dict[str, str] = {
+    "KB-001": "Maternal Complications",
+    "KB-002": "Maternal Nutrition",
+    "KB-003": "Maternal Complications",
+    "KB-004": "Maternal Nutrition",
+    "KB-005": "Fetal Health",
+    "KB-006": "Maternal Complications",
+    "KB-007": "Labor & Delivery",
+    "KB-008": "Postpartum Care",
+    "KB-009": "Breastfeeding",
+    "KB-010": "Maternal Nutrition",
+    "KB-011": "Pregnancy Care",
+    "KB-012": "Pregnancy Care",
+    "KB-013": "Maternal Nutrition",
+    "KB-014": "Maternal Complications",
+    "KB-015": "Pregnancy Care",
+    "KB-016": "Pregnancy Care",
+    "KB-017": "Postpartum Care",
+    "KB-018": "Labor & Delivery",
+    "KB-019": "Pregnancy Care",
+    "KB-020": "Fetal Health",
+}
+
+_KB_TOPIC_FALLBACK_MAP: dict[str, str] = {
+    "Antenatal Care": "Pregnancy Care",
+    "Early Pregnancy Symptoms": "Pregnancy Care",
+    "Pregnancy Milestones & Development": "Pregnancy Care",
+    "Medications & Supplements": "Pregnancy Care",
+    "Nutrition & Supplementation": "Maternal Nutrition",
+    "Food Safety & Lifestyle": "Maternal Nutrition",
+    "Maternal Complications": "Maternal Complications",
+    "Fetal Development & Monitoring": "Fetal Health",
+    "Labor & Delivery": "Labor & Delivery",
+    "Postpartum Care": "Postpartum Care",
+    "Newborn Care & Feeding": "Breastfeeding",
+}
+
+_KB_CATEGORY_STYLE: dict[str, tuple] = {
+    "Pregnancy Care": (icon_pregnancy_care, "#C85A82", "#FDF2F6", "#F3D1DF"),
+    "Maternal Nutrition": (icon_nutrition, "#15803D", "#ECFDF5", "#BBF7D0"),
+    "Maternal Complications": (icon_shield_alert, "#DC2626", "#FEF2F2", "#FECACA"),
+    "Fetal Health": (icon_fetal_health, "#7C5CBF", "#F6F4FF", "#E2D9FA"),
+    "Labor & Delivery": (icon_labor_delivery, "#B45309", "#FFFBEB", "#FDE68A"),
+    "Postpartum Care": (icon_postpartum, "#A63D65", "#FDF2F6", "#F3C6D8"),
+    "Breastfeeding": (icon_breastfeeding, "#0F766E", "#F0FDFA", "#99F6E4"),
+}
+
+
+def map_guideline_category(item: dict) -> str:
+    """Map a clinical guideline record into one of the 7 maternal care categories."""
+    gid = item.get("id", "")
+    if gid in _KB_ID_CATEGORY_MAP:
+        return _KB_ID_CATEGORY_MAP[gid]
+    raw_topic = item.get("topic", "")
+    if raw_topic in _KB_TOPIC_FALLBACK_MAP:
+        return _KB_TOPIC_FALLBACK_MAP[raw_topic]
+    return "Pregnancy Care"
+
+
+def matches_pregnancy_stage(item: dict, stage_filter: str) -> bool:
+    """Return True if a guideline matches the selected pregnancy-stage filter."""
+    if not stage_filter or stage_filter == "All Stages":
+        return True
+    stage_text = (item.get("pregnancy_stage") or "").lower()
+    if stage_filter == "Preconception":
+        return "preconception" in stage_text
+    if stage_filter == "First Trimester":
+        return "first trimester" in stage_text
+    if stage_filter == "Second Trimester":
+        return "second" in stage_text
+    if stage_filter == "Third Trimester":
+        return "third" in stage_text or "full term" in stage_text
+    if stage_filter == "Postpartum & Newborn":
+        return "postpartum" in stage_text or "newborn" in stage_text
+    if stage_filter == "All Trimesters":
+        return "all trimesters" in stage_text
+    return True
+
+
+def filter_guidelines(
+    guidelines: list[dict],
+    query: str = "",
+    category: str = "All Categories",
+    stage: str = "All Stages",
+) -> list[dict]:
+    """Filter clinical guidelines by search query, category, and pregnancy stage."""
+    q = (query or "").strip().lower()
+    active_cat = category or "All Categories"
+    active_stage = stage or "All Stages"
+
+    results: list[dict] = []
+    for item in guidelines:
+        if active_cat != "All Categories" and map_guideline_category(item) != active_cat:
+            continue
+        if not matches_pregnancy_stage(item, active_stage):
+            continue
+        if q:
+            haystack = " ".join(
+                [
+                    str(item.get("subtopic", "")),
+                    str(item.get("topic", "")),
+                    map_guideline_category(item),
+                    str(item.get("summary", "")),
+                    str(item.get("recommendation", "")),
+                    str(item.get("pregnancy_stage", "")),
+                    str(item.get("source_org", "")),
+                    " ".join(item.get("clinical_triggers", []) or []),
+                ]
+            ).lower()
+            if q not in haystack:
+                continue
+        results.append(item)
+    return results
+
+
+def _kb_category_icon_html(category: str, size: int = 18) -> tuple[str, str, str]:
+    """Return (svg_html, bg_color, border_color) for a Knowledge Base category."""
+    icon_fn, color, bg, border = _KB_CATEGORY_STYLE.get(
+        category, (icon_book, "#C85A82", "#FDF2F6", "#F3D1DF")
+    )
+    return icon_fn(size, color), bg, border
+
+
+def _reset_kb_filters() -> None:
+    st.session_state["kb_search_query"] = ""
+    st.session_state["kb_category_filter"] = "All Categories"
+    st.session_state["kb_stage_filter"] = "All Stages"
+
+
+def _open_kb_detail(gid: str) -> None:
+    st.session_state["kb_selected_id"] = gid
+
+
+def _close_kb_detail() -> None:
+    st.session_state["kb_selected_id"] = None
+
+
+def _render_kb_topic_card(item: dict, key_prefix: str = "kb") -> None:
+    """Render a single responsive Knowledge Base topic card with Read More button."""
+    gid = item.get("id", item.get("subtopic", "item"))
+    safe_key = "".join(ch if ch.isalnum() else "_" for ch in str(gid))
+    category = map_guideline_category(item)
+    icon_svg, icon_bg, icon_border = _kb_category_icon_html(category, size=18)
+
+    title = item.get("subtopic") or item.get("topic") or "Clinical Guideline"
+    summary = (item.get("summary") or item.get("recommendation") or "").strip()
+    stage = item.get("pregnancy_stage") or "All Trimesters"
+    source_org = item.get("source_org") or "WHO / ACOG"
+    priority = (item.get("priority_level") or "normal").lower()
+
+    if priority == "emergency":
+        top_tag = '<span class="kb-card-priority-tag kb-card-priority-emergency">Urgent Guidance</span>'
+    elif priority == "high":
+        top_tag = '<span class="kb-card-priority-tag kb-card-priority-high">High Priority</span>'
+    else:
+        top_tag = f'<span class="kb-card-cat-tag">{html.escape(category)}</span>'
+
+    with st.container(border=True, key=f"{key_prefix}_card_{safe_key}"):
+        st.markdown(
+            f'<div class="kb-card-top">'
+            f'<div class="kb-card-icon-badge" style="background-color:{icon_bg};border:1px solid {icon_border};">{icon_svg}</div>'
+            f'{top_tag}'
+            f'</div>'
+            f'<div class="kb-card-title">{html.escape(title)}</div>'
+            f'<p class="kb-card-desc">{html.escape(summary)}</p>'
+            f'<div class="kb-card-meta">'
+            f'<span class="kb-stage-chip">{html.escape(stage)}</span>'
+            f'<span class="kb-source-chip">{html.escape(source_org)}</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        st.button(
+            "Read More →",
+            key=f"{key_prefix}_read_{safe_key}",
+            use_container_width=True,
+            on_click=_open_kb_detail,
+            args=(gid,),
+        )
+
+
+def _render_kb_detail_view(item: dict, all_guidelines: list[dict]) -> None:
+    """Render the full structured detail view for a selected clinical guideline."""
+    category = map_guideline_category(item)
+    icon_svg, icon_bg, icon_border = _kb_category_icon_html(category, size=16)
+
+    nav_col1, nav_col2 = st.columns([1.2, 3.8], vertical_alignment="center")
+    with nav_col1:
+        with st.container(key="kb_back_wrap"):
+            st.button(
+                "← Back to Knowledge Base",
+                key="kb_back_btn",
+                use_container_width=True,
+                on_click=_close_kb_detail,
+            )
+    with nav_col2:
+        st.markdown(
+            f'<div class="kb-detail-breadcrumb">'
+            f'<span class="kb-category-icon" style="width:24px;height:24px;background-color:{icon_bg};border-color:{icon_border};">{icon_svg}</span>'
+            f'<span>Clinical Knowledge Base &nbsp;/&nbsp; <strong>{html.escape(category)}</strong></span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    structured, _ = build_guideline_response({**item, "status": "success"})
+    render_structured_card(structured)
+
+    # Related topics in the same category for quick navigation
+    current_id = item.get("id")
+    related = [
+        g for g in all_guidelines
+        if map_guideline_category(g) == category and g.get("id") != current_id
+    ][:2]
+    if related:
+        st.markdown(
+            f'<div class="kb-related-heading">Related Topics in {html.escape(category)}</div>',
+            unsafe_allow_html=True,
+        )
+        rel_cols = st.columns(2, gap="medium")
+        for idx, rel_item in enumerate(related):
+            with rel_cols[idx]:
+                _render_kb_topic_card(rel_item, key_prefix="kb_rel")
+
     st.markdown(
-        f'<div class="page-header-card">'
-        f'<div class="page-header-icon">{icon_book(22, "#7C5CBF")}</div>'
-        f'<div><h2>Clinical Knowledge Base</h2>'
-        f'<p>Search and explore verified maternal and family health guidance grounded in WHO and ACOG clinical publications.</p>'
-        f'</div></div>',
+        '<div class="subtle-disclaimer">'
+        'Verified educational guidance grounded in WHO, ACOG, CDC, NHS, and UNICEF clinical publications. Always consult your obstetrician or midwife for personalized care.'
+        '</div>',
         unsafe_allow_html=True,
     )
 
-    search_query = st.text_input(
-        "Search pregnancy topics",
-        placeholder="e.g., preeclampsia, gestational diabetes, iron, kick counts, caffeine, nutrition...",
-        label_visibility="collapsed",
-    )
 
-    if search_query and search_query.strip():
-        with st.spinner("Searching verified WHO & ACOG guidelines..."):
-            res = retrieve_clinical_guidance(search_query.strip())
-            structured, _ = build_guideline_response(res)
-            render_structured_card(structured)
-        st.divider()
-
+def render_knowledge_base_view() -> None:
     guidelines = list_all_guidelines()
-    topics = ["All Topics"] + sorted({g.get("topic", "General") for g in guidelines})
-    selected_topic = st.selectbox("Filter by clinical category", topics)
+    guidelines_by_id = {g.get("id", g.get("subtopic", "")): g for g in guidelines}
 
-    filtered = (
-        guidelines
-        if selected_topic == "All Topics"
-        else [g for g in guidelines if g.get("topic") == selected_topic]
-    )
+    if "kb_selected_id" not in st.session_state:
+        st.session_state["kb_selected_id"] = None
 
-    for item in filtered:
-        priority = item.get("priority_level", "normal")
-        badge_cls, badge_label, badge_icon = _priority_meta(priority)
-        subtopic = item.get("subtopic", item.get("topic", "Guideline"))
-        stage = item.get("pregnancy_stage", "All Trimesters")
+    with st.container(key="kb_page"):
+        # Compact flat header consistent with the modern healthcare theme
+        st.markdown(
+            f'<div class="kb-header">'
+            f'<div class="kb-header-icon">{icon_book(20, "#C85A82")}</div>'
+            f'<div class="kb-header-text">'
+            f'<h2>Clinical Knowledge Base</h2>'
+            f'<p>Explore verified maternal and family health guidance grounded in WHO, ACOG, CDC, NHS, and UNICEF clinical publications.</p>'
+            f'</div>'
+            f'<span class="kb-count-pill">{len(guidelines)} Verified Topics</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
-        with st.expander(f"{subtopic}  ·  {stage}", expanded=False):
-            structured, _ = build_guideline_response({**item, "status": "success"})
-            render_structured_card(structured)
+        # If a guideline is open, show its neatly structured detail view
+        selected_id = st.session_state.get("kb_selected_id")
+        if selected_id and selected_id in guidelines_by_id:
+            _render_kb_detail_view(guidelines_by_id[selected_id], guidelines)
+            return
+
+        # Prominent Search Bar + Category & Pregnancy Stage Filters
+        with st.container(border=True, key="kb_controls"):
+            search_col, stage_col = st.columns([2.2, 1.1], gap="medium")
+            with search_col:
+                search_query = st.text_input(
+                    "Search clinical topics",
+                    placeholder="Search preeclampsia, gestational diabetes, iron, kick counts, caffeine...",
+                    key="kb_search_query",
+                )
+            with stage_col:
+                selected_stage = st.selectbox(
+                    "Pregnancy Stage",
+                    options=KB_STAGE_OPTIONS,
+                    key="kb_stage_filter",
+                )
+
+            category_options = ["All Categories", *KB_CATEGORIES]
+            st.session_state.setdefault("kb_category_filter", "All Categories")
+            if hasattr(st, "pills"):
+                selected_cat = st.pills(
+                    "Clinical Category",
+                    options=category_options,
+                    selection_mode="single",
+                    key="kb_category_filter",
+                )
+            else:
+                selected_cat = st.selectbox(
+                    "Clinical Category",
+                    options=category_options,
+                    key="kb_category_filter",
+                )
+
+        active_category = selected_cat or "All Categories"
+        active_stage = selected_stage or "All Stages"
+        clean_query = (search_query or "").strip()
+
+        # Semantic RAG clinical search highlight (preserves existing backend search)
+        if clean_query:
+            with st.spinner("Searching verified WHO & ACOG guidelines..."):
+                rag_res = retrieve_clinical_guidance(
+                    clean_query,
+                    stage=None if active_stage in ("All Stages", "All Trimesters") else active_stage,
+                )
+            with st.container(border=True, key="kb_rag_highlight"):
+                st.markdown(
+                    f'<div class="kb-rag-label">{icon_search(13, "#A63D65")} Best Verified Clinical Match</div>',
+                    unsafe_allow_html=True,
+                )
+                if rag_res.get("status") == "success":
+                    matched_id = rag_res.get("id")
+                    matched_item = guidelines_by_id.get(matched_id) if matched_id else None
+                    priority = rag_res.get("priority_level", "normal")
+                    badge_cls, badge_label, badge_icon = _priority_meta(priority)
+                    match_title = rag_res.get("subtopic") or rag_res.get("topic") or "Clinical Guidance"
+                    match_stage = rag_res.get("pregnancy_stage") or "All Trimesters"
+                    match_summary = rag_res.get("summary") or rag_res.get("recommendation") or ""
+                    st.markdown(
+                        f'<div class="priority-header" style="margin-bottom:6px;">'
+                        f'<span class="priority-badge {badge_cls}">{badge_icon} {badge_label}</span>'
+                        f'<span class="stage-pill">{html.escape(match_stage)}</span>'
+                        f'</div>'
+                        f'<div class="clinical-title" style="margin-bottom:4px;">{html.escape(match_title)}</div>'
+                        f'<p class="clinical-body" style="margin-bottom:6px;">{_escape_html_lines(match_summary)}</p>',
+                        unsafe_allow_html=True,
+                    )
+                    if matched_item is not None:
+                        st.button(
+                            "Read Full Guideline →",
+                            key="kb_rag_open_detail",
+                            type="primary",
+                            on_click=_open_kb_detail,
+                            args=(matched_id,),
+                        )
+                    else:
+                        structured, _ = build_guideline_response(rag_res)
+                        render_structured_card(structured)
+                else:
+                    structured, _ = build_guideline_response(rag_res)
+                    render_structured_card(structured)
+
+        # Filtered Topic Cards
+        filtered = filter_guidelines(
+            guidelines,
+            query=clean_query,
+            category=active_category,
+            stage=active_stage,
+        )
+
+        filters_active = bool(clean_query) or active_category != "All Categories" or active_stage != "All Stages"
+        res_col1, res_col2 = st.columns([3.5, 1.0], vertical_alignment="center")
+        with res_col1:
+            st.markdown(
+                f'<div class="kb-results-bar">'
+                f'<span class="kb-results-count">Showing <strong>{len(filtered)}</strong> of {len(guidelines)} clinical topics</span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+        with res_col2:
+            if filters_active:
+                with st.container(key="kb_reset_wrap"):
+                    st.button(
+                        "Reset Filters",
+                        key="kb_reset_btn",
+                        use_container_width=True,
+                        on_click=_reset_kb_filters,
+                    )
+
+        if not filtered:
+            st.markdown(
+                '<div class="kb-empty-state">'
+                '<h4>No matching clinical topics found</h4>'
+                '<p>Try broadening your search terms, choosing a different pregnancy stage, or viewing all categories.</p>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+        elif active_category == "All Categories":
+            # Group cards neatly into meaningful clinical categories
+            for cat in KB_CATEGORIES:
+                cat_items = [g for g in filtered if map_guideline_category(g) == cat]
+                if not cat_items:
+                    continue
+                cat_svg, cat_bg, cat_border = _kb_category_icon_html(cat, size=16)
+                topic_word = "topic" if len(cat_items) == 1 else "topics"
+                st.markdown(
+                    f'<div class="kb-category-heading">'
+                    f'<div class="kb-category-heading-left">'
+                    f'<span class="kb-category-icon" style="background-color:{cat_bg};border-color:{cat_border};">{cat_svg}</span>'
+                    f'<span class="kb-category-title">{html.escape(cat)}</span>'
+                    f'</div>'
+                    f'<span class="kb-category-count">{len(cat_items)} {topic_word}</span>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+                for row_start in range(0, len(cat_items), 2):
+                    cols = st.columns(2, gap="medium")
+                    for col_idx in range(2):
+                        idx = row_start + col_idx
+                        if idx < len(cat_items):
+                            with cols[col_idx]:
+                                _render_kb_topic_card(cat_items[idx], key_prefix="kb")
+        else:
+            # Single selected category — clean 2-column card grid
+            for row_start in range(0, len(filtered), 2):
+                cols = st.columns(2, gap="medium")
+                for col_idx in range(2):
+                    idx = row_start + col_idx
+                    if idx < len(filtered):
+                        with cols[col_idx]:
+                            _render_kb_topic_card(filtered[idx], key_prefix="kb")
+
+        st.markdown(
+            '<div class="subtle-disclaimer">'
+            'All topics are curated from verified WHO, ACOG, CDC, NHS, and UNICEF maternal health guidelines for educational support — not a substitute for clinical diagnosis.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
 
 # ---------------------------------------------------------

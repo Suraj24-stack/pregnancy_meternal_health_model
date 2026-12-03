@@ -152,3 +152,74 @@ def icon_maternal_user_avatar(size: int = 38) -> str:
         'stroke="#F5F1FE" stroke-width="1.45" stroke-linecap="round"/>'
         '</svg>'
     )
+
+
+def icon_pregnancy_care(size: int = 20, color: str = "#C85A82") -> str:
+    """Clean heart-with-cross maternal care icon."""
+    return _svg(
+        '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'
+        '<path d="M12 8.5v5"/>'
+        '<path d="M9.5 11h5"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_nutrition(size: int = 20, color: str = "#15803D") -> str:
+    """Clean botanical leaf icon for maternal nutrition."""
+    return _svg(
+        '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>'
+        '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_fetal_health(size: int = 20, color: str = "#7C5CBF") -> str:
+    """Clean fetal wellness & monitoring icon."""
+    return _svg(
+        '<circle cx="12" cy="12" r="9"/>'
+        '<path d="M7.5 12.5h2.2l1.3-3 2 5 1.3-2h2.2"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_labor_delivery(size: int = 20, color: str = "#B45309") -> str:
+    """Clean clinical clock icon for labor timing and delivery readiness."""
+    return _svg(
+        '<circle cx="12" cy="12" r="9"/>'
+        '<polyline points="12 7 12 12 15.5 13.5"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_postpartum(size: int = 20, color: str = "#A63D65") -> str:
+    """Clean gentle recovery & mental wellness emblem for postpartum care."""
+    return _svg(
+        '<path d="M12 22c4-2.5 7-6.2 7-10.5A7 7 0 0 0 5 11.5C5 15.8 8 19.5 12 22Z"/>'
+        '<circle cx="12" cy="10.5" r="2.2"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_breastfeeding(size: int = 20, color: str = "#0F766E") -> str:
+    """Clean nourishment droplet icon for breastfeeding guidance."""
+    return _svg(
+        '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
+        '<path d="M9.5 14.5a3 3 0 0 0 3 2.5"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_search(size: int = 16, color: str = "#64748B") -> str:
+    """Clean magnifying glass icon."""
+    return _svg(
+        '<circle cx="11" cy="11" r="7"/>'
+        '<path d="m20 20-3.5-3.5"/>',
+        size=size,
+        color=color,
+    )
