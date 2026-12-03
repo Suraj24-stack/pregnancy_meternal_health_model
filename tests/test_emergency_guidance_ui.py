@@ -25,6 +25,7 @@ try:
         EMERGENCY_BANNER_MESSAGE,
         EMERGENCY_DISCLAIMER_TEXT,
         EMERGENCY_WARNING_SIGNS,
+        build_emergency_action_button_label,
         build_emergency_card_html,
         build_emergency_detail_html,
         build_emergency_guidance_html,
@@ -38,6 +39,7 @@ except ModuleNotFoundError:
         EMERGENCY_BANNER_MESSAGE,
         EMERGENCY_DISCLAIMER_TEXT,
         EMERGENCY_WARNING_SIGNS,
+        build_emergency_action_button_label,
         build_emergency_card_html,
         build_emergency_detail_html,
         build_emergency_guidance_html,
@@ -120,6 +122,15 @@ class TestEmergencyGuidanceUI(unittest.TestCase):
     def test_no_hidden_expanders_used_for_emergency_guidance(self):
         self.assertNotIn("<details", self.overview_html.lower())
         self.assertNotIn("<summary", self.overview_html.lower())
+
+    def test_recommended_action_button_replaces_view_details_button(self):
+        for item in EMERGENCY_WARNING_SIGNS:
+            card_without_box = build_emergency_card_html(item, include_action_box=False)
+            self.assertNotIn("emg-action-box", card_without_box)
+            self.assertNotIn("View Details", card_without_box)
+            btn_label = build_emergency_action_button_label(item)
+            self.assertIn("RECOMMENDED ACTION", btn_label)
+            self.assertIn(item["action"], btn_label)
 
 
 if __name__ == "__main__":

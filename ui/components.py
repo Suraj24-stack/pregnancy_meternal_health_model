@@ -1494,7 +1494,7 @@ def build_emergency_overview_header_html() -> str:
         f'<div class="emg-header-icon">{icon_shield_alert(22, "#C85A82")}</div>'
         '<div class="emg-header-text">'
         '<h2>Emergency Maternal Guidance</h2>'
-        '<p>Recognize urgent pregnancy and postpartum warning signs quickly. Select any card for full step-by-step guidance.</p>'
+        '<p>Recognize urgent pregnancy and postpartum warning signs quickly. Click Recommended Action on any card for full details.</p>'
         '</div>'
         '</div>'
         f'<span class="emg-count-pill">{len(EMERGENCY_WARNING_SIGNS)} Urgent Warning Signs</span>'
@@ -1518,10 +1518,18 @@ def build_emergency_overview_header_html() -> str:
     return f"{header_html}{banner_html}"
 
 
-def build_emergency_card_html(item: dict) -> str:
-    """Build the HTML body for a single clickable Emergency Maternal Guidance card."""
+def build_emergency_card_html(item: dict, include_action_box: bool = True) -> str:
+    """Build the HTML body for an Emergency Maternal Guidance card."""
     svg_icon = get_emergency_warning_icon(item["icon_key"], size=20)
-    arrow_svg = icon_arrow_right(13, "#B91C1C")
+    action_html = ""
+    if include_action_box:
+        arrow_svg = icon_arrow_right(13, "#B91C1C")
+        action_html = (
+            '<div class="emg-action-box">'
+            f'<div class="emg-action-label">{arrow_svg}<span>Recommended Action</span></div>'
+            f'<p class="emg-action-text">{html.escape(item["action"])}</p>'
+            '</div>'
+        )
     return (
         f'<div class="emg-card-inner" id="{html.escape(item["id"])}">'
         '<div class="emg-card-body">'
@@ -1535,12 +1543,14 @@ def build_emergency_card_html(item: dict) -> str:
         f'<p class="emg-why-text">{html.escape(item["why"])}</p>'
         '</div>'
         '</div>'
-        '<div class="emg-action-box">'
-        f'<div class="emg-action-label">{arrow_svg}<span>Recommended Action</span></div>'
-        f'<p class="emg-action-text">{html.escape(item["action"])}</p>'
-        '</div>'
+        f'{action_html}'
         '</div>'
     )
+
+
+def build_emergency_action_button_label(item: dict) -> str:
+    """Build the Markdown label for the clickable Recommended Action button on each card."""
+    return f"**→ RECOMMENDED ACTION**\n\n{item['action']}"
 
 
 def build_emergency_guidance_html() -> str:
@@ -1629,13 +1639,13 @@ def build_emergency_detail_html(item: dict) -> str:
 
 
 def _render_emergency_card(item: dict) -> None:
-    """Render a single clickable Emergency Guidance box."""
+    """Render a single Emergency Guidance card where clicking Recommended Action opens its details page."""
     safe_key = "".join(ch if ch.isalnum() else "_" for ch in item["id"])
     with st.container(border=True, key=f"emg_card_{safe_key}"):
-        st.markdown(build_emergency_card_html(item), unsafe_allow_html=True)
+        st.markdown(build_emergency_card_html(item, include_action_box=False), unsafe_allow_html=True)
         st.button(
-            "View Details →",
-            key=f"emg_open_{safe_key}",
+            build_emergency_action_button_label(item),
+            key=f"emg_action_{safe_key}",
             use_container_width=True,
             on_click=_open_emergency_detail,
             args=(item["id"],),

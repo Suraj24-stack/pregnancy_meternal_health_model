@@ -1791,25 +1791,22 @@ footer { visibility: hidden; }
 
 .st-key-emg_page .emg-card,
 .st-key-emg_page [class*="st-key-emg_card_"] {
-    position: relative !important;
     background-color: #FFFFFF !important;
     border: 1px solid var(--border-subtle) !important;
     border-radius: 16px !important;
-    padding: 18px 20px 16px 20px !important;
+    padding: 18px 20px 18px 20px !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease !important;
-    cursor: pointer !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 .st-key-emg_page .emg-card:hover,
 .st-key-emg_page [class*="st-key-emg_card_"]:hover {
     border-color: #E5B9CA !important;
-    box-shadow: 0 6px 18px rgba(200, 90, 130, 0.10) !important;
-    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(200, 90, 130, 0.08) !important;
 }
 
 .st-key-emg_page [class*="st-key-emg_card_"] > [data-testid="stVerticalBlock"] {
-    gap: 0.75rem !important;
+    gap: 0.85rem !important;
 }
 
 .st-key-emg_page .emg-card-inner {
@@ -1819,33 +1816,58 @@ footer { visibility: hidden; }
     gap: 14px;
 }
 
+/* Clickable Recommended Action Button (replaces separate View Details button) */
 .st-key-emg_page [class*="st-key-emg_card_"] .stButton > button {
-    position: static !important;
-    background-color: #FDF7FA !important;
-    border: 1px solid #F0D9E3 !important;
-    border-radius: 10px !important;
-    color: var(--accent-rose-dark) !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    padding: 0.44rem 0.85rem !important;
-    justify-content: center !important;
-    text-align: center !important;
+    background-color: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    border-left: 3.5px solid #DC2626 !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
     box-shadow: none !important;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease !important;
 }
 
-.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 16px;
-    z-index: 2;
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button:hover {
+    background-color: #FEE2E2 !important;
+    border-color: #FCA5A5 !important;
+    border-left-color: #B91C1C !important;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.10) !important;
+    transform: translateY(-1px);
 }
 
-.st-key-emg_page [class*="st-key-emg_card_"]:hover .stButton > button {
-    background-color: #FCE7F0 !important;
-    border-color: #DF9EB9 !important;
-    color: #882348 !important;
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button:focus-visible {
+    outline: 2px solid #DC2626 !important;
+    outline-offset: 2px !important;
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button > div {
+    width: 100% !important;
+    text-align: left !important;
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button p:first-child {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #B91C1C !important;
+    margin: 0 0 5px 0 !important;
+    line-height: 1.3 !important;
+}
+
+.st-key-emg_page [class*="st-key-emg_card_"] .stButton > button p:last-child {
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    color: #7F1D1D !important;
+    line-height: 1.52 !important;
+    margin: 0 !important;
+    white-space: normal !important;
 }
 
 .st-key-emg_page .emg-card-body {
