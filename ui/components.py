@@ -6,12 +6,18 @@ import streamlit as st
 
 from rag_engine.retriever import list_all_guidelines, retrieve_clinical_guidance
 from ui.clinical_logic import (
+    CLINICAL_HISTORY_OPTIONS,
+    EMERGENCY_SYMPTOM_OPTIONS,
+    GLUCOSE_MEASUREMENT_TYPES,
+    MONITORING_SYMPTOM_OPTIONS,
+    build_calculator_response,
     build_guideline_response,
     build_vitals_payload,
     build_vitals_response,
     call_predict_api,
     check_backend_health,
     parse_vitals_from_text,
+    validate_calculator_inputs,
 )
 from ui.history import (
     append_message,
@@ -73,7 +79,7 @@ SUGGESTED_QUESTIONS = [
 
 
 def _priority_meta(priority: str) -> tuple[str, str, str]:
-    """Return (badge_class, label, svg_icon) for normal | low | moderate | high | emergency."""
+    """Return (badge_class, label, svg_icon) for normal | low | moderate | high | emergency | insufficient."""
     p = (priority or "normal").lower()
     if p == "emergency":
         return "badge-emergency", "EMERGENCY", icon_alert_octagon(15, "#991B1B")
@@ -83,6 +89,8 @@ def _priority_meta(priority: str) -> tuple[str, str, str]:
         return "badge-moderate", "MODERATE Priority", icon_alert_triangle(15, "#854D0E")
     if p == "low":
         return "badge-low", "LOW Priority", icon_info(15, "#1D4ED8")
+    if p == "insufficient":
+        return "badge-insufficient", "INSUFFICIENT INFORMATION", icon_info(15, "#334155")
     return "badge-normal", "NORMAL", icon_check_circle(15, "#166534")
 
 
@@ -154,15 +162,56 @@ def build_structured_card_html(data: dict) -> str:
     if data.get("detail"):
         parts.append(f'<p class="clinical-body">{_escape_html_lines(data["detail"])}</p>')
 
-    # Individual vital status chips (for vitals assessments)
-    vital_chips = data.get("vital_chips", [])
-    if vital_chips:
-        chips_html = "".join(
-            f'<div class="vital-chip vital-chip-status-{c.get("status", "normal")}">'
-            f'{html.escape(c["label"])}: <strong>{html.escape(c["value"])}</strong></div>'
-            for c in vital_chips
+    # Consultation timeframe callout (for calculator screenings)
+    if data.get("consultation_timeframe"):
+        parts.append(
+            f'<div class="timeframe-callout timeframe-callout-{html.escape(priority)}">'
+            f'<strong>Recommended Consultation Timeframe:</strong> '
+            f'{_escape_html_lines(data["consultation_timeframe"])}'
+            f'</div>'
         )
-        parts.append(f'<div class="vitals-grid">{chips_html}</div>')
+
+    # Detailed individual vital assessments (for calculator screenings) or vital chips (for chat)
+    vital_assessments = data.get("vital_assessments", [])
+    if vital_assessments:
+        rows_html = []
+        for v in vital_assessments:
+            v_status = v.get("status", "unprovided")
+            _, v_badge_label, _ = (
+                ("badge-insufficient", "Not Provided", "")
+                if v_status == "unprovided"
+                else _priority_meta(v_status)
+            )
+            badge_cls_v = "badge-insufficient" if v_status == "unprovided" else f"badge-{v_status}"
+            rows_html.append(
+                f'<div class="vital-assessment-row vital-assessment-row-{html.escape(v_status)}">'
+                f'<span class="vital-assessment-main">{html.escape(v["label"])}: {html.escape(v["value"])}</span>'
+                f'<span class="priority-badge {badge_cls_v}" style="font-size:0.72rem;padding:2px 8px;">{html.escape(v_badge_label)}</span>'
+                f'<div class="vital-assessment-interp">{_escape_html_lines(v.get("interpretation", ""))}</div>'
+                f'</div>'
+            )
+        parts.append(
+            f'<div class="clinical-section-title">Individual Vital Assessment</div>'
+            f'<div class="vital-assessment-list">{"".join(rows_html)}</div>'
+        )
+    else:
+        vital_chips = data.get("vital_chips", [])
+        if vital_chips:
+            chips_html = "".join(
+                f'<div class="vital-chip vital-chip-status-{c.get("status", "normal")}">'
+                f'{html.escape(c["label"])}: <strong>{html.escape(c["value"])}</strong></div>'
+                for c in vital_chips
+            )
+            parts.append(f'<div class="vitals-grid">{chips_html}</div>')
+
+    # Identified risk factors
+    risk_factors = data.get("identified_risk_factors", [])
+    if risk_factors:
+        items_html = "".join(f'<li>{_escape_html_lines(rf)}</li>' for rf in risk_factors)
+        parts.append(
+            f'<div class="clinical-section-title">Identified Risk Factors</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
 
     # Recommended actions
     actions = data.get("recommended_actions", [])
@@ -191,17 +240,29 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
-    # When to seek immediate care
+    # When to seek immediate care (skip duplicate when consultation_timeframe is already shown)
     seek_care = data.get("when_to_seek_care", [])
-    if seek_care:
+    if seek_care and kind != "calculator_vitals":
         items_html = "".join(f'<li>{_escape_html_lines(s)}</li>' for s in seek_care)
         parts.append(
             f'<div class="clinical-section-title">When to Seek Immediate Care</div>'
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
-    # Verified clinical source attribution
-    if data.get("guideline_reference"):
+    # Verified clinical source attribution (supports multi-reference list or single footer)
+    clinical_refs = data.get("clinical_references", [])
+    if clinical_refs:
+        ref_items = "".join(
+            f'<li><strong>{html.escape(r["org"])}:</strong> '
+            f'<a class="source-link" href="{html.escape(r["url"])}" target="_blank" rel="noopener noreferrer">'
+            f'{html.escape(r["title"])} {icon_external_link(12, "#A63D65")}</a></li>'
+            for r in clinical_refs
+        )
+        parts.append(
+            f'<div class="clinical-section-title">Clinical References</div>'
+            f'<ul class="reference-list">{ref_items}</ul>'
+        )
+    elif data.get("guideline_reference"):
         source_org = html.escape(data.get("source_org", "WHO / ACOG"))
         ref = html.escape(data["guideline_reference"])
         url = data.get("source_url", "#")
@@ -477,62 +538,196 @@ def render_calculator_view() -> None:
         f'<div class="page-header-card">'
         f'<div class="page-header-icon">{icon_stethoscope(22, "#C85A82")}</div>'
         f'<div><h2>Direct Physiological Risk Calculator</h2>'
-        f'<p>Enter maternal vitals and relevant pregnancy history for a color-coded screening summary aligned with ACOG & WHO thresholds.</p>'
+        f'<p>Enter your actual vital measurements, pregnancy context, symptoms, and history for a 5-tier evidence-based screening aligned with ACOG, WHO, CDC, and NHS guidelines.</p>'
         f'</div></div>',
         unsafe_allow_html=True,
     )
 
+    stage_options = [
+        "All / Unspecified",
+        "Preconception",
+        "First Trimester (1–12 wks)",
+        "Second Trimester (13–27 wks)",
+        "Third Trimester (28–40+ wks)",
+        "Labor & Delivery",
+        "Postpartum & Breastfeeding",
+    ]
+    sidebar_stage = st.session_state.get("pregnancy_stage", "All / Unspecified")
+    default_stage_idx = stage_options.index(sidebar_stage) if sidebar_stage in stage_options else 0
+
+    ctx_col1, ctx_col2 = st.columns(2, gap="large")
+    with ctx_col1:
+        calc_stage = st.selectbox(
+            "Pregnancy Stage",
+            options=stage_options,
+            index=default_stage_idx,
+            key="calc_pregnancy_stage",
+            help="Contextualizes blood pressure, fetal movement, and postpartum screening rules.",
+        )
+    with ctx_col2:
+        calc_ga = st.number_input(
+            "Gestational Age (Weeks)",
+            min_value=1,
+            max_value=42,
+            value=None,
+            step=1,
+            placeholder="Optional (1–42 wks)",
+            key="calc_gestational_age",
+        )
+
+    st.write("")
     calc_col1, calc_col2 = st.columns(2, gap="large")
 
     with calc_col1:
         st.markdown("#### Primary Vitals")
-        calc_age = st.slider("Maternal Age (Years)", min_value=15, max_value=55, value=29, step=1)
-        calc_sys = st.slider("Systolic Blood Pressure (mmHg)", min_value=70, max_value=200, value=118, step=1)
-        calc_dia = st.slider("Diastolic Blood Pressure (mmHg)", min_value=40, max_value=130, value=76, step=1)
-        calc_bs = st.slider("Blood Glucose / Sugar (mmol/L)", min_value=3.0, max_value=20.0, value=5.8, step=0.1)
+        calc_sys = st.number_input(
+            "Systolic Blood Pressure (mmHg) *",
+            min_value=50,
+            max_value=260,
+            value=None,
+            step=1,
+            placeholder="Enter reading, e.g. 118",
+            key="calc_sys_bp",
+        )
+        calc_dia = st.number_input(
+            "Diastolic Blood Pressure (mmHg) *",
+            min_value=30,
+            max_value=160,
+            value=None,
+            step=1,
+            placeholder="Enter reading, e.g. 76",
+            key="calc_dia_bp",
+        )
+        calc_glucose_type = st.selectbox(
+            "Blood Glucose Measurement Type",
+            options=GLUCOSE_MEASUREMENT_TYPES,
+            index=0,
+            key="calc_glucose_type",
+            help="ACOG targets differ for Fasting (< 5.3), 1-hr Post-Meal (< 7.8), and 2-hr Post-Meal (< 6.7 mmol/L).",
+        )
+        calc_bs = st.number_input(
+            "Blood Glucose / Sugar (mmol/L) *",
+            min_value=1.0,
+            max_value=40.0,
+            value=None,
+            step=0.1,
+            format="%.1f",
+            placeholder="Enter reading, e.g. 5.4",
+            key="calc_bs",
+        )
+        calc_age = st.number_input(
+            "Maternal Age (Years)",
+            min_value=12,
+            max_value=60,
+            value=None,
+            step=1,
+            placeholder="Optional, e.g. 29",
+            key="calc_age",
+        )
 
     with calc_col2:
-        st.markdown("#### Additional Measurements & History")
-        calc_hr = st.slider("Resting Heart Rate (bpm)", min_value=50, max_value=140, value=76, step=1)
-        calc_temp = st.slider("Body Temperature (°F)", min_value=96.0, max_value=104.0, value=98.6, step=0.1)
-        calc_bmi = st.slider("Body Mass Index (BMI)", min_value=16.0, max_value=48.0, value=24.5, step=0.1)
+        st.markdown("#### Additional Measurements")
+        calc_hr = st.number_input(
+            "Resting Heart Rate (bpm)",
+            min_value=30,
+            max_value=220,
+            value=None,
+            step=1,
+            placeholder="Optional, e.g. 76",
+            key="calc_hr",
+        )
+        calc_temp = st.number_input(
+            "Body Temperature (°F)",
+            min_value=93.0,
+            max_value=107.0,
+            value=None,
+            step=0.1,
+            format="%.1f",
+            placeholder="Optional, e.g. 98.6",
+            key="calc_temp",
+        )
+        calc_bmi = st.number_input(
+            "Body Mass Index (BMI)",
+            min_value=12.0,
+            max_value=70.0,
+            value=None,
+            step=0.1,
+            format="%.1f",
+            placeholder="Optional, e.g. 24.5",
+            key="calc_bmi",
+        )
 
         st.markdown("#### Relevant Clinical History")
-        c_prev = st.checkbox("Previous pregnancy complications", value=False)
-        c_p_diab = st.checkbox("Pre-existing diabetes", value=False)
-        c_g_diab = st.checkbox("Current gestational diabetes", value=False)
+        selected_history: list[str] = []
+        for h_key, h_label in CLINICAL_HISTORY_OPTIONS.items():
+            if st.checkbox(h_label, value=False, key=f"calc_hist_{h_key}"):
+                selected_history.append(h_key)
+
+    st.write("")
+    st.markdown("#### Current Symptoms")
+    sym_col1, sym_col2 = st.columns(2, gap="large")
+    selected_emergency_symptoms: list[str] = []
+    selected_monitoring_symptoms: list[str] = []
+
+    with sym_col1:
+        st.caption("Urgent / Red-Flag Symptoms (immediate evaluation)")
+        for s_key, s_label in EMERGENCY_SYMPTOM_OPTIONS.items():
+            if st.checkbox(s_label, value=False, key=f"calc_emg_{s_key}"):
+                selected_emergency_symptoms.append(s_key)
+
+    with sym_col2:
+        st.caption("Other Current Symptoms")
+        for m_key, m_label in MONITORING_SYMPTOM_OPTIONS.items():
+            if st.checkbox(m_label, value=False, key=f"calc_mon_{m_key}"):
+                selected_monitoring_symptoms.append(m_key)
 
     st.write("")
     if st.button("Evaluate Maternal Vitals", type="primary", use_container_width=True, key="calc_submit"):
-        payload = build_vitals_payload(
-            age=calc_age,
-            sys_bp=calc_sys,
-            dia_bp=calc_dia,
-            bs_val=calc_bs,
-            hr_val=calc_hr,
-            temp_val=calc_temp,
-            bmi_val=calc_bmi,
-            prev_comp=c_prev,
-            pre_diab=c_p_diab,
-            gest_diab=c_g_diab,
-        )
+        inputs = {
+            "age": calc_age,
+            "sys_bp": calc_sys,
+            "dia_bp": calc_dia,
+            "blood_glucose": calc_bs,
+            "glucose_type": calc_glucose_type,
+            "heart_rate": calc_hr,
+            "body_temp": calc_temp,
+            "bmi": calc_bmi,
+            "pregnancy_stage": calc_stage,
+            "gestational_age_weeks": calc_ga,
+            "emergency_symptoms": selected_emergency_symptoms,
+            "monitoring_symptoms": selected_monitoring_symptoms,
+            "clinical_history": selected_history,
+        }
 
-        with st.spinner("Evaluating physiological profile..."):
-            try:
-                api_res = call_predict_api(payload)
-                structured, _ = build_vitals_response(
-                    payload,
-                    api_res,
-                    provided_fields=["Blood Pressure", "Blood Glucose", "Maternal Age", "Heart Rate", "Body Temperature", "BMI"],
-                    assumed_defaults=[],
-                )
+        is_valid, validation_errors = validate_calculator_inputs(inputs)
+        if not is_valid:
+            for err in validation_errors:
+                st.error(err)
+        else:
+            api_res = None
+            # Only query auxiliary ML model when all required ML features were actually entered
+            if all(v is not None for v in (calc_age, calc_sys, calc_dia, calc_bs, calc_hr, calc_temp, calc_bmi)):
+                try:
+                    payload = build_vitals_payload(
+                        age=calc_age,
+                        sys_bp=calc_sys,
+                        dia_bp=calc_dia,
+                        bs_val=calc_bs,
+                        hr_val=calc_hr,
+                        temp_val=calc_temp,
+                        bmi_val=calc_bmi,
+                        prev_comp=("prev_complications" in selected_history or "prev_preeclampsia" in selected_history),
+                        pre_diab=("pre_diabetes" in selected_history),
+                        gest_diab=("gest_diabetes" in selected_history),
+                    )
+                    api_res = call_predict_api(payload)
+                except Exception:
+                    api_res = None
+
+            with st.spinner("Evaluating physiological profile..."):
+                structured, _ = build_calculator_response(inputs, api_result=api_res)
                 st.write("")
                 render_structured_card(structured)
-            except Exception:
-                st.warning(
-                    "The physiological screening service is temporarily unreachable. "
-                    "Please check your readings against the Clinical Vitals Reference in the sidebar or contact your obstetrician or midwife."
-                )
 
     st.markdown(
         '<div class="subtle-disclaimer">'

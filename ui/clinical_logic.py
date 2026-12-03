@@ -543,3 +543,801 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
         f"Note: {structured['uncertainty_note']}",
     ])
     return structured, "\n".join(plain_lines)
+
+
+# =========================================================
+# Enhanced Direct Physiological Risk Calculator Engine
+# =========================================================
+
+GLUCOSE_MEASUREMENT_TYPES = [
+    "Not specified / Unknown",
+    "Fasting",
+    "1-Hour Post-Meal",
+    "2-Hour Post-Meal",
+    "Random / Non-Fasting",
+]
+
+EMERGENCY_SYMPTOM_OPTIONS = {
+    "severe_headache": "Severe persistent headache",
+    "vision_changes": "Vision changes (blurry vision, flashing lights, spots)",
+    "ruq_epigastric_pain": "Right upper quadrant or upper abdominal pain",
+    "vaginal_bleeding": "Vaginal bleeding",
+    "fluid_leakage": "Fluid leakage or suspected water breaking",
+    "decreased_fetal_movement": "Decreased or absent fetal movement",
+    "chest_pain_sob": "Chest pain or shortness of breath",
+    "seizure_fainting": "Seizures, fainting, or severe dizziness",
+    "preterm_contractions": "Severe abdominal pain or regular contractions (< 37 weeks)",
+}
+
+MONITORING_SYMPTOM_OPTIONS = {
+    "sudden_swelling": "Sudden swelling of face, hands, or feet",
+    "painful_urination": "Painful urination, urgency, or flank pain",
+    "persistent_vomiting": "Persistent nausea/vomiting (trouble keeping fluids down)",
+    "mild_headache": "Mild headache or unusual fatigue",
+}
+
+CLINICAL_HISTORY_OPTIONS = {
+    "prev_complications": "Previous pregnancy complications",
+    "prev_preeclampsia": "Previous preeclampsia or gestational hypertension",
+    "chronic_htn": "Chronic / pre-existing hypertension",
+    "pre_diabetes": "Pre-existing diabetes (Type 1 or Type 2)",
+    "gest_diabetes": "Current gestational diabetes",
+    "multiple_gestation": "Multiple gestation (twins or higher-order)",
+    "kidney_autoimmune": "Kidney disease or autoimmune condition (e.g., SLE, APS)",
+    "mental_health": "Perinatal mental health / mood concerns",
+}
+
+CLINICAL_REFERENCE_LIBRARY = {
+    "hypertension": {
+        "org": "ACOG",
+        "title": "ACOG Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia",
+        "url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
+    },
+    "gdm": {
+        "org": "ACOG",
+        "title": "ACOG Practice Bulletin No. 190: Gestational Diabetes Mellitus",
+        "url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/02/gestational-diabetes-mellitus",
+    },
+    "urgent_signs": {
+        "org": "CDC",
+        "title": "CDC HEAR HER Campaign: Urgent Maternal Warning Signs",
+        "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+    },
+    "antenatal_who": {
+        "org": "WHO",
+        "title": "WHO Recommendations on Antenatal Care for a Positive Pregnancy Experience",
+        "url": "https://www.who.int/publications/i/item/9789241549912",
+    },
+    "postpartum_acog": {
+        "org": "ACOG",
+        "title": "ACOG Committee Opinion No. 736: Optimizing Postpartum Care",
+        "url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2018/05/optimizing-postpartum-care",
+    },
+    "nhs_pregnancy": {
+        "org": "NHS",
+        "title": "NHS Pregnancy Health & Antenatal Checks Guidance",
+        "url": "https://www.nhs.uk/pregnancy/",
+    },
+}
+
+
+def validate_calculator_inputs(inputs: dict) -> tuple[bool, list[str]]:
+    """Validate physiological plausibility of provided calculator inputs without filling silent defaults."""
+    errors: list[str] = []
+    sys_bp = inputs.get("sys_bp")
+    dia_bp = inputs.get("dia_bp")
+    age = inputs.get("age")
+    bs = inputs.get("blood_glucose")
+    hr = inputs.get("heart_rate")
+    temp = inputs.get("body_temp")
+    bmi = inputs.get("bmi")
+    ga = inputs.get("gestational_age_weeks")
+
+    if (sys_bp is None) != (dia_bp is None):
+        errors.append("Please enter both Systolic and Diastolic Blood Pressure together.")
+    elif sys_bp is not None and dia_bp is not None:
+        if sys_bp <= dia_bp:
+            errors.append("Systolic Blood Pressure must be higher than Diastolic Blood Pressure.")
+        if not (50 <= sys_bp <= 260):
+            errors.append("Systolic Blood Pressure must be between 50 and 260 mmHg.")
+        if not (30 <= dia_bp <= 160):
+            errors.append("Diastolic Blood Pressure must be between 30 and 160 mmHg.")
+
+    if age is not None and not (12 <= age <= 60):
+        errors.append("Maternal Age must be between 12 and 60 years.")
+    if bs is not None and not (1.0 <= bs <= 40.0):
+        errors.append("Blood Glucose must be between 1.0 and 40.0 mmol/L.")
+    if hr is not None and not (30 <= hr <= 220):
+        errors.append("Resting Heart Rate must be between 30 and 220 bpm.")
+    if temp is not None and not (93.0 <= temp <= 107.0):
+        errors.append("Body Temperature must be between 93.0°F and 107.0°F.")
+    if bmi is not None and not (12.0 <= bmi <= 70.0):
+        errors.append("Body Mass Index (BMI) must be between 12.0 and 70.0.")
+    if ga is not None and not (1 <= ga <= 42):
+        errors.append("Gestational Age must be between 1 and 42 weeks.")
+
+    return len(errors) == 0, errors
+
+
+def _evaluate_glucose(bs_val: float | None, glucose_type: str) -> tuple[str, str, str | None]:
+    """
+    Evaluate blood glucose against ACOG/WHO/ADA pregnancy thresholds based on measurement timing.
+    Returns (status, interpretation, risk_factor_or_none).
+    """
+    if bs_val is None:
+        return "unprovided", "Not provided — blood glucose was not entered.", None
+
+    gtype = glucose_type or "Not specified / Unknown"
+
+    if bs_val < 3.0:
+        return (
+            "emergency",
+            f"Critically low ({bs_val:.1f} mmol/L, < 3.0 mmol/L; severe hypoglycemia).",
+            f"Severe hypoglycemia ({bs_val:.1f} mmol/L, {gtype})",
+        )
+    if bs_val >= 13.9:
+        return (
+            "emergency",
+            f"Critically elevated ({bs_val:.1f} mmol/L, >= 13.9 mmol/L); urgent hyperglycemic evaluation needed.",
+            f"Severe hyperglycemia ({bs_val:.1f} mmol/L, {gtype})",
+        )
+    if bs_val < 3.9:
+        return (
+            "moderate",
+            f"Mildly low ({bs_val:.1f} mmol/L, < 3.9 mmol/L); monitor for hypoglycemia symptoms.",
+            f"Low-range blood glucose ({bs_val:.1f} mmol/L, {gtype})",
+        )
+
+    if gtype == "Fasting":
+        if bs_val >= 5.3:
+            return (
+                "high",
+                f"Elevated fasting glucose ({bs_val:.1f} mmol/L vs ACOG target < 5.3 mmol/L).",
+                f"Elevated fasting blood glucose ({bs_val:.1f} mmol/L)",
+            )
+        if bs_val >= 5.1:
+            return (
+                "moderate",
+                f"Borderline fasting glucose ({bs_val:.1f} mmol/L; WHO/IADPSG threshold >= 5.1 mmol/L).",
+                f"Borderline fasting blood glucose ({bs_val:.1f} mmol/L)",
+            )
+        return "normal", f"Within fasting pregnancy target (< 5.3 mmol/L).", None
+
+    if gtype == "1-Hour Post-Meal":
+        if bs_val >= 7.8:
+            return (
+                "high",
+                f"Elevated 1-hour post-meal glucose ({bs_val:.1f} mmol/L vs ACOG target < 7.8 mmol/L).",
+                f"Elevated 1-hour post-meal glucose ({bs_val:.1f} mmol/L)",
+            )
+        if bs_val >= 7.2:
+            return (
+                "moderate",
+                f"Near upper 1-hour post-meal limit ({bs_val:.1f} mmol/L; target < 7.8 mmol/L).",
+                f"Borderline 1-hour post-meal glucose ({bs_val:.1f} mmol/L)",
+            )
+        return "normal", f"Within 1-hour post-meal target (< 7.8 mmol/L).", None
+
+    if gtype == "2-Hour Post-Meal":
+        if bs_val >= 6.7:
+            return (
+                "high",
+                f"Elevated 2-hour post-meal glucose ({bs_val:.1f} mmol/L vs ACOG target < 6.7 mmol/L).",
+                f"Elevated 2-hour post-meal glucose ({bs_val:.1f} mmol/L)",
+            )
+        if bs_val >= 6.2:
+            return (
+                "moderate",
+                f"Near upper 2-hour post-meal limit ({bs_val:.1f} mmol/L; target < 6.7 mmol/L).",
+                f"Borderline 2-hour post-meal glucose ({bs_val:.1f} mmol/L)",
+            )
+        return "normal", f"Within 2-hour post-meal target (< 6.7 mmol/L).", None
+
+    if gtype == "Random / Non-Fasting":
+        if bs_val >= 11.1:
+            return (
+                "high",
+                f"Markedly elevated random glucose ({bs_val:.1f} mmol/L, >= 11.1 mmol/L).",
+                f"Elevated random blood glucose ({bs_val:.1f} mmol/L)",
+            )
+        if bs_val >= 7.8:
+            return (
+                "moderate",
+                f"Above typical post-meal target ({bs_val:.1f} mmol/L); confirm timing relative to meals.",
+                f"Borderline random blood glucose ({bs_val:.1f} mmol/L)",
+            )
+        return "normal", f"Within expected non-fasting range (< 7.8 mmol/L).", None
+
+    # Unknown timing: never silently reassure 5.3–7.7 mmol/L since fasting target is < 5.3
+    if bs_val >= 7.8:
+        return (
+            "high",
+            f"Elevated ({bs_val:.1f} mmol/L, >= 7.8 mmol/L) regardless of meal timing.",
+            f"Elevated blood glucose ({bs_val:.1f} mmol/L, timing unspecified)",
+        )
+    if bs_val >= 5.3:
+        return (
+            "moderate",
+            f"{bs_val:.1f} mmol/L (timing unspecified) — exceeds fasting target (< 5.3) though below 1-hr post-meal (< 7.8).",
+            f"Blood glucose ({bs_val:.1f} mmol/L) requires meal-timing context",
+        )
+    return "normal", f"Within typical baseline range (< 5.3 mmol/L) even if fasting.", None
+
+
+def classify_clinical_risk(inputs: dict, api_result: dict | None = None) -> dict:
+    """
+    Deterministic, clinically validated 5-tier + insufficient-information classifier.
+    Strictly separated from ML scoring and AI explanations.
+    Emergency warning signs and critical vitals unconditionally override lower-risk predictions.
+    """
+    sys_bp = inputs.get("sys_bp")
+    dia_bp = inputs.get("dia_bp")
+    bs_val = inputs.get("blood_glucose")
+    glucose_type = inputs.get("glucose_type", "Not specified / Unknown")
+    hr_val = inputs.get("heart_rate")
+    temp_val = inputs.get("body_temp")
+    age_val = inputs.get("age")
+    bmi_val = inputs.get("bmi")
+    stage = inputs.get("pregnancy_stage", "All / Unspecified")
+    ga_weeks = inputs.get("gestational_age_weeks")
+    emergency_symptoms = list(inputs.get("emergency_symptoms") or [])
+    monitoring_symptoms = list(inputs.get("monitoring_symptoms") or [])
+    history_keys = list(inputs.get("clinical_history") or [])
+
+    vital_assessments: list[dict] = []
+    risk_factors: list[str] = []
+    domains: set[str] = set()
+
+    # Track missing core vitals
+    missing_core: list[str] = []
+    if sys_bp is None or dia_bp is None:
+        missing_core.append("Blood Pressure (Systolic & Diastolic)")
+    if bs_val is None:
+        missing_core.append("Blood Glucose")
+
+    missing_optional: list[str] = []
+    if age_val is None:
+        missing_optional.append("Maternal Age")
+    if hr_val is None:
+        missing_optional.append("Resting Heart Rate")
+    if temp_val is None:
+        missing_optional.append("Body Temperature")
+    if bmi_val is None:
+        missing_optional.append("BMI")
+
+    # 1. Blood Pressure Assessment
+    bp_status = "unprovided"
+    if sys_bp is not None and dia_bp is not None:
+        domains.add("hypertension")
+        if sys_bp >= 160 or dia_bp >= 110:
+            bp_status = "emergency"
+            bp_interp = f"Severe hypertension ({int(sys_bp)}/{int(dia_bp)} mmHg >= 160/110); immediate obstetric evaluation required."
+            risk_factors.append(f"Severe blood pressure elevation ({int(sys_bp)}/{int(dia_bp)} mmHg)")
+        elif sys_bp < 85 or dia_bp < 50:
+            bp_status = "emergency"
+            bp_interp = f"Markedly low blood pressure ({int(sys_bp)}/{int(dia_bp)} mmHg); urgent evaluation for hypotension/dehydration."
+            risk_factors.append(f"Severe hypotension ({int(sys_bp)}/{int(dia_bp)} mmHg)")
+        elif sys_bp >= 140 or dia_bp >= 90:
+            bp_status = "high"
+            if ga_weeks is not None and ga_weeks >= 20:
+                bp_interp = f"Hypertensive range ({int(sys_bp)}/{int(dia_bp)} mmHg) at {ga_weeks} weeks — warrants same-day evaluation for gestational hypertension or preeclampsia."
+            elif ga_weeks is not None and ga_weeks < 20:
+                bp_interp = f"Hypertensive range ({int(sys_bp)}/{int(dia_bp)} mmHg) before 20 weeks — warrants prompt evaluation for chronic hypertension in pregnancy."
+            elif "Postpartum" in stage:
+                bp_interp = f"Hypertensive range ({int(sys_bp)}/{int(dia_bp)} mmHg) postpartum — warrants same-day evaluation for postpartum preeclampsia."
+            else:
+                bp_interp = f"Hypertensive range ({int(sys_bp)}/{int(dia_bp)} mmHg >= 140/90); prompt clinical review needed."
+            risk_factors.append(f"Elevated blood pressure in hypertensive range ({int(sys_bp)}/{int(dia_bp)} mmHg)")
+        elif (120 <= sys_bp < 140) or (80 <= dia_bp < 90):
+            bp_status = "moderate"
+            bp_interp = f"Mildly elevated ({int(sys_bp)}/{int(dia_bp)} mmHg; normal < 120/80 mmHg) — monitor trends."
+            risk_factors.append(f"Borderline/elevated blood pressure ({int(sys_bp)}/{int(dia_bp)} mmHg)")
+        elif sys_bp < 90 or dia_bp < 60:
+            bp_status = "moderate"
+            bp_interp = f"Low-normal blood pressure ({int(sys_bp)}/{int(dia_bp)} mmHg) — monitor for dizziness."
+            risk_factors.append(f"Low blood pressure ({int(sys_bp)}/{int(dia_bp)} mmHg)")
+        else:
+            bp_status = "normal"
+            bp_interp = "Within normal pregnancy blood pressure range (< 120/80 mmHg)."
+
+        vital_assessments.append({
+            "label": "Blood Pressure",
+            "value": f"{int(sys_bp)}/{int(dia_bp)} mmHg",
+            "status": bp_status,
+            "interpretation": bp_interp,
+        })
+    else:
+        vital_assessments.append({
+            "label": "Blood Pressure",
+            "value": "Not provided",
+            "status": "unprovided",
+            "interpretation": "Blood pressure was not entered and could not be screened.",
+        })
+
+    # 2. Blood Glucose Assessment
+    bs_status, bs_interp, bs_rf = _evaluate_glucose(bs_val, glucose_type)
+    if bs_val is not None:
+        domains.add("gdm")
+        gtype_short = "Timing unspecified" if glucose_type == "Not specified / Unknown" else glucose_type
+        vital_assessments.append({
+            "label": f"Blood Glucose ({gtype_short})",
+            "value": f"{bs_val:.1f} mmol/L",
+            "status": bs_status,
+            "interpretation": bs_interp,
+        })
+        if bs_rf:
+            risk_factors.append(bs_rf)
+    else:
+        vital_assessments.append({
+            "label": "Blood Glucose",
+            "value": "Not provided",
+            "status": "unprovided",
+            "interpretation": bs_interp,
+        })
+
+    # 3. Resting Heart Rate Assessment
+    hr_status = "unprovided"
+    if hr_val is not None:
+        if hr_val >= 120 or hr_val < 45:
+            hr_status = "emergency"
+            hr_interp = f"Critical heart rate ({int(hr_val)} bpm); immediate clinical assessment required."
+            risk_factors.append(f"Critical resting heart rate ({int(hr_val)} bpm)")
+        elif 101 <= hr_val < 120:
+            hr_status = "moderate"
+            hr_interp = f"Elevated ({int(hr_val)} bpm vs typical 70–100 bpm); check hydration, fever, or anemia."
+            risk_factors.append(f"Elevated resting heart rate ({int(hr_val)} bpm)")
+        elif 45 <= hr_val < 55:
+            hr_status = "moderate"
+            hr_interp = f"Mildly low ({int(hr_val)} bpm); review if experiencing dizziness or fatigue."
+            risk_factors.append(f"Low resting heart rate ({int(hr_val)} bpm)")
+        else:
+            hr_status = "normal"
+            hr_interp = "Within typical maternal resting range (55–100 bpm)."
+        vital_assessments.append({
+            "label": "Heart Rate",
+            "value": f"{int(hr_val)} bpm",
+            "status": hr_status,
+            "interpretation": hr_interp,
+        })
+    else:
+        vital_assessments.append({
+            "label": "Heart Rate",
+            "value": "Not provided",
+            "status": "unprovided",
+            "interpretation": "Optional measurement not entered.",
+        })
+
+    # 4. Body Temperature Assessment
+    temp_status = "unprovided"
+    if temp_val is not None:
+        if temp_val >= 100.4:
+            temp_status = "emergency"
+            temp_interp = f"Fever ({temp_val:.1f}°F >= 100.4°F / 38.0°C); urgent infection evaluation required."
+            risk_factors.append(f"Maternal fever ({temp_val:.1f}°F)")
+        elif temp_val < 96.8:
+            temp_status = "high"
+            temp_interp = f"Low body temperature ({temp_val:.1f}°F < 96.8°F); prompt evaluation recommended."
+            risk_factors.append(f"Low body temperature ({temp_val:.1f}°F)")
+        elif temp_val >= 99.6:
+            temp_status = "moderate"
+            temp_interp = f"Mildly elevated ({temp_val:.1f}°F); recheck in 1–2 hours and monitor for fever."
+            risk_factors.append(f"Low-grade temperature elevation ({temp_val:.1f}°F)")
+        else:
+            temp_status = "normal"
+            temp_interp = "Within normal body temperature range (96.8°F–99.5°F)."
+        vital_assessments.append({
+            "label": "Body Temperature",
+            "value": f"{temp_val:.1f}°F",
+            "status": temp_status,
+            "interpretation": temp_interp,
+        })
+    else:
+        vital_assessments.append({
+            "label": "Body Temperature",
+            "value": "Not provided",
+            "status": "unprovided",
+            "interpretation": "Optional measurement not entered.",
+        })
+
+    # 5. Maternal Age & BMI Assessments
+    age_status = "unprovided"
+    if age_val is not None:
+        if age_val >= 35:
+            age_status = "low"
+            age_interp = f"Advanced maternal age ({int(age_val)} yrs >= 35) — benefits from routine closer antenatal monitoring."
+            risk_factors.append(f"Maternal age >= 35 years ({int(age_val)} yrs)")
+        elif age_val < 18:
+            age_status = "low"
+            age_interp = f"Adolescent pregnancy ({int(age_val)} yrs < 18) — benefits from dedicated antenatal support."
+            risk_factors.append(f"Maternal age < 18 years ({int(age_val)} yrs)")
+        else:
+            age_status = "normal"
+            age_interp = "Within standard maternal age range (18–34 yrs)."
+        vital_assessments.append({
+            "label": "Maternal Age",
+            "value": f"{int(age_val)} yrs",
+            "status": age_status,
+            "interpretation": age_interp,
+        })
+    else:
+        vital_assessments.append({
+            "label": "Maternal Age",
+            "value": "Not provided",
+            "status": "unprovided",
+            "interpretation": "Not entered.",
+        })
+
+    bmi_status = "unprovided"
+    if bmi_val is not None:
+        if bmi_val >= 30.0:
+            bmi_status = "low"
+            bmi_interp = f"Elevated BMI ({bmi_val:.1f} >= 30.0) — associated with higher metabolic and blood pressure screening needs."
+            risk_factors.append(f"Elevated BMI ({bmi_val:.1f} kg/m²)")
+        elif bmi_val < 18.5:
+            bmi_status = "low"
+            bmi_interp = f"Underweight BMI ({bmi_val:.1f} < 18.5) — nutritional and fetal growth monitoring helpful."
+            risk_factors.append(f"Low BMI ({bmi_val:.1f} kg/m²)")
+        else:
+            bmi_status = "normal"
+            bmi_interp = "Within typical BMI range (18.5–29.9 kg/m²)."
+        vital_assessments.append({
+            "label": "BMI",
+            "value": f"{bmi_val:.1f}",
+            "status": bmi_status,
+            "interpretation": bmi_interp,
+        })
+
+    # 6. Symptoms & Clinical History
+    for sym_key in emergency_symptoms:
+        label = EMERGENCY_SYMPTOM_OPTIONS.get(sym_key, sym_key)
+        risk_factors.append(f"Urgent symptom reported: {label}")
+        domains.add("urgent_signs")
+        if sym_key in ("severe_headache", "vision_changes", "ruq_epigastric_pain"):
+            domains.add("hypertension")
+
+    for sym_key in monitoring_symptoms:
+        label = MONITORING_SYMPTOM_OPTIONS.get(sym_key, sym_key)
+        risk_factors.append(f"Current symptom reported: {label}")
+        if sym_key in ("sudden_swelling", "mild_headache"):
+            domains.add("hypertension")
+
+    for hist_key in history_keys:
+        label = CLINICAL_HISTORY_OPTIONS.get(hist_key, hist_key)
+        risk_factors.append(f"Clinical history: {label}")
+        if hist_key in ("prev_preeclampsia", "chronic_htn"):
+            domains.add("hypertension")
+        if hist_key in ("pre_diabetes", "gest_diabetes"):
+            domains.add("gdm")
+
+    if "Postpartum" in stage:
+        domains.add("postpartum")
+
+    # Auxiliary ML signal (never overrides emergency/high/insufficient)
+    ml_note = None
+    ml_high_signal = False
+    if api_result and isinstance(api_result, dict):
+        pred_label = api_result.get("prediction", "")
+        probas = api_result.get("class_probabilities", {})
+        p_high = float(probas.get("High Risk (1)", 0.0))
+        if pred_label == "High Risk" or p_high >= 0.45:
+            ml_high_signal = True
+        ml_note = (
+            f"Auxiliary statistical model output: {pred_label or 'N/A'} "
+            f"(estimated high-risk probability {p_high * 100:.0f}%). "
+            "Clinical classification above is governed by validated ACOG/WHO rules."
+        )
+
+    # 7. Deterministic Priority Matrix (Emergency ALWAYS overrides)
+    has_emergency_vital = "emergency" in (bp_status, bs_status, hr_status, temp_status)
+    has_high_vital = "high" in (bp_status, bs_status, hr_status, temp_status)
+    has_moderate_vital = "moderate" in (bp_status, bs_status, hr_status, temp_status)
+    has_low_modifier = ("low" in (age_status, bmi_status)) or bool(history_keys)
+
+    high_symptom_cluster = (
+        len(monitoring_symptoms) >= 2
+        or ("sudden_swelling" in monitoring_symptoms and bp_status == "moderate")
+        or (hr_val is not None and hr_val >= 110 and bool(monitoring_symptoms))
+    )
+
+    is_insufficient = False
+    is_emergency = False
+
+    if emergency_symptoms or has_emergency_vital:
+        priority = "emergency"
+        is_emergency = True
+    elif has_high_vital or high_symptom_cluster:
+        priority = "high"
+    elif missing_core:
+        priority = "insufficient"
+        is_insufficient = True
+    elif has_moderate_vital or monitoring_symptoms or ml_high_signal:
+        priority = "moderate"
+    elif has_low_modifier:
+        priority = "low"
+    else:
+        priority = "normal"
+
+    # Compatible vital chips for existing card UI
+    vital_chips = [
+        {"label": a["label"], "value": a["value"], "status": a["status"]}
+        for a in vital_assessments
+        if a["status"] != "unprovided" or a["label"] in ("Blood Pressure", "Blood Glucose")
+    ]
+
+    return {
+        "priority": priority,
+        "is_emergency": is_emergency,
+        "is_insufficient": is_insufficient,
+        "bp_status": bp_status,
+        "bs_status": bs_status,
+        "missing_core": missing_core,
+        "missing_optional": missing_optional,
+        "vital_assessments": vital_assessments,
+        "vital_chips": vital_chips,
+        "risk_factors": risk_factors,
+        "domains": sorted(domains),
+        "ml_note": ml_note,
+    }
+
+
+def _select_clinical_references(domains: list[str], priority: str) -> list[dict]:
+    """Select genuine ACOG/WHO/CDC/NHS clinical references relevant to the user's profile."""
+    refs: list[dict] = []
+    if priority == "emergency" or "urgent_signs" in domains:
+        refs.append(CLINICAL_REFERENCE_LIBRARY["urgent_signs"])
+    if "hypertension" in domains:
+        refs.append(CLINICAL_REFERENCE_LIBRARY["hypertension"])
+    if "gdm" in domains:
+        refs.append(CLINICAL_REFERENCE_LIBRARY["gdm"])
+    if "postpartum" in domains:
+        refs.append(CLINICAL_REFERENCE_LIBRARY["postpartum_acog"])
+    if not refs or priority in ("normal", "low", "insufficient"):
+        refs.append(CLINICAL_REFERENCE_LIBRARY["antenatal_who"])
+    if len(refs) < 2:
+        refs.append(CLINICAL_REFERENCE_LIBRARY["nhs_pregnancy"])
+    return refs[:3]
+
+
+def build_calculator_response(inputs: dict, api_result: dict | None = None) -> tuple[dict, str]:
+    """
+    Build a complete, personalized, non-diagnostic screening response for the
+    Direct Physiological Risk Calculator containing all 10 required clinical sections.
+    """
+    cls = classify_clinical_risk(inputs, api_result=api_result)
+    priority = cls["priority"]
+    is_emergency = cls["is_emergency"]
+    is_insufficient = cls["is_insufficient"]
+    stage = inputs.get("pregnancy_stage", "All / Unspecified")
+    ga_weeks = inputs.get("gestational_age_weeks")
+    glucose_type = inputs.get("glucose_type", "Not specified / Unknown")
+    emergency_symptoms = list(inputs.get("emergency_symptoms") or [])
+    monitoring_symptoms = list(inputs.get("monitoring_symptoms") or [])
+
+    stage_label = stage if not ga_weeks else f"{stage} · {ga_weeks} weeks"
+
+    # Build personalized medical explanation (strictly non-diagnostic)
+    context_bits = []
+    if ga_weeks is not None:
+        context_bits.append(f"at {ga_weeks} weeks gestation")
+    elif stage and stage != "All / Unspecified":
+        context_bits.append(f"during {stage}")
+    context_str = f" ({' '.join(context_bits)})" if context_bits else ""
+
+    if priority == "emergency":
+        title = "EMERGENCY (Red) — Immediate Obstetric Care Required"
+        emergency_message = (
+            "Emergency warning signs or critical vital readings were detected. "
+            "Please seek immediate in-person evaluation at your nearest maternity triage unit, emergency department, or call local emergency services right away."
+        )
+        if emergency_symptoms:
+            sym_names = [EMERGENCY_SYMPTOM_OPTIONS.get(k, k) for k in emergency_symptoms]
+            summary = (
+                f"Your screening{context_str} is classified as EMERGENCY (Red) because you reported urgent warning symptom(s): "
+                f"{'; '.join(sym_names)}. These symptoms require immediate in-person obstetric assessment regardless of other readings."
+            )
+        else:
+            summary = (
+                f"Your screening{context_str} is classified as EMERGENCY (Red) due to critical physiological measurements. "
+                "Immediate medical evaluation is required to protect maternal and fetal safety."
+            )
+        timeframe = "Immediate / Now — Contact emergency services or go to maternity triage immediately."
+        actions = [
+            "Go to your nearest maternity triage unit or emergency department now, or call emergency services.",
+            "Do not drive yourself if you are experiencing dizziness, visual changes, chest pain, or severe pain.",
+            "Share all current readings, gestational age, and symptom onset times with the triage team.",
+        ]
+        precautions = [
+            "Do not take unprescribed blood pressure medication or pain relievers to mask severe headache or abdominal pain prior to evaluation.",
+            "Avoid eating or drinking large amounts until evaluated if urgent obstetric intervention is possible.",
+        ]
+        warning_signs = [
+            "Worsening headache, vision changes, chest pain, difficulty breathing, heavy bleeding, seizures, or absent fetal movement."
+        ]
+
+    elif priority == "high":
+        title = "HIGH Priority (Orange) — Urgent Same-Day Clinical Evaluation"
+        emergency_message = None
+        summary = (
+            f"Your screening{context_str} indicates a HIGH (Orange) priority profile. "
+            "One or more vital readings or symptom combinations exceed standard pregnancy thresholds and require prompt same-day review by your obstetric care team."
+        )
+        timeframe = "Same-day / Urgent (within a few hours today) — Contact your obstetrician, midwife, or maternity triage."
+        actions = [
+            "Contact your obstetrician, midwife, or maternity triage clinic today to review these measurements.",
+            "If checking blood pressure at home, rest quietly for 5 minutes and repeat once—seek urgent care if readings remain >= 140/90 mmHg.",
+            "Bring a dated log of your blood pressure, blood glucose (with meal timing), and symptoms.",
+        ]
+        precautions = [
+            "Rest and avoid strenuous physical activity while awaiting clinical evaluation.",
+            "Do not adjust prescribed blood pressure or diabetes medications without clinician instruction.",
+        ]
+        warning_signs = [
+            "Blood pressure >= 160/110 mmHg, severe headache, blurry vision/flashing lights, upper right abdominal pain, vaginal bleeding, or decreased fetal movement."
+        ]
+
+    elif priority == "insufficient":
+        title = "Insufficient Information — Complete Core Measurements"
+        emergency_message = None
+        missing_str = ", ".join(cls["missing_core"])
+        summary = (
+            f"A safe risk classification cannot be completed because core physiological measurements are missing: {missing_str}. "
+            "To avoid false reassurance, this calculator does not assume normal default values for unentered vitals."
+        )
+        timeframe = "Complete missing measurements first; contact your care team promptly if you feel unwell."
+        actions = [
+            f"Measure and enter your missing core vital(s): {missing_str}.",
+            "Specify whether your blood glucose reading is Fasting, 1-Hour Post-Meal, 2-Hour Post-Meal, or Random.",
+            "If you do not have access to a blood pressure cuff or glucometer, have these checked at your clinic or pharmacy.",
+        ]
+        precautions = [
+            "Never assume readings are normal when measurements have not been taken.",
+            "If you develop any symptoms while awaiting measurements, select them above or contact your obstetrician/midwife.",
+        ]
+        warning_signs = [
+            "Severe headache, vision changes, upper abdominal pain, vaginal bleeding, fluid leakage, fever (>= 100.4°F), or decreased fetal movement."
+        ]
+
+    elif priority == "moderate":
+        title = "MODERATE Priority (Yellow) — Closer Monitoring & Timely Follow-Up"
+        emergency_message = None
+        g_note = (
+            " Because blood glucose meal timing was unspecified, this reading cannot be cleared as normal fasting."
+            if glucose_type == "Not specified / Unknown" and cls["bs_status"] == "moderate"
+            else ""
+        )
+        summary = (
+            f"Your screening{context_str} indicates a MODERATE (Yellow) priority profile. "
+            "While no immediate emergency thresholds were crossed, borderline readings or monitoring symptoms warrant closer tracking and timely clinical follow-up."
+            + g_note
+        )
+        timeframe = "Within 24–72 hours — Contact your obstetrician or midwife for guidance and earlier follow-up."
+        actions = [
+            "Share these readings and any symptoms with your obstetrician or midwife within 24–72 hours.",
+            "Keep a structured daily log of blood pressure and blood glucose (noting Fasting vs. 1-hr/2-hr Post-Meal).",
+            "Maintain steady hydration and balanced meals, and re-evaluate promptly if readings rise.",
+        ]
+        precautions = [
+            "For accurate home blood pressure, sit quietly for 5 minutes with feet flat and arm supported at heart level using a properly sized cuff.",
+            "Do not ignore new or worsening symptoms even if a single home reading is borderline.",
+        ]
+        warning_signs = [
+            "Blood pressure rising to >= 140/90 mmHg, persistent headache, visual changes, sudden facial/hand swelling, or reduced fetal movement."
+        ]
+
+    elif priority == "low":
+        title = "LOW Priority (Blue) — Routine Care With Personalized Monitoring"
+        emergency_message = None
+        summary = (
+            f"Your screening{context_str} indicates a LOW (Blue) priority profile. "
+            "Your measured vitals sit within typical pregnancy reference targets, while your age, BMI, or clinical history factors benefit from tailored routine antenatal follow-up."
+        )
+        timeframe = "Next scheduled antenatal visit — Review your history and monitoring plan with your clinician."
+        actions = [
+            "Continue all scheduled antenatal appointments and routine laboratory/ultrasound screenings.",
+            "Discuss your personal risk factors (such as age, BMI, or prior pregnancy history) with your obstetrician or midwife.",
+            "Continue routine home tracking if advised by your care team.",
+        ]
+        precautions = [
+            "Do not skip scheduled glucose or blood pressure screenings even when current readings are normal.",
+        ]
+        warning_signs = [
+            "Any new headache, vision changes, sudden swelling, vaginal bleeding, fluid leakage, fever, or decreased fetal movement."
+        ]
+
+    else:
+        title = "NORMAL (Green) — Within Typical Pregnancy Reference Ranges"
+        emergency_message = None
+        summary = (
+            f"Your screening{context_str} indicates a NORMAL (Green) profile. "
+            "All provided vital measurements sit within typical ACOG/WHO baseline targets, with no reported symptoms or risk-modifying history."
+        )
+        timeframe = "Routine antenatal schedule — Continue regular prenatal visits."
+        actions = [
+            "Continue your scheduled prenatal visits and routine antenatal screenings.",
+            "Stay well hydrated, follow balanced pregnancy nutrition, and monitor fetal movement patterns in the third trimester (>= 28 weeks).",
+        ]
+        precautions = [
+            "A single normal screening snapshot does not replace routine clinic blood pressure, urine protein, and fetal growth checks.",
+        ]
+        warning_signs = [
+            "Seek immediate care if you ever develop severe headache, vision changes, upper abdominal pain, vaginal bleeding, fluid leakage, fever, or decreased fetal movement."
+        ]
+
+    if cls["missing_optional"]:
+        optional_note = (
+            " Optional vitals not entered ("
+            + ", ".join(cls["missing_optional"])
+            + ") were not assumed normal and remain unassessed."
+        )
+    else:
+        optional_note = ""
+
+    if cls["missing_core"] and priority in ("emergency", "high"):
+        core_gap_note = (
+            " Note: " + ", ".join(cls["missing_core"]) + " was not provided and should also be checked during your clinical evaluation."
+        )
+    else:
+        core_gap_note = ""
+
+    disclaimer_parts = [
+        "Medical Disclaimer: This screening tool provides evidence-based educational guidance—not a medical diagnosis or treatment plan. Always confirm clinical decisions with a qualified obstetrician or midwife."
+    ]
+    if core_gap_note:
+        disclaimer_parts.append(core_gap_note.strip())
+    if optional_note:
+        disclaimer_parts.append(optional_note.strip())
+    if cls["ml_note"]:
+        disclaimer_parts.append(cls["ml_note"])
+
+    refs = _select_clinical_references(cls["domains"], priority)
+    primary_ref = refs[0]
+
+    structured = {
+        "kind": "calculator_vitals",
+        "priority": priority,
+        "is_emergency": is_emergency,
+        "is_insufficient": is_insufficient,
+        "emergency_message": emergency_message,
+        "title": title,
+        "stage": stage_label,
+        "summary": summary,
+        "consultation_timeframe": timeframe,
+        "vital_assessments": cls["vital_assessments"],
+        "vital_chips": cls["vital_chips"],
+        "identified_risk_factors": cls["risk_factors"],
+        "recommended_actions": actions,
+        "precautions": precautions,
+        "warning_signs": warning_signs,
+        "when_to_seek_care": [timeframe],
+        "clinical_references": refs,
+        "source_org": primary_ref["org"],
+        "guideline_reference": primary_ref["title"],
+        "source_url": primary_ref["url"],
+        "uncertainty_note": " ".join(disclaimer_parts),
+    }
+
+    plain_lines = [
+        f"PRIORITY: {priority.upper()}",
+        title,
+        f"Consultation Timeframe: {timeframe}",
+        "",
+        summary,
+        "",
+        "Individual Vital Assessment:",
+        *[f"- {v['label']}: {v['value']} ({v['status'].upper()}) — {v['interpretation']}" for v in cls["vital_assessments"]],
+    ]
+    if cls["risk_factors"]:
+        plain_lines.extend(["", "Identified Risk Factors:", *[f"- {r}" for r in cls["risk_factors"]]])
+    plain_lines.extend(["", "Recommended Actions:", *[f"- {a}" for a in actions]])
+    if precautions:
+        plain_lines.extend(["", "Precautions:", *[f"- {p}" for p in precautions]])
+    if warning_signs:
+        plain_lines.extend(["", "Warning Signs:", *[f"- {w}" for w in warning_signs]])
+    plain_lines.extend([
+        "",
+        "Clinical References:",
+        *[f"- [{r['org']}] {r['title']} ({r['url']})" for r in refs],
+        "",
+        structured["uncertainty_note"],
+    ])
+    return structured, "\n".join(plain_lines)

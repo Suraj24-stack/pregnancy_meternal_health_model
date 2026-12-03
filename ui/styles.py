@@ -593,6 +593,132 @@ footer { visibility: hidden; }
     background-color: #FFF5F5;
 }
 
+.vital-chip-status-unprovided,
+.vital-chip-status-insufficient {
+    border-color: #CBD5E1;
+    background-color: #F8FAFC;
+    color: #475569;
+}
+
+.clinical-card-insufficient {
+    border-left: 4px solid #64748B;
+}
+
+.badge-insufficient {
+    background-color: #F1F5F9;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+}
+
+.timeframe-callout {
+    margin: 12px 0 14px 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 0.89rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.timeframe-callout-emergency {
+    background-color: #FEF2F2;
+    border-color: #FCA5A5;
+    color: #7F1D1D;
+}
+
+.timeframe-callout-high {
+    background-color: #FFF7ED;
+    border-color: #FDBA74;
+    color: #9A3412;
+}
+
+.timeframe-callout-moderate {
+    background-color: #FEFCE8;
+    border-color: #FDE047;
+    color: #713F12;
+}
+
+.timeframe-callout-low {
+    background-color: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #1E3A8A;
+}
+
+.timeframe-callout-normal {
+    background-color: #ECFDF5;
+    border-color: #86EFAC;
+    color: #14532D;
+}
+
+.vital-assessment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0 14px 0;
+}
+
+.vital-assessment-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-neutral);
+    background-color: #FAFBFD;
+    font-size: 0.86rem;
+}
+
+.vital-assessment-row-emergency {
+    border-color: #FCA5A5;
+    background-color: #FFF5F5;
+}
+
+.vital-assessment-row-high {
+    border-color: #FDBA74;
+    background-color: #FFF7ED;
+}
+
+.vital-assessment-row-moderate {
+    border-color: #FDE047;
+    background-color: #FEFCE8;
+}
+
+.vital-assessment-row-low {
+    border-color: #BFDBFE;
+    background-color: #EFF6FF;
+}
+
+.vital-assessment-row-normal {
+    border-color: #86EFAC;
+    background-color: #F3FDF7;
+}
+
+.vital-assessment-main {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.vital-assessment-interp {
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    flex-basis: 100%;
+    line-height: 1.45;
+}
+
+.reference-list {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.reference-list li {
+    margin-bottom: 4px;
+}
+
 /* Source & Uncertainty Footer */
 .source-footer {
     margin-top: 14px;
