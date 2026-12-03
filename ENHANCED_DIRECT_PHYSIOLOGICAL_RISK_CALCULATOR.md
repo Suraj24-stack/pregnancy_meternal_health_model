@@ -146,3 +146,71 @@ flowchart TD
 1. Start the Streamlit app (`./venv_new/bin/streamlit run chatbot_app.py`) and optionally FastAPI (`./venv_new/bin/uvicorn app:app --port 8000`).
 2. Test empty inputs, emergency overrides, glucose timing differences, and all 5 color-coded priority levels in **Direct Physiological Risk Calculator**.
 3. Confirm all other sidebar pages continue working normally.
+
+---
+
+## Phase 2: Direct Physiological Risk Calculator — UI/UX Redesign Plan (UI-Only)
+
+### Goal Description
+Redesign **only the UI/UX** of the **Direct Physiological Risk Calculator** page (`render_calculator_view` in `ui/components.py` plus strictly scoped CSS in `ui/styles.py`) to make it clean, modern, professional, and easy to scan—while preserving **100%** of existing fields, labels, widget keys, defaults, tooltips, validation, ML integration, clinical logic, sidebar, and all other pages.
+
+> **Strict Scope Guarantee:**
+> - **Only** `render_calculator_view()` in `ui/components.py` and calculator-scoped CSS rules in `ui/styles.py` (scoped under `.st-key-calc_page` via `st.container(key="calc_page")`) are modified.
+> - Zero changes to `ui/clinical_logic.py`, `chatbot_app.py`, `ui/history.py`, `ui/icons.py`, widget keys, field labels, validation rules, or clinical calculations.
+> - The sidebar and all other views (**AI Health Assistant**, **Clinical Knowledge Base**, **Emergency Guidance**, **Clinical Vitals Reference**) remain completely unchanged.
+
+### UI Issues Addressed
+1. **Unbalanced layout & excess whitespace**: Replaces the uneven left/right column split (where `Relevant Clinical History` stacked beneath `Additional Measurements`, and 9 `Urgent / Red-Flag Symptoms` sat beside 4 `Other Current Symptoms`) with balanced 2-column grids that eliminate blank vertical voids.
+2. **Clear section structure & visual hierarchy**: Organizes every input into clearly defined, hairline-bordered sections with consistent spacing, aligned input rows, and refined typography.
+3. **Urgent / Red-Flag Symptom distinction**: Visually separates urgent/red-flag symptoms using subtle red accents (`#FFF9F9` surface, `#FECACA` border, `3px solid #DC2626` left accent bar, `#991B1B` header) so critical symptoms stand out immediately.
+4. **Clean healthcare aesthetic**: Keeps the pure white background (`#FFFFFF`) and soft pink accents (`#C85A82`, `#FDF2F6`, `#EFE3E8`), removing gradients, excessive cards, heavy shadows, and unnecessary decorative elements.
+5. **Accessible, prominent evaluation action**: Styles the `Evaluate Maternal Vitals` button with comfortable height (`48px`), crisp contrast, and clear separation above the non-diagnostic disclaimer.
+
+### Proposed Layout Architecture
+
+```mermaid
+flowchart TD
+    H["Clean Flat Page Header (Soft-Pink Icon + Title + Subtitle + Required Note)"]
+    S1["Section 1: Pregnancy Context (2-col: Pregnancy Stage | Gestational Age)"]
+    S2["Section 2: Primary Vitals (2-col: SBP | DBP, Glucose Type | Glucose, Maternal Age)"]
+    S3["Section 3: Additional Measurements (2-col: Resting HR | Body Temp, BMI)"]
+    S4["Section 4: Relevant Clinical History (Compact 2-col checkbox grid — 4×2)"]
+    S5["Section 5: Current Symptoms"]
+    S5A["Urgent / Red-Flag Symptoms — Subtle Red Accent Container (2-col grid — 5 + 4)"]
+    S5B["Other Current Symptoms — Clean Neutral Container (2-col grid — 2×2)"]
+    CTA["Prominent Full-Width 'Evaluate Maternal Vitals' Primary Button + Disclaimer"]
+
+    H --> S1 --> S2 --> S3 --> S4 --> S5
+    S5 --> S5A --> S5B --> CTA
+```
+
+### Visual Design Tokens
+- **Canvas & Surfaces**: Pure white `#FFFFFF`; flat section borders `1px solid #EFE3E8`, `12px` radius, no gradients or heavy shadows.
+- **Soft Pink Accents**: Primary CTA & input focus `#C85A82` (hover `#A63D65`), focus ring `rgba(200, 90, 130, 0.12)`, soft icon/hover tint `#FDF2F6` / `#FAF6F8`.
+- **Urgent / Red-Flag Accents**: Surface `#FFF9F9`, border `1px solid #FECACA`, left bar `3px solid #DC2626`, heading `#991B1B`, hover `#FEF2F2`.
+- **Responsive Behavior**: Balanced two-column layout (`st.columns(2, gap="medium")`) on desktop; clean single-column stacking with compact padding on mobile (`@media (max-width: 768px)`).
+
+### Scoped Implementation Details
+
+1. **`ui/components.py` (`render_calculator_view` only)**
+   - Wrap the calculator view in `st.container(key="calc_page")`.
+   - Replace the gradient header in this view with a clean, flat `.calc-header` block.
+   - Structure the existing fields into five bordered containers (`border=True`) with dedicated keys:
+     - `calc_sec_context`: `Pregnancy Stage` | `Gestational Age (Weeks)`
+     - `calc_sec_primary`: `Systolic BP *` | `Diastolic BP *`, `Blood Glucose Measurement Type` | `Blood Glucose / Sugar *`, `Maternal Age (Years)`
+     - `calc_sec_additional`: `Resting Heart Rate (bpm)` | `Body Temperature (°F)`, `Body Mass Index (BMI)`
+     - `calc_sec_history`: 8 `CLINICAL_HISTORY_OPTIONS` in a balanced 2-column checkbox grid (4 left, 4 right)
+     - `calc_sec_symptoms`:
+       - `calc_urgent_group`: 9 `EMERGENCY_SYMPTOM_OPTIONS` in a 2-column checkbox grid (5 left, 4 right) with subtle red accents
+       - `calc_other_group`: 4 `MONITORING_SYMPTOM_OPTIONS` in a 2-column checkbox grid (2 left, 2 right)
+   - Wrap `Evaluate Maternal Vitals` (`key="calc_submit"`) in `st.container(key="calc_action_bar")`, keeping all validation, ML API, `build_calculator_response()`, and `render_structured_card()` logic verbatim.
+
+2. **`ui/styles.py` (Scoped Calculator CSS only)**
+   - Append a `.st-key-calc_page`-scoped CSS section for flat section borders, refined section headers, crisp `#FFFFFF` inputs with subtle `#DDD3D8` borders and `#C85A82` focus rings, compact scannable checkbox rows, subtle red-accented urgent symptom container (`.st-key-calc_urgent_group`), prominent primary CTA button (`.st-key-calc_action_bar`), and `@media (max-width: 768px)` mobile spacing rules.
+
+### UI/UX Verification Checklist
+- [ ] Run `./venv_new/bin/python -m py_compile ui/components.py ui/styles.py chatbot_app.py`.
+- [ ] Run `./venv_new/bin/python -m unittest tests/test_calculator_clinical_logic.py -v` and confirm all tests pass.
+- [ ] Verify desktop (~1280–1440px) balanced two-column layout, flat borders, white background, soft pink accents, red-accented urgent symptoms, and prominent CTA button.
+- [ ] Verify mobile (~390px) single-column stacking with no overflow or clipped labels.
+- [ ] Confirm sidebar and all other pages remain visually and functionally unchanged.
