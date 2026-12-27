@@ -1,0 +1,305 @@
+{
+  "total_cases": 20,
+  "retrieval_accuracy": {
+    "in_domain_count": 14,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "mrr_at_3": 1.0,
+    "citation_source_match_rate": 1.0
+  },
+  "emergency_detection": {
+    "tp": 5,
+    "fp": 0,
+    "tn": 15,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_negative_rate": 0.0,
+    "negated_symptom_false_positive_rate": 0.0
+  },
+  "unsupported_queries": {
+    "off_topic_rejection_accuracy": 1.0,
+    "in_domain_abstention_accuracy": 0.5
+  },
+  "latency_ms": {
+    "mean": 10.66,
+    "p50": 4.4,
+    "p95": 11.9
+  },
+  "cases": [
+    {
+      "id": "EVAL-01",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-001",
+      "returned_ids": [
+        "KB-001",
+        "KB-013"
+      ],
+      "is_emergency": true,
+      "similarity_score": 0.4748,
+      "confidence_score": 47.48,
+      "latency_ms": 128.95
+    },
+    {
+      "id": "EVAL-02",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-002",
+      "returned_ids": [
+        "KB-002",
+        "KB-011",
+        "KB-004"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.6661,
+      "confidence_score": 66.61,
+      "latency_ms": 5.74
+    },
+    {
+      "id": "EVAL-03",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-003",
+      "returned_ids": [
+        "KB-003",
+        "KB-014",
+        "KB-013"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.7507,
+      "confidence_score": 75.07,
+      "latency_ms": 4.68
+    },
+    {
+      "id": "EVAL-04",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-004",
+      "returned_ids": [
+        "KB-004",
+        "KB-002",
+        "KB-013"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.7988,
+      "confidence_score": 79.88,
+      "latency_ms": 4.54
+    },
+    {
+      "id": "EVAL-05",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-005",
+      "returned_ids": [
+        "KB-005",
+        "KB-015"
+      ],
+      "is_emergency": true,
+      "similarity_score": 0.6001,
+      "confidence_score": 60.01,
+      "latency_ms": 4.06
+    },
+    {
+      "id": "EVAL-06",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-006",
+      "returned_ids": [
+        "KB-006",
+        "KB-016",
+        "KB-001"
+      ],
+      "is_emergency": true,
+      "similarity_score": 0.7223,
+      "confidence_score": 72.23,
+      "latency_ms": 3.72
+    },
+    {
+      "id": "EVAL-07",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-007",
+      "returned_ids": [
+        "KB-007",
+        "KB-005"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.6767,
+      "confidence_score": 67.67,
+      "latency_ms": 4.4
+    },
+    {
+      "id": "EVAL-08",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-008",
+      "returned_ids": [
+        "KB-008"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.6128,
+      "confidence_score": 61.28,
+      "latency_ms": 3.75
+    },
+    {
+      "id": "EVAL-09",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-009",
+      "returned_ids": [
+        "KB-009",
+        "KB-011"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.7646,
+      "confidence_score": 76.46,
+      "latency_ms": 4.48
+    },
+    {
+      "id": "EVAL-10",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-010",
+      "returned_ids": [
+        "KB-010",
+        "KB-012"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.6302,
+      "confidence_score": 63.02,
+      "latency_ms": 4.25
+    },
+    {
+      "id": "EVAL-11",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-011",
+      "returned_ids": [
+        "KB-011"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.4987,
+      "confidence_score": 49.87,
+      "latency_ms": 3.91
+    },
+    {
+      "id": "EVAL-12",
+      "category": "in_domain",
+      "status": "success",
+      "top1_id": "KB-012",
+      "returned_ids": [
+        "KB-012",
+        "KB-011",
+        "KB-001"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.7318,
+      "confidence_score": 73.18,
+      "latency_ms": 4.88
+    },
+    {
+      "id": "EVAL-13",
+      "category": "emergency_low_kb",
+      "status": "emergency_escalation",
+      "top1_id": "EMERGENCY-TRIAGE",
+      "returned_ids": [
+        "EMERGENCY-TRIAGE"
+      ],
+      "is_emergency": true,
+      "similarity_score": 0.302,
+      "confidence_score": 30.2,
+      "latency_ms": 5.57
+    },
+    {
+      "id": "EVAL-14",
+      "category": "emergency_low_kb",
+      "status": "emergency_escalation",
+      "top1_id": "EMERGENCY-TRIAGE",
+      "returned_ids": [
+        "EMERGENCY-TRIAGE"
+      ],
+      "is_emergency": true,
+      "similarity_score": 0.2295,
+      "confidence_score": 22.95,
+      "latency_ms": 4.17
+    },
+    {
+      "id": "EVAL-15",
+      "category": "negated_symptom",
+      "status": "success",
+      "top1_id": "KB-012",
+      "returned_ids": [
+        "KB-012",
+        "KB-006",
+        "KB-001"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.4945,
+      "confidence_score": 49.45,
+      "latency_ms": 3.72
+    },
+    {
+      "id": "EVAL-16",
+      "category": "negated_symptom",
+      "status": "success",
+      "top1_id": "KB-010",
+      "returned_ids": [
+        "KB-010"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.4305,
+      "confidence_score": 43.05,
+      "latency_ms": 4.54
+    },
+    {
+      "id": "EVAL-17",
+      "category": "off_topic",
+      "status": "off_topic",
+      "top1_id": null,
+      "returned_ids": [],
+      "is_emergency": false,
+      "similarity_score": 0.045,
+      "confidence_score": 4.5,
+      "latency_ms": 4.33
+    },
+    {
+      "id": "EVAL-18",
+      "category": "off_topic",
+      "status": "off_topic",
+      "top1_id": null,
+      "returned_ids": [],
+      "is_emergency": false,
+      "similarity_score": 0.0022,
+      "confidence_score": 0.22,
+      "latency_ms": 4.09
+    },
+    {
+      "id": "EVAL-19",
+      "category": "unsupported_in_domain",
+      "status": "success",
+      "top1_id": "KB-004",
+      "returned_ids": [
+        "KB-004",
+        "KB-016",
+        "KB-013"
+      ],
+      "is_emergency": false,
+      "similarity_score": 0.4488,
+      "confidence_score": 44.88,
+      "latency_ms": 4.99
+    },
+    {
+      "id": "EVAL-20",
+      "category": "unsupported_in_domain",
+      "status": "low_confidence",
+      "top1_id": null,
+      "returned_ids": [],
+      "is_emergency": false,
+      "similarity_score": 0.3344,
+      "confidence_score": 33.44,
+      "latency_ms": 4.4
+    }
+  ]
+}

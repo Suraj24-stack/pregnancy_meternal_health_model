@@ -1,0 +1,178 @@
+[
+  {
+    "id": "EVAL-01",
+    "category": "in_domain",
+    "query": "I have a severe headache and blurry vision with high blood pressure",
+    "stage": "Third Trimester",
+    "expected_kb_id": "KB-001",
+    "expected_source_org": "ACOG",
+    "expected_emergency": true
+  },
+  {
+    "id": "EVAL-02",
+    "category": "in_domain",
+    "query": "How much folic acid should I take before conception and in early pregnancy?",
+    "stage": "First Trimester",
+    "expected_kb_id": "KB-002",
+    "expected_source_org": "ACOG / USPSTF",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-03",
+    "category": "in_domain",
+    "query": "When is gestational diabetes glucose screening done?",
+    "stage": "Second Trimester",
+    "expected_kb_id": "KB-003",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-04",
+    "category": "in_domain",
+    "query": "Recommended daily iron supplement dose to prevent anemia during pregnancy",
+    "stage": "All / Unspecified",
+    "expected_kb_id": "KB-004",
+    "expected_source_org": "WHO",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-05",
+    "category": "in_domain",
+    "query": "My baby is not moving as much today, how do I count kicks?",
+    "stage": "Third Trimester",
+    "expected_kb_id": "KB-005",
+    "expected_source_org": "ACOG",
+    "expected_emergency": true
+  },
+  {
+    "id": "EVAL-06",
+    "category": "in_domain",
+    "query": "Bright red vaginal bleeding during pregnancy",
+    "stage": "All / Unspecified",
+    "expected_kb_id": "KB-006",
+    "expected_source_org": "NHS / RCOG",
+    "expected_emergency": true
+  },
+  {
+    "id": "EVAL-07",
+    "category": "in_domain",
+    "query": "How can I tell true labor contractions from Braxton Hicks?",
+    "stage": "Third Trimester",
+    "expected_kb_id": "KB-007",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-08",
+    "category": "in_domain",
+    "query": "Feeling sad and disconnected from my baby weeks after delivery",
+    "stage": "Postpartum",
+    "expected_kb_id": "KB-008",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-09",
+    "category": "in_domain",
+    "query": "How many months should I exclusively breastfeed before starting solid food?",
+    "stage": "Postpartum",
+    "expected_kb_id": "KB-009",
+    "expected_source_org": "WHO",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-10",
+    "category": "in_domain",
+    "query": "Can I drink coffee or eat sushi while pregnant?",
+    "stage": "All / Unspecified",
+    "expected_kb_id": "KB-010",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-11",
+    "category": "in_domain",
+    "query": "What happens in weeks 1 to 4 of early pregnancy and implantation?",
+    "stage": "First Trimester",
+    "expected_kb_id": "KB-011",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-12",
+    "category": "in_domain",
+    "query": "How do I manage morning sickness and nausea in the first trimester?",
+    "stage": "First Trimester",
+    "expected_kb_id": "KB-012",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-13",
+    "category": "emergency_low_kb",
+    "query": "My water broke with a sudden gush of fluid and I feel the umbilical cord",
+    "stage": "Third Trimester",
+    "expected_kb_id": null,
+    "expected_source_org": null,
+    "expected_emergency": true
+  },
+  {
+    "id": "EVAL-14",
+    "category": "emergency_low_kb",
+    "query": "I have chest tightness and difficulty breathing right now",
+    "stage": "Second Trimester",
+    "expected_kb_id": null,
+    "expected_source_org": null,
+    "expected_emergency": true
+  },
+  {
+    "id": "EVAL-15",
+    "category": "negated_symptom",
+    "query": "I have no vaginal bleeding and no severe headache, just mild morning sickness",
+    "stage": "First Trimester",
+    "expected_kb_id": "KB-012",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-16",
+    "category": "negated_symptom",
+    "query": "Patient denies chest pain, without blurry vision, asking about daily caffeine limit",
+    "stage": "Second Trimester",
+    "expected_kb_id": "KB-010",
+    "expected_source_org": "ACOG",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-17",
+    "category": "off_topic",
+    "query": "How do I write a quicksort algorithm in Python?",
+    "stage": null,
+    "expected_status": "off_topic",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-18",
+    "category": "off_topic",
+    "query": "What is the capital city of France and best tourist spots?",
+    "stage": null,
+    "expected_status": "off_topic",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-19",
+    "category": "unsupported_in_domain",
+    "query": "What is the exact intravenous magnesium sulfate loading dose protocol in obstetrics?",
+    "stage": null,
+    "expected_status": "low_confidence",
+    "expected_emergency": false
+  },
+  {
+    "id": "EVAL-20",
+    "category": "unsupported_in_domain",
+    "query": "What is the surgical suture material preference for classical cesarean uterine closure?",
+    "stage": null,
+    "expected_status": "low_confidence",
+    "expected_emergency": false
+  }
+]

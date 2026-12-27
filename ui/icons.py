@@ -12,20 +12,20 @@ def _svg(path_body: str, size: int = 20, color: str = "currentColor", stroke_wid
 
 
 def brand_logo(size: int = 38) -> str:
-    """Soft maternal heart-and-care emblem."""
+    """Soft maternal heart-and-care emblem in Soft Blush and Rose Pink."""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 44 44" '
         f'fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true">'
-        '<rect width="44" height="44" rx="14" fill="#FCE7F0"/>'
-        '<path d="M22 33.2C22 33.2 11.5 26.7 11.5 18.6C11.5 14.9 14.3 12.2 17.7 12.2C19.8 12.2 21.3 13.3 22 14.7'
-        'C22.7 13.3 24.2 12.2 26.3 12.2C29.7 12.2 32.5 14.9 32.5 18.6C32.5 26.7 22 33.2 22 33.2Z" '
-        'fill="#F5C2D5" stroke="#C85A82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<path d="M22 18.2V25.2M18.5 21.7H25.5" stroke="#A63D65" stroke-width="2.1" stroke-linecap="round"/>'
+        '<rect width="44" height="44" rx="13" fill="#F5DCE7"/>'
+        '<path d="M22 32.5C22 32.5 12 26.3 12 18.8C12 15.4 14.6 12.8 17.8 12.8C19.8 12.8 21.3 13.8 22 15.2'
+        'C22.7 13.8 24.2 12.8 26.2 12.8C29.4 12.8 32 15.4 32 18.8C32 26.3 22 32.5 22 32.5Z" '
+        'fill="none" stroke="#AE547C" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M22 18.5V24.5M19 21.5H25" stroke="#AE547C" stroke-width="2.1" stroke-linecap="round"/>'
         '</svg>'
     )
 
 
-def icon_heart_pulse(size: int = 20, color: str = "#C85A82") -> str:
+def icon_heart_pulse(size: int = 20, color: str = "#AE547C") -> str:
     return _svg(
         '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'
         '<path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
@@ -288,4 +288,83 @@ def icon_arrow_right(size: int = 14, color: str = "#B91C1C") -> str:
         size=size,
         color=color,
         stroke_width=2.2,
+    )
+
+
+def icon_leaf(size: int = 18, color: str = "#2E5A36") -> str:
+    """Gentle botanical leaf icon for wellness and pregnancy stage indicators."""
+    return _svg(
+        '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>'
+        '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_clock(size: int = 14, color: str = "#76676F") -> str:
+    """Subtle clock icon for recent consultations."""
+    return _svg(
+        '<circle cx="12" cy="12" r="9"/>'
+        '<path d="M12 7v5l3 2"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_heart_outline(size: int = 16, color: str = "#AE547C") -> str:
+    """Warm outline heart icon."""
+    return _svg(
+        '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+        size=size,
+        color=color,
+    )
+
+
+def icon_sparkles(size: int = 16, color: str = "#AE547C") -> str:
+    """Gentle sparkle icon for AI assistant."""
+    return _svg(
+        '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+        size=size,
+        color=color,
+    )
+
+
+def illustration_maternal_hero(width: int = 152) -> str:
+    """Warm, comforting maternal illustration for the welcome hero card."""
+    height = int(round(width * 1.05))
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 180 190" fill="none" aria-hidden="true" '
+        f'style="display:block;flex-shrink:0;">'
+        # Soft blush halo circle
+        '<circle cx="96" cy="96" r="74" fill="#F5DCE7" fill-opacity="0.72"/>'
+        '<circle cx="96" cy="96" r="56" fill="#F1E7F7" fill-opacity="0.55"/>'
+        # Botanical sage green sprig on the left
+        '<path d="M36 144C34 124 38 106 47 92" stroke="#6B9E78" stroke-width="3.2" stroke-linecap="round"/>'
+        '<path d="M38 118C28 112 24 103 28 96C34 99 39 107 38 118Z" fill="#A9CCA3" fill-opacity="0.85"/>'
+        '<path d="M41 104C49 98 56 97 59 103C54 108 46 109 41 104Z" fill="#8AB884" fill-opacity="0.85"/>'
+        # Floating Rose Pink heart
+        '<path d="M144 46C144 46 135 40.5 135 34.2C135 31.2 137.3 29 140.1 29C141.9 29 143.3 29.9 144 31.2'
+        'C144.7 29.9 146.1 29 147.9 29C150.7 29 153 31.2 153 34.2C153 40.5 144 46 144 46Z" '
+        'fill="#AE547C"/>'
+        # Mother hair back
+        '<path d="M72 54C72 34 86 22 102 22C118 22 131 35 131 54V82C131 86 127 89 123 89H80C76 89 72 86 72 82V54Z" '
+        'fill="#5C3D4A"/>'
+        # Neck & face
+        '<rect x="94" y="68" width="14" height="16" rx="6" fill="#D9A78B"/>'
+        '<ellipse cx="101" cy="54" rx="18" ry="21" fill="#E6B89C"/>'
+        # Hair front wave
+        '<path d="M82 48C84 32 95 25 106 27C117 29 122 39 120 50C114 43 105 40 94 42C89 43 85 45 82 48Z" '
+        'fill="#5C3D4A"/>'
+        # Dress & pregnant silhouette
+        '<path d="M77 86C77 80 86 77 101 77C116 77 125 81 128 92C132 108 142 122 140 142C139 153 132 162 124 166H70'
+        'C67 148 70 112 77 86Z" fill="#A674A8"/>'
+        # Soft bump highlight
+        '<circle cx="114" cy="134" r="24" fill="#C49AC5" fill-opacity="0.65"/>'
+        # Gentle arm & hand cradling bump
+        '<path d="M84 95C82 114 89 130 109 135C116 137 122 135 124 131" '
+        'stroke="#E6B89C" stroke-width="9" stroke-linecap="round"/>'
+        '<path d="M120 100C125 111 127 121 123 129" '
+        'stroke="#D9A78B" stroke-width="7.5" stroke-linecap="round"/>'
+        '</svg>'
     )

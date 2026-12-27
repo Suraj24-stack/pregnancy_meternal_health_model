@@ -49,8 +49,8 @@ class TestKnowledgeBaseUIHelpers(unittest.TestCase):
         with open(GUIDELINES_PATH, "r", encoding="utf-8") as f:
             cls.guidelines = json.load(f)
 
-    def test_all_20_guidelines_map_to_valid_categories(self):
-        self.assertGreaterEqual(len(self.guidelines), 20)
+    def test_all_guidelines_map_to_valid_categories(self):
+        self.assertGreaterEqual(len(self.guidelines), 12)
         mapped_categories = set()
         for item in self.guidelines:
             cat = map_guideline_category(item)
@@ -84,7 +84,19 @@ class TestKnowledgeBaseUIHelpers(unittest.TestCase):
         postpartum_ids = {
             g["id"] for g in filter_guidelines(self.guidelines, stage="Postpartum & Newborn")
         }
-        self.assertEqual(postpartum_ids, {"KB-008", "KB-009", "KB-017"})
+        self.assertEqual(postpartum_ids, {"KB-008", "KB-009", "KB-016"})
+
+    def test_all_guidelines_have_verified_citations_and_dates(self):
+        orgs_found = set()
+        for item in self.guidelines:
+            self.assertTrue(item.get("guideline_reference"), f"{item['id']} missing guideline_reference")
+            self.assertTrue(item.get("publication_date"), f"{item['id']} missing publication_date")
+            self.assertTrue(str(item.get("source_url", "")).startswith("https://"), f"{item['id']} invalid source_url")
+            self.assertIsInstance(item.get("follow_up_questions"), list, f"{item['id']} follow_up_questions must be list")
+            orgs_found.add(item.get("source_org", ""))
+        joined = " ".join(orgs_found)
+        for org in ("WHO", "ACOG", "NICE", "RCOG", "NHS"):
+            self.assertIn(org, joined, f"Expected verified {org} guideline in knowledge base")
 
     def test_combined_search_category_and_stage_filtering(self):
         res = filter_guidelines(

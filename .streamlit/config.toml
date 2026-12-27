@@ -8,8 +8,8 @@ showErrorDetails = false
 
 [theme]
 base = "light"
-primaryColor = "#C85A82"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#FAF6F8"
-textColor = "#1E293B"
+primaryColor = "#AE547C"
+backgroundColor = "#FFFAF9"
+secondaryBackgroundColor = "#F5DCE7"
+textColor = "#2D2228"
 font = "sans serif"

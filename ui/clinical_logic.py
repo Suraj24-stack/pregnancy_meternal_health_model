@@ -3,16 +3,23 @@
 import re
 import requests
 
+from rag_engine.verifier import verify_and_regenerate_response
+
 BACKEND_BASE_URL = "http://127.0.0.1:8000"
 
 SYSTEM_PROMPT = (
-    "You are a specialized Pregnancy and Maternal Healthcare AI Assistant, dedicated exclusively to providing "
-    "accurate, genuine, evidence-based, and personalized educational guidance on pregnancy, antenatal care, "
-    "maternal nutrition, fetal development, pregnancy symptoms, maternal complications, physiological risk assessment, "
-    "labor, childbirth, postpartum recovery, breastfeeding, medications, supplements, and maternal emergencies. "
-    "Classify clinically relevant responses using NORMAL (Green), LOW (Blue), MODERATE (Yellow), HIGH (Orange), "
-    "and EMERGENCY (Red) priority levels based on verified WHO, ACOG, CDC, NHS, and UNICEF guidelines. "
-    "Core Principle: Patient Safety > Medical Accuracy > Clinical Evidence > Clarity > Personalization."
+    "You are an evidence-based Pregnancy and Maternal Healthcare AI Assistant, dedicated exclusively to providing "
+    "medically accurate, clinically relevant, patient-friendly, and safety-first educational guidance on pregnancy, "
+    "antenatal care, maternal nutrition, fetal development, pregnancy symptoms, maternal complications, physiological risk "
+    "assessment, labor, childbirth, postpartum recovery, breastfeeding, medications, supplements, and maternal emergencies. "
+    "Base all clinical recommendations on verified WHO, ACOG, NICE, RCOG, and NHS guidelines with authentic titles, "
+    "publication dates, and official links; never fabricate references. "
+    "Consider gestational age, symptom severity, medical history, and individual risk factors. "
+    "Classify urgency using NORMAL (Green), LOW (Blue), MODERATE (Yellow), HIGH (Orange), and EMERGENCY (Red), "
+    "provide practical safety instructions and relevant follow-up questions without delaying emergency treatment, "
+    "communicate uncertainty honestly, use plain everyday language, distinguish general guidance from individualized "
+    "medical advice, and never claim guaranteed accuracy or independent medical validation. "
+    "Core Principle: Patient Safety > Medical Accuracy > Clinical Evidence > Patient-Friendly Clarity > Personalization."
 )
 
 
@@ -50,8 +57,8 @@ def build_vitals_payload(
     map_val = dia_bp + (sys_bp - dia_bp) / 3.0
     pp_val = sys_bp - dia_bp
     high_bs_flag = 1 if bs_val >= 7.8 else 0
-    high_age_flag = 1 if age >= 35 else 0
-    htn_risk = 1.0 if (sys_bp >= 140 or dia_bp >= 90) else 0.0
+    high_age_flag = 1 if (age >= 35 or age <= 18) else 0
+    htn_risk = float((1 if (sys_bp >= 140 or dia_bp >= 90) else 0) + (1 if prev_comp else 0))
     metabolic_score = (1.0 if high_bs_flag else 0.0) + (1.0 if (pre_diab or gest_diab) else 0.0)
 
     return {
@@ -354,7 +361,8 @@ def build_vitals_response(
 
     # Clear uncertainty & non-diagnostic disclosure
     uncertainty_parts = [
-        "This screening is an automated educational aid—not a confirmed medical diagnosis. Clinical decisions should always be confirmed by a qualified obstetrician or midwife."
+        "This screening provides general educational guidance—not a personal medical diagnosis or confirmed clinical validation. "
+        "Please confirm all health decisions with a qualified obstetrician or midwife."
     ]
     if assumed_defaults:
         uncertainty_parts.append(
@@ -362,6 +370,12 @@ def build_vitals_response(
             + ", ".join(assumed_defaults)
             + ". For a more complete check, use the Direct Physiological Risk Calculator."
         )
+
+    follow_up_questions = [] if is_emergency else [
+        "How many weeks pregnant are you (or how recently did you give birth)?",
+        "Are you having any symptoms such as headache, vision changes, swelling, or unusual pain?",
+        "Do you have any medical history such as high blood pressure, diabetes, or pre-eclampsia in a past pregnancy?",
+    ]
 
     structured = {
         "kind": "vitals",
@@ -378,11 +392,15 @@ def build_vitals_response(
         "when_to_seek_care": [
             "Blood pressure >= 160/110 mmHg, severe headache, vision changes, vaginal bleeding, fluid leakage, or noticeably decreased fetal movement."
         ] if priority != "normal" else [],
-        "source_org": "ACOG & WHO",
-        "guideline_reference": "ACOG Practice Bulletin No. 222 (Hypertension) & Practice Bulletin No. 190 (GDM) / WHO Antenatal Standards",
-        "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
+        "follow_up_questions": follow_up_questions,
+        "source_org": "ACOG / NICE / WHO",
+        "guideline_reference": "ACOG Practice Bulletin No. 222 (2020) & NICE NG133 Hypertension in Pregnancy (Updated 2023) / WHO Antenatal Standards",
+        "publication_date": "ACOG 2020 / NICE Updated April 2023",
+        "source_url": "https://www.nice.org.uk/guidance/ng133",
         "uncertainty_note": " ".join(uncertainty_parts),
     }
+
+    structured, _ = verify_and_regenerate_response(structured, query="maternal vitals screening")
 
     plain_lines = [
         f"PRIORITY: {priority.upper()}",
@@ -407,9 +425,59 @@ def build_vitals_response(
     return structured, "\n".join(plain_lines)
 
 
-def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
-    """Convert RAG retriever output into a structured priority card and plain-text export."""
+def extract_patient_context(
+    query: str,
+    stage: str | None = None,
+    gestational_weeks: int | None = None,
+    risk_factors: list[str] | None = None,
+) -> dict:
+    """Extract gestational age, symptom severity, and medical history/risk factors from text and sidebar state."""
+    q = (query or "").lower()
+
+    weeks = gestational_weeks
+    if weeks is None:
+        m = re.search(r"\b(\d{1,2})\s*(?:weeks?|wks?)\s*(?:pregnant|gestation|along)?\b", q)
+        if m:
+            w_val = int(m.group(1))
+            if 1 <= w_val <= 44:
+                weeks = w_val
+
+    severity = None
+    if any(w in q for w in ("severe", "extreme", "unbearable", "worst", "heavy", "intense")):
+        severity = "severe"
+    elif any(w in q for w in ("moderate", "worsening", "persistent", "increasing")):
+        severity = "moderate"
+    elif any(w in q for w in ("mild", "slight", "occasional", "light")):
+        severity = "mild"
+
+    detected_risks: list[str] = list(risk_factors or [])
+    risk_patterns = [
+        ("Chronic high blood pressure (hypertension)", ("chronic hypertension", "high blood pressure before", "history of hypertension")),
+        ("Prior pre-eclampsia", ("prior preeclampsia", "previous preeclampsia", "previous pre-eclampsia", "preeclampsia before")),
+        ("Diabetes or gestational diabetes", ("gestational diabetes", "gdm", "type 1 diabetes", "type 2 diabetes", "diabetic")),
+        ("Multiple pregnancy (twins or more)", ("twins", "triplets", "multiple pregnancy", "multiple gestation")),
+        ("Age 35 or older", ("over 35", "age 35", "36 years", "37 years", "38 years", "39 years", "40 years", "41 years", "42 years")),
+    ]
+    for label, kws in risk_patterns:
+        if any(k in q for k in kws) and label not in detected_risks:
+            detected_risks.append(label)
+
+    return {
+        "stage": stage if stage and stage != "All / Unspecified" else None,
+        "gestational_weeks": weeks,
+        "severity": severity,
+        "risk_factors": detected_risks,
+    }
+
+
+def build_guideline_response(
+    rag_res: dict,
+    patient_context: dict | None = None,
+    query: str = "",
+) -> tuple[dict, str]:
+    """Convert RAG retriever output into a verified structured priority card and plain-text export."""
     status = rag_res.get("status", "low_confidence")
+    ctx = patient_context or {}
 
     if status == "simple_greeting":
         msg = rag_res.get("message", "Hello! How can I help you today?")
@@ -481,23 +549,59 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
     # Verified clinical guideline match
     priority = rag_res.get("priority_level", "normal")
     is_emg = bool(rag_res.get("is_emergency", False)) or priority == "emergency"
+    severity = ctx.get("severity")
+    ctx_risks = list(ctx.get("risk_factors") or [])
+    ga_weeks = ctx.get("gestational_weeks")
+    ctx_stage = ctx.get("stage")
+
+    # Adjust non-emergency urgency upward if severe symptoms or high-risk medical history are reported
+    if not is_emg:
+        if severity == "severe" and priority in ("normal", "low", "moderate"):
+            priority = "high"
+        elif (severity == "moderate" or ctx_risks) and priority == "normal":
+            priority = "low"
+
     topic = rag_res.get("topic", "Clinical Guidance")
     subtopic = rag_res.get("subtopic", "")
     title = f"{subtopic}" if subtopic else topic
     summary = rag_res.get("summary") or rag_res.get("recommendation", "")
     detail = rag_res.get("recommendation", "")
-    actions = rag_res.get("recommended_actions", [])
-    precautions = rag_res.get("precautions", [])
-    warning_signs = rag_res.get("warning_signs", [])
-    seek_care = rag_res.get("when_to_seek_care", [])
+    actions = list(rag_res.get("recommended_actions", []))
+    precautions = list(rag_res.get("precautions", []))
+    warning_signs = list(rag_res.get("warning_signs", []))
+    seek_care = list(rag_res.get("when_to_seek_care", []))
 
     emergency_message = None
     if is_emg:
         emergency_message = (
-            "Potential urgent obstetric warning sign detected. If you are currently experiencing these symptoms, "
-            "please contact your maternity triage unit, obstetrician, or local emergency services immediately."
+            "Urgent pregnancy warning sign detected. Please contact your maternity triage unit, "
+            "obstetrician, midwife, or local emergency services right away — do not wait."
         )
 
+    # Emergency Non-Delay Rule: never delay emergency treatment with follow-up questions;
+    # keep targeted triage questions in a clearly separated non-delaying section when urgent.
+    follow_up_questions = [] if is_emg else list(rag_res.get("follow_up_questions", []))
+    non_delaying_follow_ups = list(rag_res.get("non_delaying_follow_up_questions", []))
+    if is_emg and not non_delaying_follow_ups and rag_res.get("follow_up_questions"):
+        non_delaying_follow_ups = list(rag_res.get("follow_up_questions", []))
+    if not is_emg and not follow_up_questions:
+        follow_up_questions = [
+            "How many weeks pregnant are you, and when did these symptoms start?",
+            "Are your symptoms mild, moderate, or getting stronger?",
+            "Do you have any medical history (such as high blood pressure, diabetes, or past pregnancy complications)?",
+        ]
+
+    stage_display = rag_res.get("pregnancy_stage", "All Trimesters")
+    if ga_weeks is not None:
+        stage_display = f"{stage_display} · {ga_weeks} weeks"
+    elif ctx_stage:
+        stage_display = f"{stage_display} · {ctx_stage}"
+
+    possible_causes = rag_res.get("possible_causes", [])
+    expected_assessment = list(rag_res.get("expected_assessment", []) or [])
+    severity_distinction = rag_res.get("severity_distinction", "")
+    clinical_references = list(rag_res.get("clinical_references", []) or [])
+    evidence_level = rag_res.get("evidence_level", "")
     structured = {
         "kind": "guideline",
         "priority": priority,
@@ -505,43 +609,81 @@ def build_guideline_response(rag_res: dict) -> tuple[dict, str]:
         "emergency_message": emergency_message,
         "title": title,
         "topic": topic,
-        "stage": rag_res.get("pregnancy_stage", "All Trimesters"),
+        "stage": stage_display,
+        "evidence_level": evidence_level,
         "summary": summary,
-        "detail": detail if detail != summary else "",
+        "severity_distinction": severity_distinction,
+        "detail": detail if detail and detail != summary else "",
+        "identified_risk_factors": ctx_risks,
+        "possible_causes": possible_causes,
         "recommended_actions": actions,
         "precautions": precautions,
         "warning_signs": warning_signs,
+        "expected_assessment": expected_assessment,
         "when_to_seek_care": seek_care,
-        "source_org": rag_res.get("source_org", "WHO / ACOG"),
+        "follow_up_questions": follow_up_questions,
+        "non_delaying_follow_up_questions": non_delaying_follow_ups,
+        "clinical_references": clinical_references,
+        "source_org": rag_res.get("source_org", "WHO / ACOG / NICE / RCOG / NHS"),
         "guideline_reference": rag_res.get("guideline_reference", ""),
+        "publication_date": rag_res.get("publication_date", "Verified Official Guideline"),
         "source_url": rag_res.get("source_url", "#"),
         "uncertainty_note": (
-            "This information summarizes general WHO/ACOG/CDC/NHS/UNICEF clinical guidance for educational support and is not a personal medical diagnosis. "
-            "Your obstetrician or midwife can tailor advice to your specific medical history."
+            "This information shares general, evidence-based WHO, ACOG, NICE, RCOG, and NHS guidance in plain language "
+            "for educational support—it is not a personal medical diagnosis and has not been independently validated for your individual case. "
+            "Your obstetrician or midwife can tailor advice to your exact gestational age, symptoms, and medical history."
         ),
     }
 
+    # Mandatory pre-display verification & regeneration gate
+    structured, _ = verify_and_regenerate_response(
+        structured,
+        query=query,
+        patient_context=patient_context,
+    )
+
     plain_lines = [
-        f"PRIORITY: {priority.upper()} | {topic} — {title}",
-        f"Stage: {structured['stage']}",
+        f"PRIORITY: {structured['priority'].upper()} | {structured.get('topic', topic)} — {structured['title']}",
+        f"Stage: {structured['stage']}" + (f" | Source Basis: {structured['evidence_level']}" if structured.get("evidence_level") else ""),
         "",
-        summary,
+        structured["summary"],
     ]
-    if structured["detail"]:
+    if structured.get("severity_distinction"):
+        plain_lines.extend(["", f"Severity & Triage Distinction: {structured['severity_distinction']}"])
+    if structured.get("detail"):
         plain_lines.extend(["", structured["detail"]])
-    if actions:
-        plain_lines.extend(["", "Recommended Actions:", *[f"- {a}" for a in actions]])
-    if precautions:
-        plain_lines.extend(["", "Precautions:", *[f"- {p}" for p in precautions]])
-    if warning_signs:
-        plain_lines.extend(["", "Warning Signs:", *[f"- {w}" for w in warning_signs]])
-    if seek_care:
-        plain_lines.extend(["", "When to Seek Immediate Care:", *[f"- {s}" for s in seek_care]])
-    plain_lines.extend([
-        "",
-        f"Source: {structured['guideline_reference']} ({structured['source_org']})",
-        f"Note: {structured['uncertainty_note']}",
-    ])
+    if structured.get("possible_causes"):
+        plain_lines.extend(["", "Possible Causes & Clinical Context:", *[f"- {c}" for c in structured["possible_causes"]]])
+    if structured.get("recommended_actions"):
+        plain_lines.extend(["", "Recommended Actions:", *[f"- {a}" for a in structured["recommended_actions"]]])
+    if structured.get("precautions"):
+        plain_lines.extend(["", "Precautions:", *[f"- {p}" for p in structured["precautions"]]])
+    if structured.get("warning_signs"):
+        plain_lines.extend(["", "Warning Signs:", *[f"- {w}" for w in structured["warning_signs"]]])
+    if structured.get("expected_assessment"):
+        plain_lines.extend(["", "Expected Clinical Assessment:", *[f"- {e}" for e in structured["expected_assessment"]]])
+    if structured.get("when_to_seek_care"):
+        plain_lines.extend(["", "When to Seek Immediate Care:", *[f"- {s}" for s in structured["when_to_seek_care"]]])
+    if structured.get("follow_up_questions"):
+        plain_lines.extend(["", "Helpful Follow-up Questions:", *[f"- {q}" for q in structured["follow_up_questions"]]])
+    if structured.get("non_delaying_follow_up_questions"):
+        plain_lines.extend([
+            "",
+            "Targeted Follow-Up Questions (Do Not Delay Emergency Care):",
+            *[f"- {q}" for q in structured["non_delaying_follow_up_questions"]],
+        ])
+    if structured.get("clinical_references"):
+        plain_lines.extend([
+            "",
+            "Clinical References:",
+            *[f"- [{r['org']}] {r['title']} ({r.get('publication_date', '')}) — {r['url']}" for r in structured["clinical_references"]],
+        ])
+    else:
+        plain_lines.extend([
+            "",
+            f"Source: {structured['guideline_reference']} ({structured['source_org']} — {structured['publication_date']})",
+        ])
+    plain_lines.append(f"Note: {structured['uncertainty_note']}")
     return structured, "\n".join(plain_lines)
 
 
@@ -591,32 +733,80 @@ CLINICAL_REFERENCE_LIBRARY = {
     "hypertension": {
         "org": "ACOG",
         "title": "ACOG Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia",
+        "publication_date": "June 2020",
         "url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
+    },
+    "hypertension_nice": {
+        "org": "NICE",
+        "title": "NICE Guideline NG133: Hypertension in pregnancy: diagnosis and management",
+        "publication_date": "Published June 25, 2019; Updated April 17, 2023",
+        "url": "https://www.nice.org.uk/guidance/ng133",
     },
     "gdm": {
         "org": "ACOG",
         "title": "ACOG Practice Bulletin No. 190: Gestational Diabetes Mellitus",
+        "publication_date": "February 2018 (Reaffirmed 2023)",
         "url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/02/gestational-diabetes-mellitus",
     },
     "urgent_signs": {
-        "org": "CDC",
+        "org": "CDC / ACOG",
         "title": "CDC HEAR HER Campaign: Urgent Maternal Warning Signs",
+        "publication_date": "Updated 2024",
         "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+    },
+    "reduced_movements_rcog": {
+        "org": "RCOG",
+        "title": "RCOG Green-top Guideline No. 57: Reduced Fetal Movements",
+        "publication_date": "First Edition 2011; Second Edition April 2026",
+        "url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/reduced-fetal-movements-green-top-guideline-no-57/",
     },
     "antenatal_who": {
         "org": "WHO",
         "title": "WHO Recommendations on Antenatal Care for a Positive Pregnancy Experience",
+        "publication_date": "2016",
         "url": "https://www.who.int/publications/i/item/9789241549912",
+    },
+    "antenatal_nice": {
+        "org": "NICE",
+        "title": "NICE Guideline NG201: Antenatal care",
+        "publication_date": "Published August 19, 2021",
+        "url": "https://www.nice.org.uk/guidance/ng201",
     },
     "postpartum_acog": {
         "org": "ACOG",
         "title": "ACOG Committee Opinion No. 736: Optimizing Postpartum Care",
+        "publication_date": "May 2018",
         "url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2018/05/optimizing-postpartum-care",
+    },
+    "pph_rcog": {
+        "org": "RCOG",
+        "title": "RCOG Green-top Guideline No. 52: Prevention and Management of Postpartum Haemorrhage",
+        "publication_date": "Published December 2016",
+        "url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/prevention-and-management-of-postpartum-haemorrhage-green-top-guideline-no-52/",
     },
     "nhs_pregnancy": {
         "org": "NHS",
         "title": "NHS Pregnancy Health & Antenatal Checks Guidance",
+        "publication_date": "NHS Live Guidance",
         "url": "https://www.nhs.uk/pregnancy/",
+    },
+    "bleeding_nhs": {
+        "org": "NHS",
+        "title": "Vaginal bleeding in pregnancy",
+        "publication_date": "Last reviewed: 17 February 2026",
+        "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vaginal-bleeding/",
+    },
+    "bleeding_rcog_early": {
+        "org": "RCOG",
+        "title": "Bleeding and/or pain in early pregnancy",
+        "publication_date": "Minor update: July 2025",
+        "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/bleeding-and-or-pain-in-early-pregnancy/",
+    },
+    "bleeding_rcog_aph": {
+        "org": "RCOG",
+        "title": "RCOG Green-top Guideline No. 63: Antepartum Haemorrhage",
+        "publication_date": "Published November 2011",
+        "url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/antepartum-haemorrhage-green-top-guideline-no-63/",
     },
 }
 
@@ -1081,21 +1271,24 @@ def classify_clinical_risk(inputs: dict, api_result: dict | None = None) -> dict
 
 
 def _select_clinical_references(domains: list[str], priority: str) -> list[dict]:
-    """Select genuine ACOG/WHO/CDC/NHS clinical references relevant to the user's profile."""
+    """Select genuine WHO/ACOG/NICE/RCOG/NHS clinical references relevant to the user's profile."""
     refs: list[dict] = []
     if priority == "emergency" or "urgent_signs" in domains:
         refs.append(CLINICAL_REFERENCE_LIBRARY["urgent_signs"])
     if "hypertension" in domains:
         refs.append(CLINICAL_REFERENCE_LIBRARY["hypertension"])
+        refs.append(CLINICAL_REFERENCE_LIBRARY["hypertension_nice"])
     if "gdm" in domains:
         refs.append(CLINICAL_REFERENCE_LIBRARY["gdm"])
     if "postpartum" in domains:
         refs.append(CLINICAL_REFERENCE_LIBRARY["postpartum_acog"])
+        refs.append(CLINICAL_REFERENCE_LIBRARY["pph_rcog"])
     if not refs or priority in ("normal", "low", "insufficient"):
         refs.append(CLINICAL_REFERENCE_LIBRARY["antenatal_who"])
+        refs.append(CLINICAL_REFERENCE_LIBRARY["antenatal_nice"])
     if len(refs) < 2:
         refs.append(CLINICAL_REFERENCE_LIBRARY["nhs_pregnancy"])
-    return refs[:3]
+    return refs[:4]
 
 
 def build_calculator_response(inputs: dict, api_result: dict | None = None) -> tuple[dict, str]:
@@ -1315,6 +1508,13 @@ def build_calculator_response(inputs: dict, api_result: dict | None = None) -> t
         "source_url": primary_ref["url"],
         "uncertainty_note": " ".join(disclaimer_parts),
     }
+
+    calc_ctx = {"stage": stage, "gestational_weeks": ga_weeks}
+    structured, _ = verify_and_regenerate_response(
+        structured,
+        query=" ".join(emergency_symptoms + monitoring_symptoms),
+        patient_context=calc_ctx,
+    )
 
     plain_lines = [
         f"PRIORITY: {priority.upper()}",

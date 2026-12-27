@@ -4,7 +4,7 @@ from datetime import datetime
 import html
 import streamlit as st
 
-from rag_engine.retriever import list_all_guidelines, retrieve_clinical_guidance
+from rag_engine.retriever import detect_emergency_symptoms, list_all_guidelines, retrieve_clinical_guidance
 from ui.clinical_logic import (
     CLINICAL_HISTORY_OPTIONS,
     EMERGENCY_SYMPTOM_OPTIONS,
@@ -16,6 +16,7 @@ from ui.clinical_logic import (
     build_vitals_response,
     call_predict_api,
     check_backend_health,
+    extract_patient_context,
     parse_vitals_from_text,
     validate_calculator_inputs,
 )
@@ -37,11 +38,14 @@ from ui.icons import (
     icon_book,
     icon_breastfeeding,
     icon_check_circle,
+    icon_clock,
     icon_external_link,
     icon_fetal_health,
+    icon_heart_outline,
     icon_heart_pulse,
     icon_info,
     icon_labor_delivery,
+    icon_leaf,
     icon_maternal_user_avatar,
     icon_neuro_vision,
     icon_nutrition,
@@ -51,20 +55,30 @@ from ui.icons import (
     icon_respiratory_pain,
     icon_search,
     icon_shield_alert,
+    icon_sparkles,
     icon_stethoscope,
     icon_urgent_crisis,
+    illustration_maternal_hero,
 )
 
 NAV_ITEMS = [
     ("assistant", "AI Health Assistant"),
-    ("calculator", "Direct Physiological Risk Calculator"),
-    ("knowledge_base", "Clinical Knowledge Base"),
+    ("calculator", "Health Risk Calculator"),
+    ("knowledge_base", "Knowledge Base"),
+    ("vitals_ref", "Vitals Reference"),
     ("emergency", "Emergency Guidance"),
-    ("vitals_ref", "Clinical Vitals Reference"),
 ]
 
-CHAT_WELCOME_HEADING = "How can I support your pregnancy journey today?"
-CHAT_WELCOME_SUBTITLE = "Ask a pregnancy question or share your vitals for calm, evidence-based guidance."
+NAV_ICONS = {
+    "assistant": "✦ ",
+    "calculator": "♡ ",
+    "knowledge_base": "▤ ",
+    "vitals_ref": "∿ ",
+    "emergency": "✚ ",
+}
+
+CHAT_WELCOME_HEADING = "A healthier journey to motherhood."
+CHAT_WELCOME_SUBTITLE = "Personalized support, gentle guidance, and answers for every stage of pregnancy."
 CHAT_DISCLAIMER_TEXT = (
     "Educational & clinical decision-support guidance only. "
     "Always confirm medical assessments and care decisions with your obstetrician, midwife, or healthcare provider."
@@ -95,12 +109,51 @@ SUGGESTED_QUESTIONS = [
 
 
 def build_chat_welcome_html() -> str:
-    """Build the calm, minimal welcome header for a new chat conversation."""
+    """Build the warm, comforting maternal welcome hero card for a new conversation."""
     return (
         '<div class="chat-welcome">'
-        f'<div class="chat-welcome-icon">{brand_logo(48)}</div>'
+        '<div class="chat-welcome-copy">'
+        '<div class="chat-welcome-eyebrow">CARE FOR YOU &amp; YOUR BABY</div>'
         f'<h1>{html.escape(CHAT_WELCOME_HEADING)}</h1>'
         f'<p>{html.escape(CHAT_WELCOME_SUBTITLE)}</p>'
+        '</div>'
+        f'<div class="chat-welcome-art">{illustration_maternal_hero(148)}</div>'
+        '</div>'
+    )
+
+
+def build_top_companion_bar_html(is_online: bool) -> str:
+    """Build the compact top companion header with a Sage Green readiness pill."""
+    if is_online:
+        pill_cls = "status-pill-ready"
+        dot_cls = "care-dot-online"
+        pill_label = "Assistant ready"
+    else:
+        pill_cls = "status-pill-guidance"
+        dot_cls = "care-dot-offline"
+        pill_label = "Guidance mode active"
+    return (
+        '<div class="top-companion-bar">'
+        '<div class="top-companion-title">Your maternal health companion</div>'
+        f'<div class="{pill_cls}"><span class="{dot_cls}"></span> {pill_label}</div>'
+        '</div>'
+    )
+
+
+def build_stage_wellness_banner_html(stage: str, gestational_weeks: int = 0) -> str:
+    """Build the Sage Green wellness banner reflecting the selected pregnancy stage."""
+    if stage and stage != "All / Unspecified":
+        week_note = f" (Week {gestational_weeks})" if gestational_weeks and gestational_weeks > 0 else ""
+        sub_text = f"Personalizing guidance for {stage}{week_note}. Update anytime in the sidebar."
+    else:
+        sub_text = "Select your pregnancy stage in the sidebar to personalize your experience."
+    return (
+        '<div class="stage-wellness-banner">'
+        f'<div class="stage-wellness-icon">{icon_leaf(18, "#2E5A36")}</div>'
+        '<div>'
+        '<div class="stage-wellness-title">Every stage matters</div>'
+        f'<p class="stage-wellness-sub">{html.escape(sub_text)}</p>'
+        '</div>'
         '</div>'
     )
 
@@ -131,7 +184,94 @@ def _escape_html_lines(text: str) -> str:
     return html.escape(text.replace("\r\n", "\n")).replace("\n", "<br>")
 
 
-def build_structured_card_html(data: dict) -> str:
+def _extract_compact_blocks(data: dict) -> list[str]:
+    """Extract ordered paragraph/section HTML blocks for 5-paragraph chat previewing."""
+    blocks: list[str] = []
+    kind = data.get("kind", "guideline")
+    priority = data.get("priority", "normal")
+
+    summary_raw = (data.get("summary") or "").replace("**", "").strip()
+    for para in summary_raw.replace("\r\n", "\n").split("\n"):
+        if para.strip():
+            blocks.append(f'<p class="clinical-body">{html.escape(para.strip())}</p>')
+
+    detail_raw = (data.get("detail") or "").strip()
+    for para in detail_raw.replace("\r\n", "\n").split("\n"):
+        if para.strip():
+            blocks.append(f'<p class="clinical-body">{html.escape(para.strip())}</p>')
+
+    if data.get("severity_distinction"):
+        blocks.append(
+            f'<div class="timeframe-callout timeframe-callout-{html.escape(priority)}">'
+            f'<strong>Severity &amp; Triage Distinction:</strong> '
+            f'{_escape_html_lines(data["severity_distinction"])}'
+            f'</div>'
+        )
+
+    if data.get("consultation_timeframe"):
+        blocks.append(
+            f'<div class="timeframe-callout timeframe-callout-{html.escape(priority)}">'
+            f'<strong>Recommended Consultation Timeframe:</strong> '
+            f'{_escape_html_lines(data["consultation_timeframe"])}'
+            f'</div>'
+        )
+
+    vital_chips = data.get("vital_chips", [])
+    if vital_chips and not data.get("vital_assessments"):
+        chips_html = "".join(
+            f'<div class="vital-chip vital-chip-status-{c.get("status", "normal")}">'
+            f'{html.escape(c["label"])}: <strong>{html.escape(c["value"])}</strong></div>'
+            for c in vital_chips
+        )
+        blocks.append(f'<div class="vitals-grid">{chips_html}</div>')
+
+    list_sections = [
+        ("identified_risk_factors", "Identified Risk Factors"),
+        ("possible_causes", "Possible Causes &amp; Clinical Context"),
+        ("recommended_actions", "Recommended Actions"),
+        ("precautions", "Precautions"),
+        ("warning_signs", "Warning Signs"),
+        ("expected_assessment", "Expected Clinical Assessment"),
+    ]
+    for field_key, heading in list_sections:
+        items = data.get(field_key) or []
+        if items:
+            items_html = "".join(f'<li>{_escape_html_lines(item)}</li>' for item in items)
+            blocks.append(
+                f'<div class="clinical-section-title">{heading}</div>'
+                f'<ul class="clinical-list">{items_html}</ul>'
+            )
+
+    seek_care = data.get("when_to_seek_care") or []
+    if seek_care and kind != "calculator_vitals":
+        items_html = "".join(f'<li>{_escape_html_lines(s)}</li>' for s in seek_care)
+        blocks.append(
+            f'<div class="clinical-section-title">When to Seek Immediate Care</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
+    follow_ups = data.get("follow_up_questions") or []
+    if follow_ups and not data.get("is_emergency"):
+        items_html = "".join(f'<li>{_escape_html_lines(q)}</li>' for q in follow_ups)
+        blocks.append(
+            f'<div class="clinical-section-title">Helpful Follow-up Questions</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
+    if data.get("clinical_references") or data.get("source_title"):
+        blocks.append('<div class="clinical-section-title">Clinical Reference</div>')
+
+    return blocks
+
+
+def structured_card_has_more(data: dict, max_blocks: int = 5) -> bool:
+    """Return True when a structured response has more than max_blocks paragraphs/sections."""
+    if not data or data.get("kind") in ("greeting", "introduction"):
+        return False
+    return len(_extract_compact_blocks(data)) > max_blocks
+
+
+def build_structured_card_html(data: dict, compact_preview: bool = False) -> str:
     """Build structured clinical card HTML with color-coded Normal/Medium/High priority."""
     kind = data.get("kind", "guideline")
 
@@ -160,6 +300,15 @@ def build_structured_card_html(data: dict) -> str:
     badge_cls, badge_label, badge_icon = _priority_meta(priority)
     card_cls = f"clinical-card clinical-card-{priority}"
 
+    if compact_preview:
+        preview_blocks = _extract_compact_blocks(data)[:5]
+        return (
+            f'<div class="clinical-card clinical-card-normal">'
+            f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>'
+            f'{"".join(preview_blocks)}'
+            f'</div>'
+        )
+
     parts = [f'<div class="{card_cls}">']
 
     # Prominent emergency alert banner when necessary
@@ -173,16 +322,23 @@ def build_structured_card_html(data: dict) -> str:
             f'</div></div>'
         )
 
-    # Priority badge + stage pill header
+    # Priority badge + stage pill + verified guideline-basis pill header
     stage_html = (
         f'<span class="stage-pill">{html.escape(data["stage"])}</span>'
         if data.get("stage")
         else ""
     )
+    raw_ev = str(data.get("evidence_level") or "").strip()
+    is_bare_level = raw_ev.lower() in ("level a", "level b", "level c", "level d")
+    evidence_html = (
+        f'<span class="stage-pill">{html.escape(raw_ev)}</span>'
+        if raw_ev and not is_bare_level
+        else ""
+    )
     parts.append(
         f'<div class="priority-header">'
         f'<span class="priority-badge {badge_cls}">{badge_icon} {badge_label}</span>'
-        f'{stage_html}'
+        f'{stage_html}{evidence_html}'
         f'</div>'
     )
 
@@ -190,6 +346,14 @@ def build_structured_card_html(data: dict) -> str:
     parts.append(f'<div class="clinical-title">{html.escape(data.get("title", ""))}</div>')
     summary_clean = _escape_html_lines(data.get("summary", "").replace("**", ""))
     parts.append(f'<p class="clinical-body">{summary_clean}</p>')
+
+    if data.get("severity_distinction"):
+        parts.append(
+            f'<div class="timeframe-callout timeframe-callout-{html.escape(priority)}">'
+            f'<strong>Severity &amp; Triage Distinction:</strong> '
+            f'{_escape_html_lines(data["severity_distinction"])}'
+            f'</div>'
+        )
 
     if data.get("detail"):
         parts.append(f'<p class="clinical-body">{_escape_html_lines(data["detail"])}</p>')
@@ -245,6 +409,15 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
+    # Possible causes & clinical context
+    possible_causes = data.get("possible_causes", [])
+    if possible_causes:
+        items_html = "".join(f'<li>{_escape_html_lines(c)}</li>' for c in possible_causes)
+        parts.append(
+            f'<div class="clinical-section-title">Possible Causes &amp; Clinical Context</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
     # Recommended actions
     actions = data.get("recommended_actions", [])
     if actions:
@@ -272,6 +445,15 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
+    # Expected clinical assessment
+    expected_assessment = data.get("expected_assessment", [])
+    if expected_assessment:
+        items_html = "".join(f'<li>{_escape_html_lines(e)}</li>' for e in expected_assessment)
+        parts.append(
+            f'<div class="clinical-section-title">Expected Clinical Assessment</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
     # When to seek immediate care (skip duplicate when consultation_timeframe is already shown)
     seek_care = data.get("when_to_seek_care", [])
     if seek_care and kind != "calculator_vitals":
@@ -281,13 +463,34 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="clinical-list">{items_html}</ul>'
         )
 
+    # Helpful follow-up questions (non-emergency) or clearly separated non-delaying triage questions (emergency)
+    follow_ups = data.get("follow_up_questions", [])
+    non_delaying_follow_ups = data.get("non_delaying_follow_up_questions", [])
+    if follow_ups and not data.get("is_emergency"):
+        items_html = "".join(f'<li>{_escape_html_lines(q)}</li>' for q in follow_ups)
+        parts.append(
+            f'<div class="clinical-section-title">Helpful Follow-up Questions</div>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+    elif non_delaying_follow_ups and data.get("is_emergency"):
+        items_html = "".join(f'<li>{_escape_html_lines(q)}</li>' for q in non_delaying_follow_ups)
+        parts.append(
+            f'<div class="clinical-section-title">Targeted Follow-Up Questions (Do Not Delay Emergency Care)</div>'
+            f'<p class="clinical-body" style="font-size:0.86rem;color:#64748B;margin-bottom:6px;">'
+            f'Do not wait to answer these before seeking emergency care—share them with your medical team when safe.'
+            f'</p>'
+            f'<ul class="clinical-list">{items_html}</ul>'
+        )
+
     # Verified clinical source attribution (supports multi-reference list or single footer)
     clinical_refs = data.get("clinical_references", [])
     if clinical_refs:
         ref_items = "".join(
             f'<li><strong>{html.escape(r["org"])}:</strong> '
             f'<a class="source-link" href="{html.escape(r["url"])}" target="_blank" rel="noopener noreferrer">'
-            f'{html.escape(r["title"])} {icon_external_link(12, "#A63D65")}</a></li>'
+            f'{html.escape(r["title"])} {icon_external_link(12, "#A63D65")}</a>'
+            + (f' <span style="color:#64748B;font-size:0.82em;">({html.escape(r["publication_date"])})</span>' if r.get("publication_date") else "")
+            + f'</li>'
             for r in clinical_refs
         )
         parts.append(
@@ -295,8 +498,10 @@ def build_structured_card_html(data: dict) -> str:
             f'<ul class="reference-list">{ref_items}</ul>'
         )
     elif data.get("guideline_reference"):
-        source_org = html.escape(data.get("source_org", "WHO / ACOG"))
+        source_org = html.escape(data.get("source_org", "WHO / ACOG / NICE / RCOG / NHS"))
         ref = html.escape(data["guideline_reference"])
+        pub_date = html.escape(data.get("publication_date", ""))
+        date_badge = f" · {pub_date}" if pub_date else ""
         url = data.get("source_url", "#")
         link_html = (
             f'<a class="source-link" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">'
@@ -306,7 +511,7 @@ def build_structured_card_html(data: dict) -> str:
         )
         parts.append(
             f'<div class="source-footer">'
-            f'<span><strong>Clinical Source ({source_org}):</strong> {ref}</span>'
+            f'<span><strong>Clinical Source ({source_org}{date_badge}):</strong> {ref}</span>'
             f'{link_html}'
             f'</div>'
         )
@@ -338,36 +543,39 @@ def render_sidebar() -> None:
     active_session = get_active_session()
 
     with st.sidebar:
-        # Brand header with subtle non-technical availability dot
-        dot_cls = "care-dot-online" if is_online else "care-dot-offline"
-        status_text = "Care Assistant Ready" if is_online else "Guidance Mode Active"
+        # Brand header
         st.markdown(
             f'<div class="sidebar-brand">'
-            f'{brand_logo(38)}'
+            f'{brand_logo(40)}'
             f'<div>'
-            f'<div class="sidebar-brand-title">Maternal & Family Health</div>'
-            f'<div class="sidebar-brand-sub"><span class="{dot_cls}"></span> {status_text}</div>'
+            f'<div class="sidebar-brand-title">BloomCare</div>'
+            f'<div class="sidebar-brand-sub">Maternal &amp; Family Health</div>'
             f'</div></div>',
             unsafe_allow_html=True,
         )
 
-        # 1. New Chat
-        if st.button("＋  New Chat", type="primary", use_container_width=True, key="sidebar_new_chat"):
+        # 1. New Consultation
+        if st.button("＋  New consultation", type="primary", use_container_width=True, key="sidebar_new_chat"):
             create_new_chat()
             st.rerun()
 
         # 2–6. Main Navigation
-        st.markdown('<div class="sidebar-section-label">Care Workspace</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-section-label">Your Care Workspace</div>', unsafe_allow_html=True)
         for view_key, label in NAV_ITEMS:
+            icon_prefix = NAV_ICONS.get(view_key, "")
             if active_view == view_key:
-                st.markdown(f'<div class="nav-active-pill">{html.escape(label)}</div>', unsafe_allow_html=True)
+                pill_extra = " nav-active-pill-emergency" if view_key == "emergency" else ""
+                st.markdown(
+                    f'<div class="nav-active-pill{pill_extra}">{html.escape(icon_prefix + label)}</div>',
+                    unsafe_allow_html=True,
+                )
             else:
-                if st.button(label, key=f"nav_{view_key}", use_container_width=True):
+                if st.button(f"{icon_prefix}{label}", key=f"nav_{view_key}", use_container_width=True):
                     st.session_state.active_view = view_key
                     st.rerun()
 
         # Pregnancy Stage Context Selector
-        st.markdown('<div class="sidebar-section-label">Pregnancy Stage</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-section-label">Pregnancy Journey</div>', unsafe_allow_html=True)
         stage_options = [
             "All / Unspecified",
             "Preconception",
@@ -378,14 +586,36 @@ def render_sidebar() -> None:
             "Postpartum & Breastfeeding",
         ]
         st.selectbox(
-            "Current stage (optional)",
+            "Select your stage",
             options=stage_options,
             key="pregnancy_stage",
+            label_visibility="collapsed",
             help="Helps tailor retrieved clinical guidance to your current stage without guessing.",
         )
+        with st.expander("Personalize care details (optional)", expanded=False):
+            st.number_input(
+                "Gestational age in weeks (0 = unspecified)",
+                min_value=0,
+                max_value=44,
+                step=1,
+                key="gestational_weeks",
+                help="Optional: enter your current pregnancy week for more tailored guidance.",
+            )
+            st.multiselect(
+                "Relevant medical history (optional)",
+                options=[
+                    "Chronic high blood pressure (hypertension)",
+                    "Prior pre-eclampsia",
+                    "Diabetes or gestational diabetes",
+                    "Multiple pregnancy (twins or more)",
+                    "Age 35 or older",
+                ],
+                key="sidebar_risk_factors",
+                help="Optional context to personalize urgency and safety precautions.",
+            )
 
-        # 7. Chat History
-        st.markdown('<div class="sidebar-section-label">Chat History</div>', unsafe_allow_html=True)
+        # 7. Recent Consultations
+        st.markdown('<div class="sidebar-section-label">Recent Consultations</div>', unsafe_allow_html=True)
         has_any_history = False
         for sid in st.session_state.chat_order[:8]:
             sess = st.session_state.chat_sessions.get(sid)
@@ -393,7 +623,7 @@ def render_sidebar() -> None:
                 continue
             has_any_history = True
             is_current = sid == active_session["id"] and active_view == "assistant"
-            prefix = "● " if is_current else ""
+            prefix = "● " if is_current else "◷ "
             btn_label = f"{prefix}{sess['title']}"
             if st.button(btn_label, key=f"hist_{sid}", use_container_width=True):
                 switch_chat(sid)
@@ -402,7 +632,14 @@ def render_sidebar() -> None:
         if not has_any_history:
             st.markdown('<div class="history-empty">Your conversations will appear here.</div>', unsafe_allow_html=True)
 
-        st.divider()
+        # Sage Green reassurance card
+        st.markdown(
+            f'<div class="sidebar-care-card">'
+            f'<div class="sidebar-care-card-title">{icon_heart_outline(15, "#2E5A36")} Here for you</div>'
+            f'<p>Supporting you through every stage of motherhood.</p>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
         # 8 & 9. Clear Chat and Export Chat
         col_clear, col_export = st.columns(2)
@@ -428,8 +665,26 @@ def render_sidebar() -> None:
 # View 1: AI Health Assistant (Chat)
 # ---------------------------------------------------------
 def _process_user_prompt(prompt: str) -> None:
-    """Process a user prompt through vitals screening or WHO/ACOG RAG and append to active session."""
+    """Process a user prompt, prioritizing emergency escalation over vitals or routine RAG."""
     append_message("user", prompt)
+
+    stage_ctx = st.session_state.get("pregnancy_stage", "All / Unspecified")
+    ga_weeks_raw = st.session_state.get("gestational_weeks", 0)
+    ga_weeks = int(ga_weeks_raw) if ga_weeks_raw and int(ga_weeks_raw) > 0 else None
+    risk_factors = list(st.session_state.get("sidebar_risk_factors") or [])
+    patient_ctx = extract_patient_context(
+        prompt,
+        stage=stage_ctx,
+        gestational_weeks=ga_weeks,
+        risk_factors=risk_factors,
+    )
+
+    is_emergency, _ = detect_emergency_symptoms(prompt)
+    if is_emergency:
+        rag_res = retrieve_clinical_guidance(prompt, stage=None if stage_ctx == "All / Unspecified" else stage_ctx)
+        structured, plain = build_guideline_response(rag_res, patient_context=patient_ctx, query=prompt)
+        append_message("assistant", plain, structured=structured, plain_text=plain)
+        return
 
     vitals_payload, provided, assumed = parse_vitals_from_text(prompt)
     if vitals_payload:
@@ -445,19 +700,18 @@ def _process_user_prompt(prompt: str) -> None:
                 "stage": "Service Notice",
                 "summary": (
                     "The physiological vitals screening service is currently unavailable. "
-                    "You can review the standard ACOG/WHO ranges in Clinical Vitals Reference, or contact your obstetrician or midwife directly if you are concerned about your readings."
+                    "You can review the standard ACOG/WHO/NICE ranges in Clinical Vitals Reference, or contact your obstetrician or midwife directly if you are concerned about your readings."
                 ),
                 "recommended_actions": [
                     "If your blood pressure is >= 140/90 mmHg or you feel unwell, contact your maternity care provider right away.",
-                    "Open Clinical Vitals Reference in the sidebar to compare your readings against WHO/ACOG thresholds.",
+                    "Open Clinical Vitals Reference in the sidebar to compare your readings against WHO/ACOG/NICE thresholds.",
                 ],
                 "uncertainty_note": "Never wait on an automated tool if you feel unwell or notice urgent pregnancy symptoms.",
             }
             plain = structured["summary"]
     else:
-        stage_ctx = st.session_state.get("pregnancy_stage", "All / Unspecified")
         rag_res = retrieve_clinical_guidance(prompt, stage=None if stage_ctx == "All / Unspecified" else stage_ctx)
-        structured, plain = build_guideline_response(rag_res)
+        structured, plain = build_guideline_response(rag_res, patient_context=patient_ctx, query=prompt)
 
     append_message("assistant", plain, structured=structured, plain_text=plain)
 
@@ -465,11 +719,19 @@ def _process_user_prompt(prompt: str) -> None:
 def render_chat_view() -> None:
     session = get_active_session()
     messages = session["messages"]
+    is_online, _ = check_backend_health()
+    stage_ctx = st.session_state.get("pregnancy_stage", "All / Unspecified")
+    ga_weeks_raw = st.session_state.get("gestational_weeks", 0)
+    ga_weeks = int(ga_weeks_raw) if ga_weeks_raw and int(ga_weeks_raw) > 0 else 0
 
-    # Calm, uncluttered welcome view when starting a fresh conversation
+    st.markdown(build_top_companion_bar_html(is_online), unsafe_allow_html=True)
+
+    # Warm, welcoming dashboard when starting a fresh conversation
     if not messages:
         with st.container(key="chat_home"):
             st.markdown(build_chat_welcome_html(), unsafe_allow_html=True)
+            st.markdown(build_stage_wellness_banner_html(stage_ctx, ga_weeks), unsafe_allow_html=True)
+            st.markdown('<div class="quick-actions-heading">How can we help you today?</div>', unsafe_allow_html=True)
             with st.container(key="chat_home_suggestions"):
                 for row_idx in range(0, len(SUGGESTED_QUESTIONS), 2):
                     cols = st.columns(2, gap="small")
@@ -492,29 +754,41 @@ def render_chat_view() -> None:
         st.markdown(
             f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">'
             f'{icon_pregnancy_ai_avatar(30)}'
-            f'<span style="font-size:1.15rem;font-weight:700;color:#1E293B;">AI Health Assistant</span>'
+            f'<span style="font-size:1.1rem;font-weight:700;color:#2D2228;">AI Health Assistant</span>'
             f'</div>',
             unsafe_allow_html=True,
         )
 
     # Render conversation history
     if messages:
-        thread_rows: list[str] = []
-        for msg in messages:
+        expanded_cards = st.session_state.setdefault("expanded_chat_cards", set())
+        session_id = session["id"]
+        for idx, msg in enumerate(messages):
             if msg["role"] == "user":
                 user_content_html = _escape_html_lines(msg["content"])
-                thread_rows.append(
+                st.markdown(
                     f'<div class="chat-row chat-row-user">'
                     f'<div class="chat-avatar" aria-hidden="true">{icon_maternal_user_avatar(38)}</div>'
                     f'<div class="chat-bubble-col chat-bubble-col-user">'
                     f'<div class="chat-sender-label">You</div>'
                     f'<div class="user-bubble">{user_content_html}</div>'
                     f'</div>'
-                    f'</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
                 )
             else:
-                if msg.get("structured"):
-                    card_html = build_structured_card_html(msg["structured"])
+                structured_data = msg.get("structured")
+                is_collapsible = bool(
+                    structured_data and structured_card_has_more(structured_data, max_blocks=5)
+                )
+                msg_key = f"{session_id}_{idx}"
+                is_expanded = msg_key in expanded_cards
+
+                if structured_data:
+                    card_html = build_structured_card_html(
+                        structured_data,
+                        compact_preview=is_collapsible and not is_expanded,
+                    )
                 else:
                     assistant_content_html = _escape_html_lines(msg["content"])
                     card_html = (
@@ -522,20 +796,28 @@ def render_chat_view() -> None:
                         f'<p class="clinical-body" style="margin-bottom:0;">{assistant_content_html}</p>'
                         f'</div>'
                     )
-                thread_rows.append(
+
+                st.markdown(
                     f'<div class="chat-row chat-row-assistant">'
                     f'<div class="chat-avatar" aria-hidden="true">{icon_pregnancy_ai_avatar(38)}</div>'
                     f'<div class="chat-bubble-col chat-bubble-col-assistant">'
                     f'<div class="chat-sender-label">Maternal Care AI</div>'
                     f'{card_html}'
                     f'</div>'
-                    f'</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
                 )
 
-        st.markdown(
-            f'<div class="chat-thread" role="log" aria-label="Conversation history">{"".join(thread_rows)}</div>',
-            unsafe_allow_html=True,
-        )
+                if is_collapsible:
+                    with st.container(key=f"chat_toggle_{idx}"):
+                        if is_expanded:
+                            if st.button("Show less", key=f"view_less_{msg_key}"):
+                                expanded_cards.discard(msg_key)
+                                st.rerun()
+                        else:
+                            if st.button("View more", key=f"view_more_{msg_key}"):
+                                expanded_cards.add(msg_key)
+                                st.rerun()
 
     # Root-level chat input -> stays genuinely fixed at the bottom of the viewport
     user_prompt = st.chat_input("Ask a pregnancy question or enter vitals (e.g., BP 120/78, Sugar 5.5, Age 29)...")
@@ -1329,33 +1611,32 @@ EMERGENCY_WARNING_SIGNS: tuple[dict, ...] = (
         "id": "bleeding-fluid",
         "icon_key": "bleeding_alert",
         "urgency_label": "Emergency Triage",
-        "pregnancy_stage": "All Trimesters & Postpartum",
-        "source_reference": "ACOG Practice Bulletin No. 217 & WHO Obstetric Emergency Guidance",
+        "pregnancy_stage": "All Trimesters",
+        "source_reference": "NHS Vaginal Bleeding in Pregnancy (2026) & RCOG Antepartum Haemorrhage (Green-top No. 63)",
         "title": "Heavy or Bright Red Vaginal Bleeding / Fluid Leakage",
-        "why": "May indicate placental abruption, placenta previa, preterm rupture of membranes, or early pregnancy complications.",
-        "action": "Use a clean pad (never a tampon), avoid strenuous activity, and go to maternity emergency triage right away.",
+        "why": "May indicate placental abruption, placenta praevia, ectopic pregnancy, preterm rupture of membranes, or early pregnancy complications. Light spotting still needs prompt same-day advice, while heavy bleeding or shock signs are an emergency.",
+        "action": "Use a clean pad (never a tampon), avoid driving yourself, and call an ambulance or go to maternity emergency triage right away for heavy bleeding, pain, or fluid leakage.",
         "symptoms_to_watch": (
-            "Bright red vaginal bleeding, soaking through a pad, or passing blood clots.",
-            "A sudden gush or continuous trickle of clear, pink, or blood-tinged amniotic fluid.",
-            "Greenish or brownish fluid leakage (possible meconium) or foul-smelling discharge.",
-            "Abdominal cramping, back pain, uterine tenderness, or regular contractions before 37 weeks.",
+            "Heavy vaginal bleeding (soaking through a pad or passing blood clots/tissue).",
+            "Signs of circulatory shock: dizziness, fainting, pale/cold/clammy skin, rapid heartbeat, or shortness of breath.",
+            "Severe abdominal, one-sided pelvic, or shoulder-tip pain, or reduced baby movements (>= 24–28 weeks).",
+            "A sudden gush or continuous trickle of clear, pink, blood-tinged, or greenish/brownish amniotic fluid.",
         ),
         "step_by_step_actions": (
-            "Place a clean sanitary pad to monitor the volume, color, and odor of bleeding or fluid.",
-            "Note the exact time bleeding or fluid leakage started.",
-            "Go directly to maternity emergency triage or the nearest emergency department immediately.",
-            "Call emergency services at once if bleeding is heavy, you feel faint, or you feel something in the vagina.",
+            "Place a clean sanitary pad to monitor the volume, colour, and odour of bleeding or fluid, and note when it started.",
+            "Call an ambulance or have someone drive you—do NOT drive yourself if bleeding heavily, dizzy, or in severe pain.",
+            "Go directly to maternity emergency triage or the nearest emergency department immediately for heavy bleeding, pain, or fluid leakage.",
+            "For light spotting without pain, clots, or dizziness, contact your midwife, Early Pregnancy Assessment Unit, or maternity triage the same day.",
         ),
         "precautions": (
             "Never insert a tampon, douche, or anything into the vagina.",
             "Do not take tub baths or have sexual intercourse after fluid leakage or bleeding.",
-            "Avoid strenuous activity, heavy lifting, or delaying evaluation even if bleeding slows down.",
+            "Do not drive yourself or delay emergency care even if heavy bleeding temporarily slows down.",
         ),
         "what_to_tell_team": (
-            "The exact time bleeding or fluid leakage began and how many pads have been soaked.",
-            "The color and odor of the fluid or bleeding (bright red, clots, clear, pink, or green/brown).",
-            "Your gestational age (especially if under 37 weeks) and known placental location if told previously.",
-            "Whether you have abdominal pain, contractions, fever, or decreased fetal movement.",
+            "The exact time bleeding or fluid leakage began and how many pads have been soaked (or if clots were passed).",
+            "Your gestational age in weeks, blood group/Rh status (if known), and known placental location.",
+            "Any abdominal, one-sided, or shoulder-tip pain, dizziness/fainting, fever, or reduced baby movements.",
         ),
     },
     {

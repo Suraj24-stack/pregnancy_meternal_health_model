@@ -28,6 +28,8 @@ try:
         SUGGESTED_QUESTIONS,
         build_chat_disclaimer_html,
         build_chat_welcome_html,
+        build_structured_card_html,
+        structured_card_has_more,
     )
 except ModuleNotFoundError:
     _ensure_stub_modules()
@@ -38,6 +40,8 @@ except ModuleNotFoundError:
         SUGGESTED_QUESTIONS,
         build_chat_disclaimer_html,
         build_chat_welcome_html,
+        build_structured_card_html,
+        structured_card_has_more,
     )
 
 
@@ -80,6 +84,45 @@ class TestNewChatHomeUI(unittest.TestCase):
         self.assertIn('class="chat-bottom-disclaimer"', disclaimer_html)
         self.assertIn(html.escape(CHAT_DISCLAIMER_TEXT), disclaimer_html)
         self.assertNotIn("subtle-disclaimer", disclaimer_html)
+
+    def test_structured_card_compact_preview_shows_five_paragraphs_and_conditional_view_more(self):
+        short_sample = {
+            "kind": "guideline",
+            "priority": "normal",
+            "title": "Short Guidance",
+            "summary": "Paragraph one summary.",
+            "detail": "Paragraph two detail.",
+            "recommended_actions": ["Action one."],
+        }
+        self.assertFalse(structured_card_has_more(short_sample, max_blocks=5))
+
+        long_sample = {
+            "kind": "guideline",
+            "priority": "normal",
+            "is_emergency": False,
+            "title": "Early Pregnancy & First Weeks (Weeks 1 to 4)",
+            "stage": "First Trimester (Weeks 1-4)",
+            "summary": "Paragraph 1: Obstetric dating begins from the first day of your last menstrual period (LMP).",
+            "detail": "Paragraph 2: Weeks 1-2 represent conception preparation and ovulation.",
+            "possible_causes": ["Paragraph 3: Standard 40-week obstetric gestational age counts from LMP day 1."],
+            "recommended_actions": ["Paragraph 4: Take 400-800 mcg of folic acid daily."],
+            "precautions": ["Paragraph 5: Avoid alcohol and tobacco."],
+            "warning_signs": ["Paragraph 6: One-sided severe pelvic pain."],
+        }
+        self.assertTrue(structured_card_has_more(long_sample, max_blocks=5))
+        preview_html = build_structured_card_html(long_sample, compact_preview=True)
+        self.assertIn("Early Pregnancy &amp; First Weeks (Weeks 1 to 4)", preview_html)
+        self.assertIn("Paragraph 1:", preview_html)
+        self.assertIn("Paragraph 2:", preview_html)
+        self.assertIn("Possible Causes", preview_html)
+        self.assertIn("Recommended Actions", preview_html)
+        self.assertIn("Precautions", preview_html)
+        self.assertNotIn("Warning Signs", preview_html)
+        self.assertNotIn("priority-header", preview_html)
+
+        full_html = build_structured_card_html(long_sample, compact_preview=False)
+        self.assertIn("priority-header", full_html)
+        self.assertIn("Warning Signs", full_html)
 
 
 if __name__ == "__main__":

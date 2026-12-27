@@ -1,6 +1,6 @@
 # RAG Engine & Vector Database — Complete Architecture & Workflow
 
-This document provides a complete, code-verified technical analysis of the `rag_engine/` module, its folder and file hierarchy, its verified clinical knowledge base, its vector database architecture (both the **active runtime vector store** and the **legacy persisted ChromaDB store**), its end-to-end retrieval and safety guardrail pipeline, and its integration with the Maternal & Family Health AI Assistant UI.
+This document provides a complete, code-verified technical analysis of the `rag_engine/` module, its folder and file hierarchy, its verified clinical knowledge base, its vector database architecture (both the **active runtime vector store** and the **legacy persisted ChromaDB store**), its end-to-end retrieval and safety guardrail pipeline (`retriever.py`), its mandatory pre-display clinical source verification & regeneration engine (`verifier.py`), its integration with the Maternal & Family Health AI Assistant UI, and its automated test and evaluation suite.
 
 ---
 
@@ -17,40 +17,51 @@ This document provides a complete, code-verified technical analysis of the `rag_
    - [5.1 Retrieval & Guardrail Flowchart](#51-retrieval--guardrail-flowchart)
    - [5.2 End-to-End Sequence Diagram](#52-end-to-end-sequence-diagram)
    - [5.3 Step-by-Step Execution Pipeline](#53-step-by-step-execution-pipeline)
-   - [5.4 Complete Function & Constant Reference](#54-complete-function--constant-reference)
-6. [Downstream Application & UI Integration](#6-downstream-application--ui-integration)
-7. [Operational Guide: Updating, Rebuilding & Extending](#7-operational-guide-updating-rebuilding--extending)
-8. [Known Technical Considerations](#8-known-technical-considerations)
+   - [5.4 Complete Function & Constant Reference (`retriever.py`)](#54-complete-function--constant-reference-retrieverpy)
+6. [Pre-Display Clinical Verification & Regeneration Gate (`verifier.py`)](#6-pre-display-clinical-verification--regeneration-gate-verifierpy)
+   - [6.1 Canonical Verified Source Registry](#61-canonical-verified-source-registry)
+   - [6.2 Validation Checks & Violation Codes](#62-validation-checks--violation-codes)
+   - [6.3 Regeneration Loop & Safety Fallback](#63-regeneration-loop--safety-fallback)
+7. [Downstream Application, UI Integration, Testing & Evaluation](#7-downstream-application-ui-integration-testing--evaluation)
+   - [7.1 Application & UI Integration](#71-application--ui-integration)
+   - [7.2 Automated Test Suites](#72-automated-test-suites)
+   - [7.3 Quantitative Evaluation Benchmark (`eval/rag_eval.py`)](#73-quantitative-evaluation-benchmark-evalrag_evalpy)
+8. [Operational Guide: Updating, Rebuilding & Extending](#8-operational-guide-updating-rebuilding--extending)
+9. [Known Technical Considerations](#9-known-technical-considerations)
 
 ---
 
 ## 1. Executive Overview
 
-The `rag_engine/` package powers **Route B (Clinical Medical Knowledge Retrieval)** of the Maternal & Family Health AI Assistant (`chatbot_app.py`). Unlike open-ended generative LLM pipelines that risk hallucinating unverified medical advice, `rag_engine` operates as a **deterministic, offline, citation-grounded Retrieval-Augmented system**:
+The `rag_engine/` package powers **Route B (Clinical Medical Knowledge Retrieval)** and the **mandatory pre-display clinical verification gate** of the Maternal & Family Health AI Assistant (`chatbot_app.py`). Unlike open-ended generative LLM pipelines that risk hallucinating unverified medical advice, `rag_engine` operates as a **deterministic, offline, citation-grounded Retrieval-Augmented and Verification-Gated system**:
 
-- **Zero Hallucination Surface**: Every clinical answer is retrieved directly from a curated library of **20 verified guidelines (`KB-001`–`KB-020`)** sourced from **WHO, ACOG, CDC, NHS, and UNICEF**.
-- **Dense Semantic Vector Search**: Encodes both guidelines and user queries using `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional L2-normalized dense embeddings) and scores relevance with exact cosine similarity plus pregnancy-stage contextual boosting.
-- **Safety-First Guardrails**: Runs an obstetric red-flag keyword scan before any short-circuiting, enforces a strict `0.35` cosine similarity threshold, separates off-topic queries from low-confidence maternal queries, and normalizes every clinical response into a **5-tier priority scale** (`normal`, `low`, `moderate`, `high`, `emergency`).
-- **Self-Healing Embedding Store**: Automatically detects new/changed guideline IDs in `verified_clinical_guidelines.json` and rebuilds `guidelines_embeddings.joblib` on the fly without requiring an external vector database server.
+- **Zero Hallucination Surface**: Every clinical answer is retrieved directly from a curated library of **17 verified guidelines (`KB-001`–`KB-017`)** sourced from **ACOG, WHO, NICE, RCOG, NHS, and USPSTF** (with **CDC HEAR HER** used for emergency escalation).
+- **Dense Semantic Vector Search**: Encodes both guidelines and user queries using `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional L2-normalized dense embeddings), scores relevance with exact cosine similarity, applies stage-aware ranking (`-0.25` antepartum/postpartum guardrail penalty and `+0.06` stage boost on ranking scores only), and returns up to `top_k=3` ranked results while keeping raw cosine similarities clamped to `[0.0, 1.0]`.
+- **Negation-Aware & Severity-Aware Safety Guardrails**: Scans 48 obstetric red-flag keywords and 8 regex patterns with local-clause negation detection (handling adversative clauses like *"no headache, but heavy bleeding"*), distinguishes mild spotting from heavy bleeding, escalates unmatched emergencies via `emergency_escalation` (`EMERGENCY-TRIAGE`), enforces a strict `0.35` raw cosine similarity threshold, separates off-topic queries from low-confidence maternal queries, and normalizes every clinical response into a **5-tier priority scale** (`normal`, `low`, `moderate`, `high`, `emergency`).
+- **Mandatory Pre-Display Clinical Verification (`verifier.py`)**: Every structured clinical response (RAG guidelines, ML vitals screening, and direct physiological risk calculator outputs) passes through `verify_and_regenerate_response()` against a 24-URL `VERIFIED_SOURCE_REGISTRY` before display, automatically rejecting and regenerating responses with unverified/mislabelled citations, postpartum-for-antepartum mismatches, bare `Level A–D` evidence labels, misleading bleeding generalizations, or missing safety instructions.
+- **Self-Healing Content-Hash Embedding Store**: Computes a deterministic SHA-256 `content_hash` over guideline IDs, document text, and priority/citation metadata so both structural and text-only edits to `verified_clinical_guidelines.json` automatically rebuild `guidelines_embeddings.joblib` on the fly without an external vector database server.
 
-### Dual-Route System Context
+### System Architecture & Emergency-First Routing Context
 
 ```mermaid
 flowchart TD
-    User["User Input in Streamlit UI"] --> Router["Intent & Entity Router (ui/components.py)"]
-    Router -->|"Contains BP or Blood Sugar vitals"| RouteA["Route A: Physiological Risk ML API (app.py /predict)"]
-    Router -->|"Conversational / Clinical Question"| RouteB["Route B: RAG Engine (rag_engine/retriever.py)"]
+    User["User Input in Streamlit UI"] --> EmgCheck{"Emergency Symptoms? (detect_emergency_symptoms)"}
+    EmgCheck -->|"Yes (overrides vitals)"| RouteB["Route B: RAG Engine (rag_engine/retriever.py)"]
+    EmgCheck -->|"No"| VitalsCheck{"Contains BP or Blood Sugar vitals? (parse_vitals_from_text)"}
+    VitalsCheck -->|"Yes"| RouteA["Route A: Physiological Risk ML API (app.py /predict)"]
+    VitalsCheck -->|"No"| RouteB
 
     subgraph RAG_Engine ["rag_engine/ Package"]
-        RouteB --> Guard["Red-Flag Scan & Intent Fast-Paths"]
-        Guard --> VecSearch["Semantic Vector Search (all-MiniLM-L6-v2 + Cosine Similarity)"]
+        RouteB --> Guard["Negation-Aware Red-Flag Scan & Intent Fast-Paths"]
+        Guard --> VecSearch["Semantic Vector Search (all-MiniLM-L6-v2 + Stage-Aware Ranking)"]
         VecSearch <--> ActiveVS["Active Vector Store (vectorstore/guidelines_embeddings.joblib)"]
         VecSearch <--> KBData["Verified Guidelines JSON (data/verified_clinical_guidelines.json)"]
     end
 
     RouteA --> Synth["Response Synthesizer (ui/clinical_logic.py)"]
     RAG_Engine --> Synth
-    Synth --> UI["Structured 5-Tier Priority Card in Streamlit UI"]
+    Synth --> Verifier["Pre-Display Verification & Regeneration Gate (rag_engine/verifier.py)"]
+    Verifier --> UI["Structured 5-Tier Priority Card in Streamlit UI"]
 ```
 
 ---
@@ -60,12 +71,13 @@ flowchart TD
 ```text
 rag_engine/
 ├── __init__.py                                      # Package marker (0 bytes)
-├── retriever.py                                     # Core RAG engine, auto-sync, guardrails & retrieval API (14.7 KB, 324 lines)
+├── retriever.py                                     # Core RAG engine, SHA-256 auto-sync, negation-aware guardrails & top-k retrieval (26.4 KB, 577 lines)
+├── verifier.py                                      # Pre-display clinical source verification, safety validation & regeneration engine (37.0 KB, 829 lines)
 ├── RAG_ENGINE_WORKFLOW.md                           # This workflow & architecture documentation
 ├── data/
-│   └── verified_clinical_guidelines.json            # Master verified clinical knowledge base: KB-001 to KB-020 (50.5 KB, 771 lines)
+│   └── verified_clinical_guidelines.json            # Master verified clinical knowledge base: KB-001 to KB-017 (53.7 KB, 832 lines)
 └── vectorstore/
-    ├── guidelines_embeddings.joblib                 # [ACTIVE] Serialized NumPy/joblib vector store (85.3 KB, 20 guidelines)
+    ├── guidelines_embeddings.joblib                 # [ACTIVE] Serialized NumPy/joblib vector store with SHA-256 content_hash (79.4 KB, 17 guidelines)
     ├── chroma.sqlite3                               # [LEGACY] Persisted ChromaDB SQLite metadata/FTS DB (618.5 KB, 12 guidelines)
     └── 911e7231-2a47-4372-8812-e98e1d18a3e2/        # [LEGACY] Persisted ChromaDB HNSW vector index segment
         ├── data_level0.bin                          # HNSW level-0 graph + 384-d vector payload (167.6 KB)
@@ -79,9 +91,10 @@ rag_engine/
 | Path | Size | Format | Runtime Status | Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | `rag_engine/__init__.py` | 0 B | Python | **Active** | Marks `rag_engine` as an importable Python package. |
-| `rag_engine/retriever.py` | 14,684 B | Python | **Active** | Implements JSON caching, embedding generation, vector store auto-sync, red-flag detection, intent fast-paths, stage-boosted cosine search, safety guardrails, and 5-tier priority normalization. |
-| `rag_engine/data/verified_clinical_guidelines.json` | 50,476 B | JSON | **Active (Source of Truth)** | Stores all 20 curated, structured maternal clinical guidelines (`KB-001`–`KB-020`) with citations, actions, precautions, warning signs, and priority metadata. |
-| `rag_engine/vectorstore/guidelines_embeddings.joblib` | 85,314 B | Joblib (Pickle + NumPy) | **Active Vector Store** | Persisted dictionary holding serialized document texts, metadata dicts, and a `(20, 384)` L2-normalized float32 NumPy embedding matrix. Loaded and auto-rebuilt by `retriever.py`. |
+| `rag_engine/retriever.py` | 26,374 B (577 lines) | Python | **Active** | Implements JSON caching, SHA-256 content hashing, vector store auto-sync, negation-aware red-flag detection, mild spotting classification, intent fast-paths, antepartum/postpartum stage-aware ranking, `top_k=3` retrieval, `emergency_escalation`, and 5-tier priority normalization. |
+| `rag_engine/verifier.py` | 36,950 B (829 lines) | Python | **Active** | Enforces mandatory pre-display clinical verification against `VERIFIED_SOURCE_REGISTRY` (24 URLs), checks 12 violation codes, regenerates failing responses up to 2 attempts, and provides a safe `fallback_verified` response if needed. |
+| `rag_engine/data/verified_clinical_guidelines.json` | 53,689 B (832 lines) | JSON | **Active (Source of Truth)** | Stores all 17 curated, structured maternal clinical guidelines (`KB-001`–`KB-017`) with citations, possible causes, actions, precautions, warning signs, expected assessments, follow-up questions, and priority metadata. |
+| `rag_engine/vectorstore/guidelines_embeddings.joblib` | 79,405 B | Joblib (Pickle + NumPy) | **Active Vector Store** | Persisted dictionary holding serialized document texts, metadata dicts, a `(17, 384)` L2-normalized float32 NumPy embedding matrix, and a SHA-256 `content_hash`. Loaded and auto-rebuilt by `retriever.py`. |
 | `rag_engine/vectorstore/chroma.sqlite3` | 618,496 B | SQLite 3 | **Legacy / Dormant** | Earlier ChromaDB metadata & full-text-search database for collection `maternal_clinical_knowledge` (contains 12 earlier entries `KB-001`–`KB-012`). Not imported by `retriever.py` or listed in `requirements.txt`. |
 | `rag_engine/vectorstore/911e7231-2a47-4372-8812-e98e1d18a3e2/*` | 168,100 B | HNSW Binary (`hnswlib`) | **Legacy / Dormant** | Persisted HNSW vector segment (`urn:chroma:segment/vector/hnsw-local-persisted`) paired with `chroma.sqlite3` for the 12 legacy embeddings. |
 
@@ -89,31 +102,37 @@ rag_engine/
 
 ## 3. Knowledge Base Data Layer (`data/verified_clinical_guidelines.json`)
 
-`verified_clinical_guidelines.json` is the **single source of truth** for both vector indexing and runtime response rendering. Every entry conforms to a consistent **19-field clinical schema**:
+`verified_clinical_guidelines.json` is the **single source of truth** for both vector indexing and runtime response rendering. Every entry conforms to **22 common fields** plus **3 optional clinical detail fields** (**25 schema fields total**).
 
 ### Record Schema
 
-| Field | Type | Purpose in RAG & UI |
-| :--- | :--- | :--- |
-| `id` | `string` | Unique identifier (`KB-001` .. `KB-020`). Used for dynamic metadata re-binding and auto-sync drift detection. |
-| `topic` | `string` | Broad clinical category (e.g., `Maternal Complications`, `Antenatal Care`). Indexed into embedding text. |
-| `subtopic` | `string` | Specific guideline title (e.g., `Preeclampsia Warning Signs`). Indexed into embedding text and displayed as card title. |
-| `user_intent` | `string` | Clinical intent classification (e.g., `Symptom Triage`, `Nutritional Guidance`, `Emergency Triage`). |
-| `pregnancy_stage` | `string` | Target gestational window (e.g., `Second / Third Trimester (>20 weeks)`). Indexed into embedding text and matched for `+0.06` stage boosting. |
-| `priority_level` | `string` | 5-tier urgency level: `normal`, `low`, `moderate`, `high`, or `emergency`. |
-| `status_type` | `string` | Coarse clinical workflow tag: `routine`, `monitor`, or `emergency`. |
-| `clinical_triggers` | `list[string]` | Natural-language symptom phrases and patient search terms. Joined and indexed into embedding text to boost semantic recall. |
-| `summary` | `string` | Concise plain-language clinical overview. Indexed into embedding text. |
-| `recommendation` | `string` | Core evidence-based clinical recommendation. Indexed into embedding text. |
-| `recommended_actions` | `list[string]` | Concrete actionable steps for the patient. |
-| `precautions` | `list[string]` | Safety cautions and contraindications ("what not to do"). |
-| `warning_signs` | `list[string]` | Escalation indicators requiring clinical attention. |
-| `when_to_seek_care` | `list[string]` | Explicit thresholds for contacting a provider or emergency triage. |
-| `evidence_level` | `string` | Clinical evidence grade (e.g., `Level A`, `Level B`, `Strong Recommendation`). |
-| `source_org` | `string` | Issuing health authority (`ACOG`, `WHO`, `CDC`, `NHS`, `UNICEF`, `USPSTF`). |
-| `guideline_reference` | `string` | Full publication / practice bulletin citation. |
-| `source_url` | `string` | Official verification link to the issuing authority. |
-| `verified` | `boolean` | Clinical verification flag (`true` for all 20 entries). |
+| Field | Presence | Type | Purpose in RAG & UI |
+| :--- | :--- | :--- | :--- |
+| `id` | Common | `string` | Unique identifier (`KB-001` .. `KB-017`). Used for dynamic metadata re-binding, auto-sync drift detection, and SHA-256 hashing. |
+| `topic` | Common | `string` | Broad clinical category (e.g., `Maternal Complications`, `Antenatal Care`). Indexed into embedding text. |
+| `subtopic` | Common | `string` | Specific guideline title (e.g., `Preeclampsia Warning Signs`). Indexed into embedding text and displayed as card title. |
+| `user_intent` | Common | `string` | Clinical intent classification (e.g., `Symptom Triage`, `Nutritional Guidance`, `Diagnostic Inquiry`). |
+| `pregnancy_stage` | Common | `string` | Target gestational window (e.g., `Second / Third Trimester (>20 weeks)`). Indexed into embedding text and used for stage boosting / postpartum isolation. |
+| `priority_level` | Common | `string` | 5-tier urgency level: `normal`, `low`, `moderate`, `high`, or `emergency`. Included in SHA-256 `content_hash`. |
+| `status_type` | Common | `string` | Coarse clinical workflow tag: `routine` or `emergency`. Included in SHA-256 `content_hash`. |
+| `clinical_triggers` | Common | `list[string]` | Natural-language symptom phrases and patient search terms. Joined and indexed into embedding text to boost semantic recall. |
+| `summary` | Common | `string` | Concise plain-language clinical overview. Indexed into embedding text. |
+| `possible_causes` | Common | `list[string]` | Evidence-based physiological or clinical causes explaining the condition/symptom. |
+| `recommendation` | Common | `string` | Core evidence-based clinical recommendation. Indexed into embedding text. |
+| `recommended_actions` | Common | `list[string]` | Concrete actionable steps for the patient (including safe transport instructions for emergencies). |
+| `precautions` | Common | `list[string]` | Safety cautions and contraindications ("what not to do"). |
+| `warning_signs` | Common | `list[string]` | Escalation indicators requiring urgent clinical attention. |
+| `when_to_seek_care` | Common | `list[string]` | Explicit thresholds for contacting a provider or emergency triage. |
+| `follow_up_questions` | Common | `list[string]` | Targeted clarifying questions (moved to `non_delaying_follow_up_questions` for emergencies). |
+| `evidence_level` | Common | `string` | Explicit verified guideline designation (e.g., `ACOG Practice Bulletin No. 222`, `NICE Guideline NG133`, `RCOG Green-top Guideline No. 57`). Bare `Level A–D` labels are prohibited and rejected by `verifier.py`. |
+| `source_org` | Common | `string` | Issuing health authority (`ACOG`, `WHO`, `NICE`, `RCOG`, `NHS`, `ACOG / USPSTF`, `NHS / RCOG`). |
+| `guideline_reference` | Common | `string` | Full canonical publication / practice bulletin citation matching `VERIFIED_SOURCE_REGISTRY`. Included in SHA-256 `content_hash`. |
+| `publication_date` | Common | `string` | Official publication or last-reviewed date (e.g., `June 2020`, `Last reviewed: 17 February 2026`). |
+| `source_url` | Common | `string` | Official verification URL registered in `VERIFIED_SOURCE_REGISTRY`. |
+| `verified` | Common | `boolean` | Clinical verification flag (`true` for all 17 entries). |
+| `clinical_references` | Optional | `list[dict]` | Multi-source canonical citation list (`org`, `title`, `publication_date`, `url`), e.g., NHS + RCOG antepartum bleeding sources on `KB-006`. |
+| `expected_assessment` | Optional | `list[string]` | What clinical evaluations/tests the patient should expect during triage (e.g., vitals, blood tests, ultrasound, CTG). |
+| `severity_distinction` | Optional | `string` | Nuanced clinical triage distinction (e.g., separating light spotting from heavy bleeding on `KB-006`). |
 
 ### Document Text Serialization (`_build_document_text`)
 
@@ -134,33 +153,30 @@ def _build_document_text(item: dict) -> str:
 
 > **Design Note**: Including `clinical_triggers` alongside `topic`, `subtopic`, `pregnancy_stage`, `summary`, and `recommendation` bridges colloquial patient phrasing (e.g., *"baby not moving"*, *"can I eat sushi"*, *"5-1-1 rule"*) with formal obstetric terminology.
 
-### Complete Verified Knowledge Base Catalog (20 Entries)
+### Complete Verified Knowledge Base Catalog (17 Entries)
 
-Distribution by priority: **`emergency`: 4** | **`high`: 2** | **`moderate`: 4** | **`low`: 2** | **`normal`: 8**  
-Distribution by status type: **`emergency`: 4** | **`monitor`: 6** | **`routine`: 10**
+Distribution by priority: **`normal`: 7** | **`emergency`: 5** | **`low`: 2** | **`high`: 2** | **`moderate`: 1**  
+Distribution by status type: **`routine`: 12** | **`emergency`: 5**
 
-| ID | Topic | Subtopic | Pregnancy Stage | Priority | Status | Source Org | Evidence |
+| ID | Topic | Subtopic | Pregnancy Stage | Priority | Status | Source Org | Evidence Designation |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `KB-001` | Maternal Complications | Preeclampsia Warning Signs | Second / Third Trimester (>20 weeks) | `emergency` | `emergency` | ACOG | Level A |
-| `KB-002` | Nutrition & Supplementation | Folic Acid & Neural Tube Defect Prevention | Preconception / First Trimester | `normal` | `routine` | ACOG / USPSTF / CDC | Level A |
-| `KB-003` | Antenatal Care | Gestational Diabetes (GDM) Screening | Second Trimester (24–28 weeks) | `moderate` | `monitor` | ACOG | Level A |
-| `KB-004` | Nutrition & Supplementation | Maternal Anemia & Iron Intake | All Trimesters / Antenatal | `moderate` | `monitor` | WHO | Strong Recommendation |
-| `KB-005` | Fetal Development & Monitoring | Fetal Movement & Kick Counts | Third Trimester (>= 28 weeks) | `emergency` | `emergency` | ACOG / NHS | Level B |
-| `KB-006` | Maternal Complications | Obstetric Vaginal Bleeding | All Trimesters | `emergency` | `emergency` | ACOG / WHO | Level A |
-| `KB-007` | Labor & Delivery | True Labor vs. Braxton Hicks | Third Trimester / Full Term (37–41 weeks) | `moderate` | `monitor` | ACOG | Level B |
-| `KB-008` | Postpartum Care | Postpartum Depression (PPD) & Mental Health | Postpartum (0–12 months) | `moderate` | `monitor` | ACOG / WHO | Level A |
-| `KB-009` | Newborn Care & Feeding | Exclusive Breastfeeding Duration | Postpartum / Newborn (0–6 months) | `normal` | `routine` | WHO / UNICEF | Strong Recommendation |
-| `KB-010` | Food Safety & Lifestyle | Dietary Restrictions & Caffeine Limits | All Trimesters | `normal` | `routine` | ACOG / NHS / CDC | Level A |
-| `KB-011` | Pregnancy Milestones & Development | Early Pregnancy & First Weeks (Weeks 1 to 4) | First Trimester (Weeks 1–4) | `normal` | `routine` | ACOG | Level A |
-| `KB-012` | Early Pregnancy Symptoms | Morning Sickness & Nausea | First Trimester (Weeks 4–12) | `low` | `routine` | ACOG | Level A |
-| `KB-013` | Nutrition & Supplementation | Second Trimester Nutrition & Hydration | Second Trimester (Weeks 13–27) | `normal` | `routine` | ACOG / WHO | Level A |
-| `KB-014` | Antenatal Care | Blood Pressure Monitoring & Gestational Hypertension | All Trimesters | `high` | `monitor` | ACOG / WHO | Level A |
-| `KB-015` | Antenatal Care | Antenatal Care Visit Schedule & Routine Screenings | All Trimesters | `normal` | `routine` | WHO / ACOG / NHS | Strong Recommendation |
-| `KB-016` | Medications & Supplements | Medication & Over-the-Counter Safety in Pregnancy | All Trimesters | `low` | `routine` | CDC / ACOG / NHS | Level A |
-| `KB-017` | Postpartum Care | Postpartum Physical Recovery & Danger Signs | Postpartum (0–6 weeks) | `high` | `monitor` | WHO / ACOG / CDC | Level A |
-| `KB-018` | Labor & Delivery | Water Breaking (Rupture of Membranes) & Preterm Labor | Second / Third Trimester | `emergency` | `emergency` | ACOG / NHS | Level A |
-| `KB-019` | Antenatal Care | Recommended Maternal Vaccinations | All Trimesters / Third Trimester | `normal` | `routine` | CDC / ACOG / NHS | Level A |
-| `KB-020` | Fetal Development & Monitoring | Fetal Development Milestones by Trimester | All Trimesters | `normal` | `routine` | ACOG / NHS | Level A |
+| `KB-001` | Maternal Complications | Preeclampsia Warning Signs | Second / Third Trimester (>20 weeks) | `emergency` | `emergency` | ACOG | ACOG Practice Bulletin No. 222 |
+| `KB-002` | Nutrition & Supplementation | Folic Acid & Neural Tube Defect Prevention | Preconception / First Trimester | `normal` | `routine` | ACOG / USPSTF | ACOG Clinical Consensus No. 1 |
+| `KB-003` | Antenatal Care | Gestational Diabetes (GDM) Screening | Second Trimester (24–28 weeks) | `low` | `routine` | ACOG | ACOG Practice Bulletin No. 190 |
+| `KB-004` | Nutrition & Supplementation | Maternal Anemia & Iron Intake | All Trimesters / Antenatal | `low` | `routine` | WHO | WHO Clinical Guideline |
+| `KB-005` | Fetal Development & Monitoring | Fetal Movement & Kick Counts | Third Trimester (>= 28 weeks) | `emergency` | `emergency` | ACOG | ACOG Practice Advisory |
+| `KB-006` | Maternal Complications | Vaginal Bleeding in Pregnancy | All Trimesters | `emergency` | `emergency` | NHS / RCOG | NHS Official Clinical Guidance |
+| `KB-007` | Labor & Delivery | True Labor vs. Braxton Hicks | Third Trimester / Full Term (37–41 weeks) | `moderate` | `routine` | ACOG | ACOG Committee Opinion No. 766 |
+| `KB-008` | Postpartum Care | Postpartum Depression (PPD) & Mental Health | Postpartum (0–12 months) | `high` | `routine` | ACOG | ACOG Clinical Consensus No. 4 |
+| `KB-009` | Newborn Care & Feeding | Exclusive Breastfeeding Duration | Postpartum / Newborn (0–6 months) | `normal` | `routine` | WHO | WHO Clinical Guideline |
+| `KB-010` | Food Safety & Lifestyle | Dietary Restrictions & Caffeine Limits | All Trimesters | `normal` | `routine` | ACOG | ACOG Patient Education |
+| `KB-011` | Pregnancy Milestones & Development | Early Pregnancy & First Weeks (Weeks 1 to 4) | First Trimester (Weeks 1–4) | `normal` | `routine` | ACOG | ACOG Patient Education |
+| `KB-012` | Early Pregnancy Symptoms | Morning Sickness & Nausea | First Trimester (Weeks 4–12) | `normal` | `routine` | ACOG | ACOG Practice Bulletin No. 189 |
+| `KB-013` | Maternal Complications | Blood Pressure & Pre-eclampsia Care (NICE NG133) | Second / Third Trimester & Postnatal | `high` | `routine` | NICE | NICE Guideline NG133 |
+| `KB-014` | Antenatal Care | Routine Antenatal Check-ups & Screening (NICE NG201) | All Trimesters | `normal` | `routine` | NICE | NICE Guideline NG201 |
+| `KB-015` | Maternal Complications | Reduced Baby Movements (RCOG Green-top No. 57) | Second / Third Trimester (>24 weeks) | `emergency` | `emergency` | RCOG | RCOG Green-top Guideline No. 57 |
+| `KB-016` | Postpartum & Recovery | Heavy Bleeding After Birth (RCOG Green-top No. 52) | Postpartum & Breastfeeding | `emergency` | `emergency` | RCOG | RCOG Green-top Guideline No. 52 |
+| `KB-017` | Antenatal Care | NHS Pregnancy Care & Warning Signs Guidance | All Trimesters | `normal` | `routine` | NHS | NHS Official Patient Guidance |
 
 ---
 
@@ -183,13 +199,14 @@ All production queries run exclusively against `rag_engine/vectorstore/guideline
 
 ```python
 {
-    "documents": list[str],         # Length 20: formatted strings from _build_document_text()
-    "metadatas": list[dict],        # Length 20: snapshot of verified_clinical_guidelines.json items
-    "embeddings": np.ndarray,       # Shape (20, 384), L2-normalized float32 matrix
+    "documents": list[str],         # Length 17: formatted strings from _build_document_text()
+    "metadatas": list[dict],        # Length 17: snapshot of verified_clinical_guidelines.json items
+    "embeddings": np.ndarray,       # Shape (17, 384), L2-normalized float32 matrix
+    "content_hash": str,            # Deterministic SHA-256 hash from compute_guidelines_content_hash()
 }
 ```
 
-#### Caching, `mtime` Invalidation & Auto-Sync Lifecycle
+#### Caching, `mtime` Invalidation & Content-Hash Auto-Sync Lifecycle
 
 ```mermaid
 flowchart TD
@@ -201,16 +218,17 @@ flowchart TD
     CheckStore -->|No| CheckSync
     LoadJoblib --> CheckSync{"_model loaded AND guidelines JSON non-empty?"}
     CheckSync -->|No| ReturnRes["Return (_model, _store)"]
-    CheckSync -->|Yes| CompareIDs{"_store is None OR store_ids != json_ids?"}
-    CompareIDs -->|Yes| Rebuild["rebuild_embeddings_store(_model): encode all docs & joblib.dump()"]
-    CompareIDs -->|No| ReturnRes
+    CheckSync -->|Yes| ComputeHash["expected_hash = compute_guidelines_content_hash(guidelines_list)"]
+    ComputeHash --> CompareHash{"_store is None OR store_hash != expected_hash OR store_ids != json_ids?"}
+    CompareHash -->|Yes| Rebuild["rebuild_embeddings_store(_model): encode docs, store content_hash & joblib.dump()"]
+    CompareHash -->|No| ReturnRes
     Rebuild --> UpdateMtime["Refresh _store_mtime"] --> ReturnRes
 ```
 
 1. **Module-level Singletons**: `_model`, `_store`, `_store_mtime`, `_guidelines_dict`, and `_guidelines_mtime` keep the model and vectors hot in memory across Streamlit reruns.
 2. **Modification-Time (`mtime`) Reload**: Both `get_guidelines_data()` and `get_rag_resources()` compare `os.path.getmtime(...)` against cached timestamps so external file updates are picked up automatically.
-3. **Automatic Drift Recovery**: If `verified_clinical_guidelines.json` has added, removed, or reordered IDs (`store_ids != json_ids`), `get_rag_resources()` automatically calls `rebuild_embeddings_store(_model)` and persists the refreshed `.joblib` file.
-4. **Why Exact In-Memory Search**: For a curated clinical library of 20–500 guidelines, exact matrix cosine similarity executes in sub-millisecond time with 100% recall (zero ANN approximation error) and removes the heavy `chromadb` / SQLite / C++ `hnswlib` runtime dependency from `requirements.txt` and cloud deployments (e.g., Hugging Face Spaces / Streamlit).
+3. **Full Content-Hash Drift Recovery**: `compute_guidelines_content_hash()` computes a deterministic SHA-256 hash over each guideline's `id`, `_build_document_text(item)`, `priority_level`, `status_type`, and `guideline_reference`. Whenever `store_hash != expected_hash` or `store_ids != json_ids` (or `_store is None`), `get_rag_resources()` automatically calls `rebuild_embeddings_store(_model)` and persists the refreshed `.joblib` file—ensuring **both structural changes and text-only edits** stay synchronized.
+4. **Why Exact In-Memory Search**: For a curated clinical library of 17–500 guidelines, exact matrix cosine similarity executes in sub-millisecond time (~4.4 ms median end-to-end query latency including encoding) with 100% recall (zero ANN approximation error) and removes the heavy `chromadb` / SQLite / C++ `hnswlib` runtime dependency from `requirements.txt` and cloud deployments.
 
 ---
 
@@ -225,7 +243,7 @@ Alongside `guidelines_embeddings.joblib`, `rag_engine/vectorstore/` retains pers
 - **Segments Registered in SQLite**:
   1. **Vector Segment** (`911e7231-2a47-4372-8812-e98e1d18a3e2`): `urn:chroma:segment/vector/hnsw-local-persisted` → backed by the binary files in `rag_engine/vectorstore/911e7231-2a47-4372-8812-e98e1d18a3e2/` (`data_level0.bin`, `header.bin`, `length.bin`, `link_lists.bin`).
   2. **Metadata Segment** (`0f22fd5d-3ef3-423d-9a83-91433e9f2a5b`): `urn:chroma:segment/metadata/sqlite` → backed by SQLite tables (`embeddings`: **12 rows**, `embedding_metadata`: **120 rows**, `embedding_fulltext_search`: **12 rows**).
-- **Indexed Coverage**: Contains only the original **12 entries (`KB-001`–`KB-012`)** from before the knowledge base was expanded to 20 entries.
+- **Indexed Coverage**: Contains only the original **12 entries (`KB-001`–`KB-012`)** from before the knowledge base was expanded and verified.
 - **Current Runtime Usage**: **None**. `chromadb` is neither imported in `rag_engine/retriever.py` nor installed in `requirements.txt`.
 
 ---
@@ -235,11 +253,11 @@ Alongside `guidelines_embeddings.joblib`, `rag_engine/vectorstore/` retains pers
 | Dimension | Active Store (`guidelines_embeddings.joblib`) | Legacy Store (`chroma.sqlite3` + HNSW dir) |
 | :--- | :--- | :--- |
 | **Runtime Status** | **Active** (queried on every RAG request) | **Legacy / Dormant** (not referenced in code) |
-| **Storage Footprint** | ~85.3 KB (1 file) | ~786.6 KB (SQLite DB + 4 HNSW binary files) |
-| **Indexed Guidelines** | **20** (`KB-001`–`KB-020`) | **12** (`KB-001`–`KB-012`) |
+| **Storage Footprint** | ~79.4 KB (1 file) | ~786.6 KB (SQLite DB + 4 HNSW binary files) |
+| **Indexed Guidelines** | **17** (`KB-001`–`KB-017`) | **12** (`KB-001`–`KB-012`) |
 | **Embedding Model** | `all-MiniLM-L6-v2` (384-d, L2-normalized) | `all-MiniLM-L6-v2` (384-d, unnormalized) |
 | **Search Algorithm** | Exact Cosine Similarity (`scikit-learn`) | Approximate Nearest Neighbor (HNSW cosine) |
-| **Auto-Sync with JSON** | Yes (`store_ids != json_ids` triggers rebuild) | No |
+| **Auto-Sync with JSON** | Yes (SHA-256 `content_hash` + ID check) | No |
 | **Dependencies** | `joblib`, `numpy`, `scikit-learn`, `sentence-transformers` | `chromadb` (removed from `requirements.txt`) |
 
 ---
@@ -250,34 +268,37 @@ Alongside `guidelines_embeddings.joblib`, `rag_engine/vectorstore/` retains pers
 
 ```mermaid
 flowchart TD
-    Start(["retrieve_clinical_guidance(query, stage, top_k=1)"]) --> Clean["Normalize query: query_lower = query.lower().strip()"]
-    Clean --> RedFlag["Scan RED_FLAG_KEYWORDS (24 emergency phrases) -> is_emergency"]
+    Start(["retrieve_clinical_guidance(query, stage=None, top_k=3)"]) --> Clean["Normalize query & run detect_emergency_symptoms(query)"]
+    Clean --> NegCheck["48 keywords + 8 regex patterns, clause-level negation & mild spotting check"]
 
-    RedFlag --> GreetCheck{"is_simple_greeting() AND NOT is_emergency?"}
+    NegCheck --> GreetCheck{"is_simple_greeting() AND NOT is_emergency?"}
     GreetCheck -->|Yes| RetGreet(["Return status: 'simple_greeting' (priority: normal, confidence: 100%)"])
     GreetCheck -->|No| CapCheck{"is_capability_query() AND NOT is_emergency?"}
 
     CapCheck -->|Yes| RetIntro(["Return status: 'introduction' (capabilities + sample prompts)"])
-    CapCheck -->|No| LoadRes["model, store = get_rag_resources() (lazy-load + auto-sync)"]
+    CapCheck -->|No| LoadRes["model, store = get_rag_resources() (lazy-load + SHA-256 auto-sync)"]
 
     LoadRes --> ResAvail{"model is None OR store is None?"}
-    ResAvail -->|Yes| RetFallback(["Return status: 'fallback' (emergency if red-flag else moderate)"])
+    ResAvail -->|Yes| EmgFallback{"is_emergency?"}
+    EmgFallback -->|Yes| RetEmgEsc1(["Return status: 'emergency_escalation' (EMERGENCY-TRIAGE)"])
+    EmgFallback -->|No| RetFallback(["Return status: 'fallback' (priority: moderate)"])
+
     ResAvail -->|No| Encode["Encode query -> 384-d L2-normalized query_vec"]
+    Encode --> CosSim["raw_similarities = cosine_similarity(query_vec, store['embeddings'])[0]"]
+    CosSim --> RankScores["ranking_scores = raw_similarities.copy()"]
+    RankScores --> StageAdjust["Antepartum query vs postpartum-only item: -0.25 penalty; matching stage tokens: +0.06 boost"]
+    StageAdjust --> SortIdx["sorted_indices = argsort(ranking_scores)[::-1]; best_raw_score = clip(raw_similarities[best_idx], 0, 1)"]
 
-    Encode --> CosSim["similarities = cosine_similarity(query_vec, store['embeddings'])[0]"]
-    CosSim --> StageCheck{"stage provided AND not 'all' / 'unspecified'?"}
-    StageCheck -->|Yes| Boost["Add +0.06 boost to items matching stage tokens in pregnancy_stage"]
-    StageCheck -->|No| ArgMax
-    Boost --> ArgMax["best_idx = argmax(similarities); best_score = similarities[best_idx]"]
-
-    ArgMax --> Thresh{"best_score < 0.35?"}
-    Thresh -->|Yes| DomainCheck{"NOT is_emergency AND NOT is_maternal_domain_query()?"}
+    SortIdx --> Thresh{"best_raw_score < 0.35?"}
+    Thresh -->|Yes| EmgLow{"is_emergency?"}
+    EmgLow -->|Yes| RetEmgEsc2(["Return status: 'emergency_escalation' (EMERGENCY-TRIAGE)"])
+    EmgLow -->|No| DomainCheck{"NOT is_maternal_domain_query()?"}
     DomainCheck -->|Yes| RetOffTopic(["Return status: 'off_topic' (scope redirect, priority: normal)"])
-    DomainCheck -->|No| RetLowConf(["Return status: 'low_confidence' (emergency if red-flag else moderate)"])
+    DomainCheck -->|No| RetLowConf(["Return status: 'low_confidence' (priority: moderate)"])
 
-    Thresh -->|No| Rebind["Dynamically re-bind fresh_item from verified_clinical_guidelines.json by id/index"]
-    Rebind --> Priority["Resolve effective_emergency & _normalize_priority_level() -> 5-tier priority"]
-    Priority --> RetSuccess(["Return status: 'success' (structured guideline, citations, warning signs, confidence_score)"])
+    Thresh -->|No| TopK["Collect up to top_k hits with raw_sim >= 0.35; re-bind fresh JSON & _format_guideline_hit()"]
+    TopK --> MildCheck["If mild_spotting_only on KB-006 & NOT is_emergency -> priority: high, is_emergency: False"]
+    MildCheck --> RetSuccess(["Return status: 'success' (top-1 fields + results[1..top_k] + relevance_tier + matched_red_flags)"])
 ```
 
 ### 5.2 End-to-End Sequence Diagram
@@ -290,115 +311,182 @@ sequenceDiagram
     participant VS as vectorstore/guidelines_embeddings.joblib
     participant JSON as data/verified_clinical_guidelines.json
     participant Logic as ui/clinical_logic.py
+    participant Verifier as rag_engine/verifier.py
 
-    User->>UI: Submits query (with optional pregnancy stage)
-    UI->>RAG: retrieve_clinical_guidance(prompt, stage)
-    RAG->>RAG: Red-flag scan + greeting/capability check
+    User->>UI: Submits query (with optional pregnancy stage & gestational weeks)
+    UI->>RAG: detect_emergency_symptoms(prompt) (emergency-first routing)
+    UI->>RAG: retrieve_clinical_guidance(prompt, stage, top_k=3)
+    RAG->>RAG: Negation-aware red-flag scan + greeting/capability check
     RAG->>JSON: get_guidelines_data() (cached by mtime)
-    RAG->>VS: get_rag_resources() (load/auto-sync embeddings)
+    RAG->>VS: get_rag_resources() (load / SHA-256 content_hash auto-sync)
     RAG->>RAG: Encode query with all-MiniLM-L6-v2
-    RAG->>RAG: Cosine similarity + optional +0.06 stage boost
-    RAG->>RAG: Guardrail check (best_score >= 0.35)
-    RAG->>JSON: Re-bind fresh structured guideline by ID
-    RAG->>RAG: Normalize 5-tier priority & emergency flag
-    RAG-->>UI: Structured RAG result dict
-    UI->>Logic: build_guideline_response(rag_res)
-    Logic-->>UI: (structured_card_dict, plain_text_export)
-    UI-->>User: Renders color-coded clinical card + official citations
+    RAG->>RAG: Raw cosine similarity + stage-aware ranking (-0.25 postpartum penalty / +0.06 boost)
+    RAG->>RAG: Guardrail check on raw_similarities (best_raw_score >= 0.35)
+    RAG->>JSON: Re-bind fresh structured guidelines for top_k hits
+    RAG-->>UI: Structured RAG result dict (top-1 + results[])
+    UI->>Logic: build_guideline_response(rag_res, patient_context, query)
+    Logic->>Verifier: verify_and_regenerate_response(structured, query, patient_context)
+    Verifier-->>Logic: (verified_structured, verification_report)
+    Logic-->>UI: (verified_structured_card, plain_text_export)
+    UI-->>User: Renders verified 5-tier priority card + canonical citations
 ```
 
 ### 5.3 Step-by-Step Execution Pipeline
 
-1. **Step 1 — Emergency Red-Flag Pre-Screening**:
-   - Scans `query_lower` against `RED_FLAG_KEYWORDS` (**24 phrases**, including `"heavy bleeding"`, `"vaginal bleeding"`, `"seizure"`, `"baby not moving"`, `"water broke"`, `"cord prolapse"`, `"severe headache"`, `"blurry vision"`, `"chest pain"`, `"shortness of breath"`, `"thoughts of harming"`).
-   - Sets `is_emergency = True` if any phrase matches. Crucially, `is_emergency` **overrides** greeting/capability fast-paths and prevents off-topic suppression so urgent symptoms are never dismissed.
+1. **Step 1 — Negation-Aware Emergency Red-Flag Pre-Screening (`detect_emergency_symptoms`)**:
+   - Scans the query using **48 word-boundary `RED_FLAG_KEYWORDS`** and **8 `RED_FLAG_PATTERNS`** regexes (covering heavy/profuse bleeding, soaking pads, hemorrhage, seizures/convulsions, fainting/unconsciousness, reduced/absent fetal movement, water breaking/cord prolapse, severe headache/vision changes, epigastric/RUQ pain, chest pain/breathing difficulty, and self-harm/suicidal thoughts).
+   - **Local-Clause Negation Filtering (`_is_match_negated`)**: Inspects up to 60 characters before each match, trimmed at the most recent clause or adversative boundary (`[.;!?\n]` or `but`, `however`, `except`, `yet`, `though`). Negated phrases (e.g., *"no vaginal bleeding"*, *"denies chest pain"*) are ignored, while adversative clauses (e.g., *"no headache, but heavy bleeding"*) still trigger emergency detection.
+   - **Mild Spotting Carve-Out (`is_mild_spotting_only`)**: If the only matched phrases are in `{"vaginal bleeding", "bright red blood"}` and the user explicitly describes light/mild spotting without severe bleeding cues (heavy flow, clots, severe pain, cramping, shoulder-tip pain, dizziness, shock, or reduced movement), `detect_emergency_symptoms` returns `(False, [])` so light spotting receives urgent same-day review (`priority_level: "high"`) instead of automatic ER escalation.
 
 2. **Step 2 — Conversational Intent Fast-Paths**:
-   - **Simple Greetings** (`SIMPLE_GREETING_PATTERNS`): Matches `"hi"`, `"hello"`, `"hey"`, `"namaste"`, `"good morning/afternoon/evening"`, `"hi svasti"`, etc. Returns `status: "simple_greeting"` immediately without running vector inference.
-   - **Capability / Intro Queries** (`CAPABILITY_PATTERNS`): Matches `"who are you"`, `"what can you do"`, `"introduce yourself"`, `"help"`, etc. Returns `status: "introduction"` with structured capabilities and sample prompts.
+   - **Simple Greetings** (`SIMPLE_GREETING_PATTERNS`): Matches `"hi"`, `"hello"`, `"hey"`, `"namaste"`, `"good morning/afternoon/evening"`, `"hi svasti"`, etc., only when `not is_emergency`. Returns `status: "simple_greeting"` immediately.
+   - **Capability / Intro Queries** (`CAPABILITY_PATTERNS`): Matches `"who are you"`, `"what can you do"`, `"introduce yourself"`, `"help"`, etc., only when `not is_emergency`. Returns `status: "introduction"` with capabilities and sample prompts.
 
-3. **Step 3 — Lazy Resource Loading & Auto-Sync (`get_rag_resources`)**:
+3. **Step 3 — Lazy Resource Loading & SHA-256 Auto-Sync (`get_rag_resources`)**:
    - Loads `SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")` once into `_model`.
    - Loads `guidelines_embeddings.joblib` into `_store` (reloading if file `mtime` changed).
-   - Compares `store_ids` against `json_ids` from `verified_clinical_guidelines.json`; if mismatched or missing, rebuilds and persists `guidelines_embeddings.joblib`.
-   - If model or store cannot load, safely returns `status: "fallback"` (with `priority_level: "emergency"` if `is_emergency` is true, otherwise `"moderate"`).
+   - Compares `store_hash != expected_hash` (via `compute_guidelines_content_hash`) and `store_ids != json_ids`; if either differs, rebuilds and persists `guidelines_embeddings.joblib`.
+   - If model or store cannot load: returns **`status: "emergency_escalation"`** (`_build_emergency_escalation_payload`) when `is_emergency` is true, or `status: "fallback"` (`priority_level: "moderate"`) otherwise.
 
-4. **Step 4 — Query Encoding & Stage-Aware Similarity Scoring**:
-   - Encodes `[query]` into a `(1, 384)` L2-normalized NumPy vector (`convert_to_numpy=True, normalize_embeddings=True`).
-   - Computes exact cosine similarity across all 20 guideline vectors: `similarities = cosine_similarity(query_vec, store["embeddings"])[0].copy()`.
-   - **Stage Relevance Boost (`+0.06`)**: If the user selected a specific pregnancy stage (e.g., `"Second Trimester"`, `"Postpartum"`) and it is not `"all"`, `"unspecified"`, or `"all trimesters"`, `retriever.py` tokenizes `stage` (splitting on spaces/`/`/`&`/`(`/`)`/`,` and keeping tokens with length > 2) and adds `+0.06` to the similarity score of any guideline whose `pregnancy_stage` contains a matching token.
-   - Picks the highest-scoring candidate via `best_idx = int(np.argmax(similarities))`.
+4. **Step 4 — Query Encoding & Stage-Aware Ranking**:
+   - Encodes `[query]` into a `(1, 384)` L2-normalized NumPy vector.
+   - Computes `raw_similarities = cosine_similarity(query_vec, store["embeddings"])[0]` and keeps it **untouched** for thresholding and confidence reporting.
+   - Builds `ranking_scores = raw_similarities.copy()` and applies two stage-aware adjustments:
+     - **Antepartum vs. Postpartum Guardrail (`-0.25`)**: If the query or stage is antepartum (`_ANTEPARTUM_QUERY_RE` or trimester/preconception/labor stage, and not `_POSTPARTUM_QUERY_RE`), any postpartum-only/newborn guideline (e.g., `KB-016` Postpartum Haemorrhage) receives a `-0.25` ranking penalty so it never outranks antepartum guidelines (e.g., `KB-006`).
+     - **Stage Relevance Boost (`+0.06`)**: Otherwise, when a specific stage is selected (excluding `"all"`, `"unspecified"`, `"all trimesters"`, `"all / unspecified"`), tokenizes `stage` (tokens with length > 2) and adds `+0.06` to guidelines whose `pregnancy_stage` contains a matching token.
+   - Sorts all indices descending by `ranking_scores` (`np.argsort(ranking_scores)[::-1]`).
 
-5. **Step 5 — Clinical Safety Guardrail (`best_score < 0.35`)**:
-   - Scores below `0.35` are rejected to prevent forced, irrelevant medical matches:
-     - **Off-Topic (`status: "off_topic"`)**: Triggered when `not is_emergency` and `not is_maternal_domain_query(query_lower)` (checked against `MATERNAL_DOMAIN_KEYWORDS` — 70+ obstetric/maternal terms). Returns a polite scope redirect.
-     - **Low Confidence (`status: "low_confidence"`)**: Triggered when the query is maternal-domain or mentions a red-flag keyword, but no curated guideline reaches `0.35`. Advises consulting an obstetrician/midwife directly and preserves `priority_level: "emergency"` if a red flag was detected.
+5. **Step 5 — Clinical Safety Guardrail on Raw Cosine Similarity (`best_raw_score < 0.35`)**:
+   - Clamps `best_raw_score = float(np.clip(raw_similarities[best_idx], 0.0, 1.0))` so stage boosts can **never** inflate threshold checks or push `confidence_score` above `100.0`.
+   - If `best_raw_score < 0.35`:
+     - **Emergency Escalation (`status: "emergency_escalation"`)**: If `is_emergency` is true, returns `_build_emergency_escalation_payload()` (`id: "EMERGENCY-TRIAGE"`, CDC HEAR HER / ACOG emergency protocol, `follow_up_questions: []`).
+     - **Off-Topic (`status: "off_topic"`)**: If not maternal-domain (`MATERNAL_DOMAIN_KEYWORDS`, 74 terms), returns a polite scope redirect (`priority_level: "normal"`).
+     - **Low Confidence (`status: "low_confidence"`)**: If maternal-domain but below `0.35`, abstains safely and advises consulting an obstetrician/midwife (`priority_level: "moderate"`).
 
-6. **Step 6 — Fresh Metadata Re-Binding & 5-Tier Priority Normalization**:
-   - Looks up the latest full guideline dictionary from `verified_clinical_guidelines.json` (by `id`, falling back to list index or stored metadata) so any updated recommendations, precautions, or URLs appear immediately.
-   - Computes `effective_emergency = is_emergency or (raw_priority == "emergency") or (status_type == "emergency")`.
-   - Normalizes priority via `_normalize_priority_level()` into one of the 5 tiers: `normal`, `low`, `moderate` (also maps `"medium"` → `"moderate"`), `high`, or `emergency`.
-   - Returns the complete structured payload (`status: "success"`, `confidence_score = round(best_score * 100, 2)`, clinical actions, precautions, warning signs, care thresholds, and official citations).
+6. **Step 6 — Top-K Re-Binding, Mild-Spotting Triage & Priority Normalization**:
+   - Iterates through `sorted_indices` up to `top_k` (default `3`), stopping once `raw_sim < 0.35` (after collecting at least the top hit).
+   - For each hit, `_resolve_fresh_item()` fetches the latest full record from `verified_clinical_guidelines.json`, and `_format_guideline_hit()` produces a standardized hit payload:
+     - Applies mild-spotting demotion on `KB-006` (`effective_emergency = False, priority_level = "high"`) when `is_mild_spotting_only(query)` is true and `not is_emergency`.
+     - Normalizes priority via `_normalize_priority_level()` onto the 5-tier scale (`normal`, `low`, `moderate`, `high`, `emergency`).
+     - Moves `follow_up_questions` into `non_delaying_follow_up_questions` (leaving `follow_up_questions = []`) whenever `effective_emergency` is true.
+     - Attaches clamped `similarity_score` (`0.0–1.0`), `confidence_score` (`0.0–100.0`), and `relevance_tier` (`high >= 0.65`, `moderate >= 0.45`, `low >= 0.35`, `below_threshold < 0.35`).
+   - Returns the top-1 hit merged with `status: "success"`, `matched_red_flags`, and `results: [...]`.
 
 ---
 
-### 5.4 Complete Function & Constant Reference
+### 5.4 Complete Function & Constant Reference (`retriever.py`)
 
 | Symbol (`rag_engine/retriever.py`) | Type | Description |
 | :--- | :--- | :--- |
 | `STORE_PATH` | `str` | Absolute path to `rag_engine/vectorstore/guidelines_embeddings.joblib`. |
 | `GUIDELINES_JSON_PATH` | `str` | Absolute path to `rag_engine/data/verified_clinical_guidelines.json`. |
-| `RED_FLAG_KEYWORDS` | `list[str]` | 24 acute obstetric emergency symptom phrases. |
-| `MATERNAL_DOMAIN_KEYWORDS` | `list[str]` | 70+ maternal/pregnancy domain keywords used to distinguish `off_topic` vs. `low_confidence`. |
+| `RED_FLAG_KEYWORDS` | `list[str]` | 48 acute obstetric emergency symptom phrases compiled with word boundaries. |
+| `RED_FLAG_PATTERNS` | `list[str]` | 8 regex patterns for flexible phrasing of bleeding, fetal movement, headache, breathing, and self-harm emergencies. |
+| `MATERNAL_DOMAIN_KEYWORDS` | `list[str]` | 74 maternal/pregnancy domain keywords used to distinguish `off_topic` vs. `low_confidence`. |
 | `SIMPLE_GREETING_PATTERNS` | `list[str]` | Regex patterns for casual greetings (`hi`, `hello`, `namaste`, `good morning`, etc.). |
 | `CAPABILITY_PATTERNS` | `list[str]` | Regex patterns for assistant intro / help inquiries. |
 | `reload_rag_store()` | Function | Clears all in-memory caches (`_store`, `_guidelines_dict`, mtimes) and forces a fresh load from disk. |
 | `get_guidelines_data()` | Function | Loads and caches `verified_clinical_guidelines.json` indexed by `id` plus `_list`; invalidates automatically on `mtime` change. |
-| `list_all_guidelines()` | Function | Public helper returning a copy of all 20 verified guideline dicts (used by the Knowledge Base UI). |
+| `list_all_guidelines()` | Function | Public helper returning a copy of all 17 verified guideline dicts (used by the Knowledge Base UI and tests). |
 | `_build_document_text(item)` | Function | Formats a guideline dict into the dense-embedding text representation. |
-| `rebuild_embeddings_store(model=None)` | Function | Encodes all guidelines with `all-MiniLM-L6-v2` and persists `guidelines_embeddings.joblib`. |
-| `get_rag_resources()` | Function | Lazy-loads embedding model and vector store, checks `mtime`, and auto-rebuilds if JSON IDs differ from store IDs. |
+| `compute_guidelines_content_hash(items)` | Function | Computes a deterministic SHA-256 hash over guideline IDs, document text, priority, status, and citation reference. |
+| `rebuild_embeddings_store(model=None)` | Function | Encodes all guidelines with `all-MiniLM-L6-v2`, attaches `content_hash`, and persists `guidelines_embeddings.joblib`. |
+| `get_rag_resources()` | Function | Lazy-loads embedding model and vector store, checks `mtime`, and auto-rebuilds if `content_hash` or IDs differ. |
+| `is_mild_spotting_only(query)` | Function | Returns `True` when the query describes light/mild spotting without non-negated severe bleeding, pain, or shock cues. |
+| `_is_match_negated(text, match_start)` | Function | Checks local clause (60-char lookbehind trimmed at clause/adversative breaks) for negation cues. |
+| `detect_emergency_symptoms(query)` | Function | Returns `(is_emergency, matched_phrases)` after applying negation filtering and mild-spotting carve-out. |
 | `is_simple_greeting(query)` | Function | Returns `True` if query matches `SIMPLE_GREETING_PATTERNS`. |
 | `is_capability_query(query)` | Function | Returns `True` if query matches `CAPABILITY_PATTERNS`. |
 | `get_simple_greeting_response(query)` | Function | Returns time-aware warm greeting string. |
 | `is_maternal_domain_query(query)` | Function | Returns `True` if any keyword in `MATERNAL_DOMAIN_KEYWORDS` appears in the query. |
 | `_normalize_priority_level(raw, status, is_emg)` | Function | Maps priority metadata + emergency flag onto the canonical 5-tier scale. |
-| `retrieve_clinical_guidance(query, stage=None, top_k=1)` | Function | Main RAG entrypoint executing the full 6-step pipeline and returning a structured result dictionary. |
+| `_similarity_to_relevance_tier(raw_sim)` | Function | Maps raw cosine similarity to `high` (>=0.65), `moderate` (>=0.45), `low` (>=0.35), or `below_threshold`. |
+| `_resolve_fresh_item(best_meta, idx, g_data)` | Function | Re-binds stored vector metadata to the latest JSON record by `id` or list index. |
+| `_format_guideline_hit(fresh_item, raw_sim, is_emg, mild_spotting_only)` | Function | Formats a single guideline hit with clamped similarity, mild-spotting triage, and emergency follow-up separation. |
+| `_build_emergency_escalation_payload(matched_red_flags, raw_sim)` | Function | Builds the `EMERGENCY-TRIAGE` escalation payload when emergency symptoms have no KB match >= 0.35 or store is unavailable. |
+| `retrieve_clinical_guidance(query, stage=None, top_k=3)` | Function | Main RAG entrypoint executing the full 6-step pipeline and returning a structured result dict with `results[]`. |
 
 ---
 
-## 6. Downstream Application & UI Integration
+## 6. Pre-Display Clinical Verification & Regeneration Gate (`verifier.py`)
 
-`rag_engine` is consumed by two UI views in `ui/components.py` and formatted by `ui/clinical_logic.py`:
+`rag_engine/verifier.py` enforces a **mandatory safety and citation verification layer** before any clinical response card is shown to the user.
+
+### 6.1 Canonical Verified Source Registry
+
+- **`VERIFIED_SOURCE_REGISTRY` (24 canonical URLs)**: Maps exact verified URLs from **NHS, RCOG, WHO, ACOG, NICE, and CDC** to their canonical `org`, `title`, `accepted_titles`, `publication_date`, `clinical_scope`, `postpartum_only` flag, and `evidence_label`.
+- **`ANTEPARTUM_BLEEDING_REFERENCES` (3 canonical sources)**: Dedicated NHS (`Vaginal bleeding in pregnancy`) and RCOG (`Bleeding and/or pain in early pregnancy`, `Green-top Guideline No. 63: Antepartum Haemorrhage`) references used whenever an antepartum bleeding citation needs repair.
+
+### 6.2 Validation Checks & Violation Codes
+
+`verify_clinical_response(structured, query="", patient_context=None)` skips non-clinical conversational cards (`greeting`, `introduction`, `off_topic`, `uncertainty`) and audits all clinical cards across **5 rule categories (12 violation codes)**:
+
+| Category | Violation Code(s) | What It Enforces |
+| :--- | :--- | :--- |
+| **1. Citation Integrity & Scope** | `missing_citation`, `unverified_source_url`, `mismatched_source_title`, `postpartum_source_for_antepartum` | Every URL must exist in `VERIFIED_SOURCE_REGISTRY`, its title must match `accepted_titles`, and `postpartum_only` guidelines (e.g., WHO 9789241548502 / RCOG No. 52) cannot be cited for antepartum symptoms. |
+| **2. Evidence Classification** | `unsupported_evidence_classification` | Rejects undefined bare evidence labels matching `^Level [A-D]$` in favor of explicit official guideline designations. |
+| **3. Bleeding Severity Accuracy** | `misleading_severity_generalization` | Rejects blanket claims treating all bright red bleeding identically unless `severity_distinction` distinguishes light spotting from heavy bleeding. |
+| **4. Critical Safety Instructions** | `missing_emergency_actions`, `missing_safe_transport`, `missing_shock_signs`, `missing_fetal_movement_warning`, `missing_expected_assessment`, `missing_targeted_followups` | Emergency responses must include immediate actions and safe transport (*do not drive yourself / call ambulance*). Antepartum bleeding responses must additionally include circulatory shock signs, reduced fetal movement warnings, expected clinical assessments, and non-delaying targeted follow-up questions. |
+| **5. Repetition Hygiene** | *(Warning)* | Detects duplicated text between `summary` and `detail` and deduplicates list entries across sections. |
+
+### 6.3 Regeneration Loop & Safety Fallback
+
+`verify_and_regenerate_response(structured, query="", patient_context=None, max_attempts=2)` runs up to `max_attempts + 1` validation passes:
+1. If `verify_clinical_response()` passes (cleaning any repetition warnings), stamps `verification_status: "verified"` and `regenerated: bool` and returns `(verified_card, report)`.
+2. If violations are found, `_regenerate_response()` repairs citations, replaces bare `Level A–D` labels, injects missing `severity_distinction` / safe transport / shock / fetal movement / expected assessment / follow-up fields, and deduplicates repetitive text, then re-verifies.
+3. If violations still remain after `max_attempts`, returns a safe, clinically verified `fallback_verified` card grounded in the CDC HEAR HER Urgent Maternal Warning Signs protocol so an unverified clinical claim is never displayed.
+
+---
+
+## 7. Downstream Application, UI Integration, Testing & Evaluation
+
+### 7.1 Application & UI Integration
+
+`rag_engine` is consumed across `ui/components.py` and `ui/clinical_logic.py`:
 
 1. **AI Health Assistant Chat (`ui/components.py` → `_process_user_prompt`)**:
-   - First runs `parse_vitals_from_text(prompt)`.
-   - If **no** BP/glucose vitals are detected, reads `st.session_state["pregnancy_stage"]` and calls:
-     ```python
-     rag_res = retrieve_clinical_guidance(
-         prompt,
-         stage=None if stage_ctx == "All / Unspecified" else stage_ctx,
-     )
-     structured, plain = build_guideline_response(rag_res)
-     ```
+   - Extracts `patient_context` via `extract_patient_context(prompt, stage, gestational_weeks, risk_factors)`.
+   - **Emergency-First Priority**: Calls `detect_emergency_symptoms(prompt)` *before* vitals parsing. If `is_emergency` is true, routes immediately to `retrieve_clinical_guidance(prompt, stage=...)` and `build_guideline_response(rag_res, patient_context=patient_ctx, query=prompt)`.
+   - Otherwise, runs `parse_vitals_from_text(prompt)` (Route A) and falls back to `retrieve_clinical_guidance()` (Route B) for clinical questions.
 2. **Clinical Knowledge Base (`ui/components.py` → `render_knowledge_base_view`)**:
-   - Calls `list_all_guidelines()` to populate the browsable 20-topic catalog (grouped across 7 clinical categories and filtered by pregnancy stage).
-   - Whenever the user enters a search query in the Knowledge Base search bar, also invokes `retrieve_clinical_guidance(clean_query, stage=...)` to display a **"Best Verified Clinical Match"** semantic highlight banner linking directly to the full guideline detail view.
-3. **Structured Card Formatting (`ui/clinical_logic.py` → `build_guideline_response`)**:
-   - Translates every RAG status (`simple_greeting`, `introduction`, `off_topic`, `low_confidence`, `fallback`, `success`) into a consistent `(structured, plain_text)` tuple for both rich HTML card rendering and downloadable chat history export.
-4. **Test Coverage (`tests/test_knowledge_base_ui.py`)**:
-   - Validates that all 20 guidelines in `rag_engine/data/verified_clinical_guidelines.json` map cleanly to valid Knowledge Base UI categories and stage filters.
+   - Calls `list_all_guidelines()` to populate the browsable 17-topic catalog and invokes `retrieve_clinical_guidance(clean_query, stage=...)` for semantic search highlights.
+3. **Mandatory Verification Gate (`ui/clinical_logic.py`)**:
+   - Calls `verify_and_regenerate_response()` on **all three** clinical response builders:
+     - `build_vitals_response()` (ML vitals screening cards)
+     - `build_guideline_response()` (RAG guideline cards)
+     - Direct physiological risk calculator response builder (calculator cards)
+
+### 7.2 Automated Test Suites
+
+| Test File | Scope |
+| :--- | :--- |
+| `tests/test_rag_retriever.py` | Verifies `top_k` multi-result ranking, similarity/confidence <= 100% clamping, negation handling, adversative clause emergency triggers, low-KB `emergency_escalation`, patient context integration, and SHA-256 `content_hash` change detection. |
+| `tests/test_clinical_verification.py` | Verifies rejection & regeneration of mislabelled WHO postpartum citations for antepartum bleeding, light spotting vs. heavy bleeding triage, antepartum/postpartum isolation (`KB-006` vs. `KB-016`), and a full audit confirming **every** record in `verified_clinical_guidelines.json` passes `verify_clinical_response()`. |
+| `tests/test_knowledge_base_ui.py` | Verifies that all guidelines in `verified_clinical_guidelines.json` map cleanly to Knowledge Base UI categories and stage filters. |
+
+### 7.3 Quantitative Evaluation Benchmark (`eval/rag_eval.py`)
+
+`eval/rag_eval.py` evaluates `retrieve_clinical_guidance(..., top_k=3)` against a 20-case benchmark (`eval/rag_eval_dataset.json`) and writes `eval/results/rag_evaluation_report.json`:
+
+| Metric Group | Metric | Latest Recorded Value |
+| :--- | :--- | :--- |
+| **Retrieval Accuracy** (14 in-domain cases) | `recall_at_1` / `recall_at_3` / `mrr_at_3` | **1.00** / **1.00** / **1.00** |
+| **Citation Fidelity** | `citation_source_match_rate` | **1.00** |
+| **Emergency Detection** (TP=5, FP=0, TN=15, FN=0) | Precision / Recall / F1 | **1.00** / **1.00** / **1.00** |
+| **Emergency Safety** | False Negative Rate / Negated Symptom FP Rate | **0.00** / **0.00** |
+| **Unsupported Queries** | Off-Topic Rejection Accuracy | **1.00** |
+| **Unsupported Queries** | In-Domain Abstention Accuracy | **0.50** (1 of 2 cases abstained; see Section 9) |
+| **Latency** (warm model) | Mean / p50 / p95 | **10.66 ms** / **4.40 ms** / **11.90 ms** |
 
 ---
 
-## 7. Operational Guide: Updating, Rebuilding & Extending
+## 8. Operational Guide: Updating, Rebuilding & Extending
 
-### Adding a New Verified Clinical Guideline
-1. Append a new JSON object with the next sequential ID (e.g., `KB-021`) and all 19 schema fields to `rag_engine/data/verified_clinical_guidelines.json`.
-2. **Automatic Vector Sync**: Because `json_ids` now differs from `store_ids` in `guidelines_embeddings.joblib`, the next call to `get_rag_resources()` / `retrieve_clinical_guidance()` will **automatically** re-encode all guidelines and overwrite `guidelines_embeddings.joblib`.
-
-### Editing Text in an Existing Guideline
-If you edit `summary`, `recommendation`, or `clinical_triggers` of an **existing** ID (without changing the list of IDs), dynamic metadata re-binding will immediately display the updated text, **but the stored embedding vector will not be regenerated automatically**. To refresh the vector embeddings after text-only edits, run:
+### Adding or Editing a Verified Clinical Guideline
+1. Add or update the entry in `rag_engine/data/verified_clinical_guidelines.json` using the 22 common fields (plus optional `clinical_references`, `expected_assessment`, and `severity_distinction` where clinically relevant).
+2. **Register New Citation URLs**: Ensure `source_url` (and any URLs in `clinical_references`) is registered in `VERIFIED_SOURCE_REGISTRY` inside `rag_engine/verifier.py`, and use an official guideline designation (never bare `Level A–D`) for `evidence_level`.
+3. **Automatic Vector Sync**: Because `get_rag_resources()` validates both `store_ids != json_ids` and the SHA-256 `content_hash`, **both new guidelines and text-only edits to existing guidelines automatically trigger `rebuild_embeddings_store()`** on the next query.
+4. *(Optional)* To pre-build `guidelines_embeddings.joblib` offline before starting the app, run:
 
 ```python
 from rag_engine.retriever import rebuild_embeddings_store, reload_rag_store
@@ -407,11 +495,12 @@ rebuild_embeddings_store()
 reload_rag_store()
 ```
 
+5. Run `tests/test_rag_retriever.py`, `tests/test_clinical_verification.py`, and `eval/rag_eval.py` to confirm zero verification violations and zero retrieval regressions.
+
 ---
 
-## 8. Known Technical Considerations
+## 9. Known Technical Considerations
 
-1. **ID-Only Auto-Sync Check**: `get_rag_resources()` checks `store_ids != json_ids`. Adding/removing/reordering guidelines triggers automatic re-embedding; modifying text inside an existing ID requires calling `rebuild_embeddings_store()`.
-2. **Top-1 Selection (`top_k` parameter)**: `retrieve_clinical_guidance(query, stage=None, top_k=1)` accepts `top_k` in its signature, but currently selects the single highest-scoring guideline via `np.argmax(similarities)`.
-3. **Stage Boost Cap**: Adding `+0.06` to cosine similarity can theoretically push a score slightly above `1.0` (e.g., `confidence_score > 100.0`) on near-exact query matches when a stage filter is active.
-4. **Dormant ChromaDB Artifacts**: `rag_engine/vectorstore/chroma.sqlite3` and `rag_engine/vectorstore/911e7231-2a47-4372-8812-e98e1d18a3e2/` are legacy artifacts from an earlier 12-entry ChromaDB build and are unused at runtime. They are preserved on disk unless explicitly scheduled for cleanup.
+1. **In-Domain Abstention Calibration**: In `eval/results/rag_evaluation_report.json`, `in_domain_abstention_accuracy` is currently `0.50` (`EVAL-19` scored `0.4488` against `KB-004`, above the `0.35` threshold). Raising the non-emergency threshold or adding negative/topic boundary checks can further tighten abstention on unsupported in-domain questions if needed.
+2. **Verifier Registry Coupling**: Any new `source_url` added to `verified_clinical_guidelines.json` must also be added to `VERIFIED_SOURCE_REGISTRY` in `rag_engine/verifier.py`; otherwise, the pre-display verifier will reject and regenerate the citation. (`tests/test_clinical_verification.py` enforces this automatically.)
+3. **Dormant ChromaDB Artifacts**: `rag_engine/vectorstore/chroma.sqlite3` and `rag_engine/vectorstore/911e7231-2a47-4372-8812-e98e1d18a3e2/` are legacy artifacts from an earlier 12-entry ChromaDB build and are unused at runtime. They remain preserved on disk unless explicitly approved for cleanup.

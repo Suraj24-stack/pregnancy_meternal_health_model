@@ -5,6 +5,8 @@
         "subtopic": "Preeclampsia Warning Signs",
         "user_intent": "Symptom Triage",
         "pregnancy_stage": "Second / Third Trimester (>20 weeks)",
+        "priority_level": "emergency",
+        "status_type": "emergency",
         "clinical_triggers": [
             "severe headache",
             "blurry vision",
@@ -12,12 +14,42 @@
             "epigastric pain",
             "swelling in face"
         ],
+        "summary": "Persistent severe headache, visual disturbances, right upper quadrant pain, or blood pressure >= 140/90 mmHg after 20 weeks of gestation are critical warning signs of preeclampsia with severe features.",
+        "possible_causes": [
+            "Abnormal placental blood vessel development causing systemic endothelial dysfunction and vasospasm.",
+            "Elevated maternal blood pressure (>= 140/90 mmHg, or severe >= 160/110 mmHg) affecting cerebral, hepatic, or renal perfusion."
+        ],
         "recommendation": "Immediate emergency obstetric evaluation required. Persistent severe headache, visual disturbances, and right upper quadrant pain are critical signs of preeclampsia with severe features. Blood pressure levels >= 140/90 mmHg represent high maternal risk requiring clinical admission and continuous fetal monitoring.",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Seek immediate emergency obstetric evaluation or proceed to your labor and delivery triage unit.",
+            "Call an ambulance or arrange for someone else to drive you—do not drive yourself if experiencing severe headache, dizziness, or visual changes.",
+            "Tell triage staff immediately that you are pregnant (or recently postpartum) and share any recent blood pressure readings."
+        ],
+        "expected_assessment": [
+            "Repeated blood pressure monitoring and assessment for severe neurological or organ symptoms.",
+            "Urine protein testing and blood panels (liver enzymes, platelets, and kidney function).",
+            "Continuous fetal heart rate monitoring (NST/CTG) and ultrasound assessment as indicated."
+        ],
+        "precautions": [
+            "Do not wait for your next scheduled antenatal appointment or attempt to self-treat with over-the-counter pain relievers alone.",
+            "Avoid strenuous activity and lie on your left side while awaiting transport or medical evaluation."
+        ],
+        "warning_signs": [
+            "Persistent severe headache unrelieved by rest or standard analgesia.",
+            "Blurry vision, flashing lights, or blind spots.",
+            "Right upper quadrant or epigastric abdominal pain.",
+            "Sudden facial or hand swelling, shortness of breath, or blood pressure >= 160/110 mmHg."
+        ],
+        "when_to_seek_care": [
+            "Immediately — go to the nearest emergency department or maternity triage unit if any severe preeclampsia symptoms occur."
+        ],
+        "evidence_level": "ACOG Practice Bulletin No. 222",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia (2020)",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia",
-        "verified": true
+        "verified": true,
+        "publication_date": "June 2020",
+        "follow_up_questions": []
     },
     {
         "id": "KB-002",
@@ -25,18 +57,45 @@
         "subtopic": "Folic Acid & Neural Tube Defect Prevention",
         "user_intent": "Nutritional Guidance",
         "pregnancy_stage": "Preconception / First Trimester",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "folic acid dose",
             "prenatal vitamins",
             "prevent birth defects",
             "folate daily intake"
         ],
+        "summary": "Daily supplementation with 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid before conception and through the first 12 weeks of pregnancy significantly reduces neural tube defects.",
+        "possible_causes": [
+            "Neural tube closure occurs very early in gestation (days 21–28 after conception), often before pregnancy is recognized.",
+            "Dietary folate alone may be insufficient to maintain protective red blood cell folate levels during rapid embryonic cell division."
+        ],
         "recommendation": "Consume a daily supplement containing 400 to 800 mcg (0.4 to 0.8 mg) of synthetic folic acid starting at least one month prior to conception and continuing through the first 12 weeks of pregnancy to significantly reduce the risk of neural tube defects.",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Take 400–800 mcg of folic acid daily (typically included in standard prenatal vitamins) starting at least 1 month before conception.",
+            "Continue daily supplementation through at least the first 12 weeks of pregnancy.",
+            "Include folate-rich foods (leafy greens, fortified grains, legumes) alongside your supplement."
+        ],
+        "precautions": [
+            "Do not exceed 1,000 mcg/day without physician supervision unless you have a prior history of a neural tube defect or specific medical indication.",
+            "Confirm your supplement schedule with your provider if you take anti-seizure medications or have diabetes."
+        ],
+        "warning_signs": [
+            "Prior pregnancy affected by a neural tube defect (requires higher physician-prescribed dosing, typically 4,000 mcg/day)."
+        ],
+        "when_to_seek_care": [
+            "Consult your obstetrician or midwife during preconception or your first prenatal visit to confirm individualized dosing."
+        ],
+        "evidence_level": "ACOG Clinical Consensus No. 1",
         "source_org": "ACOG / USPSTF",
         "guideline_reference": "Clinical Consensus No. 1: Folic Acid Supplementation (Reaffirmed 2023)",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/01/folic-acid-supplementation-during-pregnancy",
-        "verified": true
+        "verified": true,
+        "publication_date": "January 2023",
+        "follow_up_questions": [
+            "Are you currently planning a pregnancy or already in your first trimester (first 12 weeks)?",
+            "Have you or a previous pregnancy ever been affected by a neural tube defect, or do you take anti-seizure medications?"
+        ]
     },
     {
         "id": "KB-003",
@@ -44,18 +103,45 @@
         "subtopic": "Gestational Diabetes (GDM) Screening",
         "user_intent": "Diagnostic Inquiry",
         "pregnancy_stage": "Second Trimester (24–28 weeks)",
+        "priority_level": "low",
+        "status_type": "routine",
         "clinical_triggers": [
             "gestational diabetes test",
             "glucose screening",
             "sugar test weeks",
             "OGTT protocol"
         ],
+        "summary": "Universal gestational diabetes mellitus (GDM) screening is recommended at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour OGTT if elevated.",
+        "possible_causes": [
+            "Placental hormones (such as human placental lactogen) increase maternal insulin resistance during the second and third trimesters.",
+            "Insufficient compensatory pancreatic insulin secretion leads to elevated maternal blood glucose."
+        ],
         "recommendation": "Universal screening for gestational diabetes mellitus (GDM) is standard at 24 to 28 weeks of gestation using a 50-g 1-hour glucose challenge test, followed by a 100-g 3-hour oral glucose tolerance test if blood glucose exceeds the clinical threshold (>= 130-140 mg/dL).",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Complete the standard 50-g 1-hour glucose challenge test between 24 and 28 weeks of gestation.",
+            "If the 1-hour screen is >= 130–140 mg/dL, complete the confirmatory fasting 100-g 3-hour oral glucose tolerance test (OGTT).",
+            "Ask your provider about earlier screening if you have risk factors (BMI >= 30, prior GDM, or family history of diabetes)."
+        ],
+        "precautions": [
+            "Do not restrict carbohydrates artificially right before a diagnostic OGTT, as this can skew test accuracy.",
+            "Follow your clinic's exact fasting instructions before the 3-hour confirmatory test."
+        ],
+        "warning_signs": [
+            "Markedly elevated random blood glucose (>= 11.1 mmol/L), excessive thirst, frequent urination, or severe fatigue."
+        ],
+        "when_to_seek_care": [
+            "Contact your maternity care team promptly if home glucose readings exceed target thresholds or if you miss your 24–28 week screening window."
+        ],
+        "evidence_level": "ACOG Practice Bulletin No. 190",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 190: Gestational Diabetes Mellitus (Reaffirmed 2023)",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/02/gestational-diabetes-mellitus",
-        "verified": true
+        "verified": true,
+        "publication_date": "February 2018 (Reaffirmed 2023)",
+        "follow_up_questions": [
+            "How many weeks pregnant are you, and was your blood sugar measured fasting or 1–2 hours after a meal?",
+            "Have you been diagnosed with gestational diabetes or pre-existing diabetes?"
+        ]
     },
     {
         "id": "KB-004",
@@ -63,18 +149,45 @@
         "subtopic": "Maternal Anemia & Iron Intake",
         "user_intent": "Nutritional Guidance",
         "pregnancy_stage": "All Trimesters / Antenatal",
+        "priority_level": "low",
+        "status_type": "routine",
         "clinical_triggers": [
             "iron supplement",
             "anemia in pregnancy",
             "low hemoglobin",
             "elemental iron dose"
         ],
+        "summary": "WHO recommends daily oral iron (30–60 mg elemental iron) combined with 400 mcg folic acid throughout pregnancy to prevent maternal anemia, low birth weight, and preterm birth.",
+        "possible_causes": [
+            "Physiological expansion of maternal plasma volume during pregnancy increases iron demand for hemoglobin synthesis.",
+            "Increased fetal and placental iron requirements, especially in the second and third trimesters."
+        ],
         "recommendation": "Daily oral iron supplementation containing 30 to 60 mg of elemental iron combined with 400 mcg of folic acid is recommended throughout pregnancy to prevent maternal anemia, puerperal sepsis, low birth weight, and preterm birth.",
-        "evidence_level": "Strong Recommendation",
+        "recommended_actions": [
+            "Take 30–60 mg of elemental iron with 400 mcg of folic acid daily as advised by your antenatal provider.",
+            "Pair iron-rich foods or supplements with vitamin C (e.g., citrus) to enhance absorption.",
+            "Complete routine hemoglobin/hematocrit blood checks during antenatal visits."
+        ],
+        "precautions": [
+            "Avoid taking iron supplements at the exact same time as calcium supplements, milk, tea, or coffee, which reduce iron absorption.",
+            "Expect dark-colored stools as a harmless side effect, and stay hydrated to prevent constipation."
+        ],
+        "warning_signs": [
+            "Severe dizziness, shortness of breath at rest, fainting, chest palpitations, or marked pallor."
+        ],
+        "when_to_seek_care": [
+            "Consult your obstetrician or midwife if you experience severe fatigue, dizziness, or intolerance to oral iron supplements."
+        ],
+        "evidence_level": "WHO Clinical Guideline",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Daily iron and folic acid supplementation in pregnant women",
         "source_url": "https://www.who.int/publications/i/item/9789241501996",
-        "verified": true
+        "verified": true,
+        "publication_date": "2012 (WHO Guideline)",
+        "follow_up_questions": [
+            "How many weeks pregnant are you, and have you had a recent hemoglobin (iron) blood test?",
+            "Are you experiencing tiredness, dizziness, or shortness of breath?"
+        ]
     },
     {
         "id": "KB-005",
@@ -82,37 +195,130 @@
         "subtopic": "Fetal Movement & Kick Counts",
         "user_intent": "Fetal Health Assessment",
         "pregnancy_stage": "Third Trimester (>= 28 weeks)",
+        "priority_level": "emergency",
+        "status_type": "emergency",
         "clinical_triggers": [
             "baby not moving",
             "decreased fetal movement",
             "kick counts",
             "fetal activity slow"
         ],
+        "summary": "In the third trimester, expecting at least 10 distinct fetal movements within 2 hours is standard; significantly decreased or absent fetal movement requires immediate clinical assessment.",
+        "possible_causes": [
+            "Temporary fetal sleep cycles (typically 20–40 minutes) can cause brief quiet periods.",
+            "Pathological causes of reduced movement include uteroplacental insufficiency, oligohydramnios, or fetal distress."
+        ],
         "recommendation": "Decreased fetal movement warrants immediate clinical assessment. While resting on your side, track kicks—expect at least 10 distinct movements within a 2-hour window. If movement is significantly reduced or absent, contact your labor and delivery unit immediately for a non-stress test (NST).",
-        "evidence_level": "Level B",
+        "recommended_actions": [
+            "Contact your labor and delivery unit or maternity triage immediately if you notice fewer than 10 movements in 2 hours or a sudden drop from your baby's usual pattern.",
+            "Have someone drive you or arrange safe transport to the maternity unit for prompt evaluation.",
+            "While awaiting advice, rest quietly on your left side and note when you last felt your baby's normal movement pattern."
+        ],
+        "expected_assessment": [
+            "Fetal heart rate monitoring (Non-Stress Test / CTG trace) to check your baby's wellbeing.",
+            "Maternal blood pressure and symptom check, plus an ultrasound scan if clinically indicated."
+        ],
+        "precautions": [
+            "Do not wait until the next morning or rely on home Doppler devices to reassure yourself if fetal movements have decreased."
+        ],
+        "warning_signs": [
+            "Fewer than 10 distinct fetal movements in 2 hours.",
+            "Complete absence of fetal movement or a sudden, sharp decrease compared to normal daily patterns."
+        ],
+        "when_to_seek_care": [
+            "Immediately — call or go to your labor and delivery triage unit the same day if fetal movement is reduced or absent."
+        ],
+        "evidence_level": "ACOG Practice Advisory",
         "source_org": "ACOG",
         "guideline_reference": "Practice Advisory: Management of Decreased Fetal Movement",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/decreased-fetal-movement",
-        "verified": true
+        "verified": true,
+        "publication_date": "ACOG Clinical Guidance (2021)",
+        "follow_up_questions": []
     },
     {
         "id": "KB-006",
         "topic": "Maternal Complications",
-        "subtopic": "Obstetric Vaginal Bleeding",
+        "subtopic": "Vaginal Bleeding in Pregnancy",
         "user_intent": "Emergency Triage",
         "pregnancy_stage": "All Trimesters",
+        "priority_level": "emergency",
+        "status_type": "emergency",
         "clinical_triggers": [
             "vaginal bleeding",
             "spotting bright red",
+            "light spotting pregnancy",
+            "heavy bleeding pregnancy",
             "blood with cramps",
-            "placenta abruption signs"
+            "placenta abruption signs",
+            "placenta previa"
         ],
-        "recommendation": "Any bright red vaginal bleeding during pregnancy is a critical red flag requiring urgent clinical evaluation. Early bleeding may indicate ectopic pregnancy or threatened miscarriage; late bleeding may indicate placental abruption or placenta previa. Avoid tampons and sexual activity; seek immediate emergency care.",
-        "evidence_level": "Level A",
-        "source_org": "ACOG / WHO",
-        "guideline_reference": "WHO Maternal Health: Antepartum and Postpartum Hemorrhage Protocols",
-        "source_url": "https://www.who.int/publications/i/item/9789241548502",
-        "verified": true
+        "summary": "Vaginal bleeding in pregnancy should always be assessed by a healthcare professional, but urgency depends on bleeding volume, accompanying symptoms, and pregnancy stage: light spotting requires prompt same-day clinical advice, while heavy bleeding, severe pain, circulatory shock, or late-pregnancy bleeding requires immediate emergency care.",
+        "severity_distinction": "Light spotting or minor bleeding without severe pain, clots, or dizziness needs prompt same-day advice from a midwife, GP, Early Pregnancy Assessment Unit, or maternity triage—colour alone does not establish severity. Heavy bleeding (soaking a pad or passing clots), severe abdominal or shoulder-tip pain, dizziness/shock, or bleeding after 24 weeks is a medical emergency.",
+        "possible_causes": [
+            "First trimester (weeks 1–12): harmless cervical changes (e.g., after sex), implantation or hormonal spotting, subchorionic haematoma, threatened or active miscarriage, or ectopic pregnancy (a medical emergency).",
+            "Second and third trimesters (>= 13 weeks, especially >= 24 weeks): placenta praevia (low-lying placenta), placental abruption (premature placental separation), vasa praevia, preterm labour, or local cervical causes."
+        ],
+        "recommendation": "Follow severity-based triage immediately: call emergency services or an ambulance for heavy bleeding, severe pain, or shock signs, and contact your midwife, Early Pregnancy Assessment Unit, or maternity triage the same day for light spotting.",
+        "recommended_actions": [
+            "For heavy bleeding (soaking a pad or passing clots), severe pain, dizziness/fainting, or bleeding in the second/third trimester: call emergency services (999 / 911 / 112) or go immediately to the nearest emergency department or maternity triage unit.",
+            "Safe transportation: call an ambulance or ask someone else to drive you—do NOT drive yourself if you are bleeding heavily, dizzy, lightheaded, faint, or in severe pain.",
+            "For light spotting without pain, clots, or dizziness: contact your midwife, GP, Early Pregnancy Assessment Unit, or maternity triage the same day for clinical advice.",
+            "Wear a clean sanitary pad to track the amount, colour, and presence of clots or tissue, and note when bleeding began.",
+            "If your blood group is Rh-negative (or unknown), inform your care team promptly as Anti-D (Rh immune globulin) assessment may be required."
+        ],
+        "precautions": [
+            "Do NOT insert tampons, douche, take tub baths, or have sexual intercourse until a clinician has assessed you.",
+            "Do not delay emergency care even if heavy bleeding temporarily slows down, and do not wait for a routine antenatal appointment."
+        ],
+        "warning_signs": [
+            "Heavy bleeding (soaking through one or more pads per hour) or passing blood clots or tissue.",
+            "Signs of circulatory shock: dizziness, fainting, feeling cold or clammy, pale skin, rapid heartbeat, shortness of breath, or confusion.",
+            "Severe or worsening abdominal, pelvic, or one-sided pain, uterine tenderness, or shoulder-tip pain.",
+            "Reduced, changed, or absent baby movements (especially from 24–28 weeks onward), or fever/chills."
+        ],
+        "expected_assessment": [
+            "Immediate check of vital signs (blood pressure, pulse, and signs of blood loss or shock).",
+            "Blood tests (including blood group/Rh status and haemoglobin) and urine check.",
+            "Ultrasound scan to check pregnancy viability and placental location (a digital vaginal examination is avoided until placenta praevia is ruled out).",
+            "Fetal heartbeat / CTG monitoring if you are in the second or third trimester."
+        ],
+        "when_to_seek_care": [
+            "Call emergency services / ambulance immediately for heavy bleeding, clots, severe or shoulder-tip pain, shock symptoms, or reduced baby movements.",
+            "Contact your midwife, Early Pregnancy Assessment Unit, or maternity triage the same day for any light bleeding or spotting."
+        ],
+        "evidence_level": "NHS Official Clinical Guidance",
+        "source_org": "NHS / RCOG",
+        "guideline_reference": "Vaginal bleeding in pregnancy",
+        "source_url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vaginal-bleeding/",
+        "clinical_references": [
+            {
+                "org": "NHS",
+                "title": "Vaginal bleeding in pregnancy",
+                "publication_date": "Last reviewed: 17 February 2026",
+                "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vaginal-bleeding/"
+            },
+            {
+                "org": "RCOG",
+                "title": "Bleeding and/or pain in early pregnancy",
+                "publication_date": "Minor update: July 2025",
+                "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/bleeding-and-or-pain-in-early-pregnancy/"
+            },
+            {
+                "org": "RCOG",
+                "title": "RCOG Green-top Guideline No. 63: Antepartum Haemorrhage",
+                "publication_date": "Published November 2011",
+                "url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/antepartum-haemorrhage-green-top-guideline-no-63/"
+            }
+        ],
+        "verified": true,
+        "publication_date": "Last reviewed: 17 February 2026",
+        "follow_up_questions": [
+            "How many weeks pregnant are you right now?",
+            "Is the bleeding light spotting or heavy (soaking a pad or passing clots)?",
+            "Are you experiencing abdominal, one-sided pelvic, or shoulder-tip pain, or dizziness?",
+            "If you are past 24 weeks, have you noticed any decrease or change in your baby's movements?"
+        ]
     },
     {
         "id": "KB-007",
@@ -120,18 +326,45 @@
         "subtopic": "True Labor vs. Braxton Hicks",
         "user_intent": "Labor Assessment",
         "pregnancy_stage": "Third Trimester / Full Term (37–41 weeks)",
+        "priority_level": "moderate",
+        "status_type": "routine",
         "clinical_triggers": [
             "contractions timing",
             "am I in labor",
             "Braxton Hicks vs real labor",
             "5-1-1 rule"
         ],
+        "summary": "True labor contractions occur at regular, progressively shorter intervals and cause cervical change, whereas Braxton Hicks contractions are irregular and subside with rest or hydration.",
+        "possible_causes": [
+            "True labor: coordinated uterine contractions driven by oxytocin and prostaglandins causing progressive cervical dilation.",
+            "Braxton Hicks: irregular, non-progressive uterine tightening often triggered by dehydration, fatigue, or fetal movement."
+        ],
         "recommendation": "True labor contractions occur at regular intervals, progressively become closer together, last 30 to 70 seconds, and intensify with walking. Follow the 5-1-1 rule (contractions every 5 minutes, lasting 1 minute, for at least 1 hour). Braxton Hicks contractions remain irregular, do not intensify, and subside with rest or hydration.",
-        "evidence_level": "Level B",
+        "recommended_actions": [
+            "Time contractions from the start of one contraction to the start of the next, noting duration and intensity.",
+            "Use the 5-1-1 guide (every 5 minutes, lasting 1 minute, for 1 hour) at full term before calling your labor unit unless instructed otherwise.",
+            "For irregular tightening, hydrate with water and rest on your side to see if contractions subside."
+        ],
+        "precautions": [
+            "Do not wait for 5-1-1 if you are under 37 weeks gestation (preterm labor risk), if your water breaks, or if you have vaginal bleeding."
+        ],
+        "warning_signs": [
+            "Regular contractions before 37 weeks of pregnancy.",
+            "Sudden gush or steady leak of amniotic fluid, bright red bleeding, or decreased fetal movement."
+        ],
+        "when_to_seek_care": [
+            "Call your obstetrician or labor unit when contractions meet the 5-1-1 pattern, or immediately if preterm (<37 weeks) or accompanied by fluid leakage/bleeding."
+        ],
+        "evidence_level": "ACOG Committee Opinion No. 766",
         "source_org": "ACOG",
         "guideline_reference": "Committee Opinion No. 766: Approaches to Limit Intervention During Labor (2019)",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2019/02/approaches-to-limit-intervention-during-labor-and-birth",
-        "verified": true
+        "verified": true,
+        "publication_date": "February 2019",
+        "follow_up_questions": [
+            "How many weeks pregnant are you, and how often are your contractions occurring?",
+            "Has your water broken, or have you noticed any bleeding or decreased baby movements?"
+        ]
     },
     {
         "id": "KB-008",
@@ -139,18 +372,44 @@
         "subtopic": "Postpartum Depression (PPD) & Mental Health",
         "user_intent": "Mental Health Support",
         "pregnancy_stage": "Postpartum (0–12 months)",
+        "priority_level": "high",
+        "status_type": "routine",
         "clinical_triggers": [
             "postpartum depression",
             "feeling sad after birth",
             "disconnected from baby",
             "baby blues duration"
         ],
+        "summary": "Persistent sadness, severe anxiety, or detachment lasting beyond 2 weeks postpartum indicates postpartum depression (PPD) rather than transient baby blues and warrants prompt EPDS screening and clinical care.",
+        "possible_causes": [
+            "Rapid postpartum drop in estrogen and progesterone combined with sleep deprivation, physical recovery, and caregiving stress."
+        ],
         "recommendation": "Symptoms of sadness, severe anxiety, exhaustion, or detachment lasting beyond two weeks postpartum are indicative of postpartum depression rather than transient baby blues. Professional screening using the Edinburgh Postnatal Depression Scale (EPDS) and evidence-based clinical support (counseling or medication) should be initiated promptly.",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Schedule an evaluation with your OB/GYN, midwife, or primary care clinician for formal EPDS screening.",
+            "Discuss evidence-based options including psychotherapy (CBT/IPT) and lactation-compatible medications if indicated.",
+            "Lean on trusted family or support networks for rest and infant care."
+        ],
+        "precautions": [
+            "Do not ignore mood symptoms lasting more than 14 days or assume they will resolve without support."
+        ],
+        "warning_signs": [
+            "Thoughts of harming yourself or your baby.",
+            "Hallucinations, severe confusion, paranoia, or inability to sleep/care for basic needs."
+        ],
+        "when_to_seek_care": [
+            "Immediately — contact emergency services or a crisis helpline if thoughts of self-harm or harming the baby occur; otherwise contact your clinician promptly if symptoms last > 2 weeks."
+        ],
+        "evidence_level": "ACOG Clinical Consensus No. 4",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Consensus No. 4: Screening for Perinatal Depression (2023)",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/clinical-consensus/articles/2023/06/screening-for-perinatal-depression",
-        "verified": true
+        "verified": true,
+        "publication_date": "June 2023",
+        "follow_up_questions": [
+            "How long have you been feeling this way, and are these feelings affecting your sleep, appetite, or daily care?",
+            "Do you have a trusted partner, family member, or healthcare provider you can reach out to today?"
+        ]
     },
     {
         "id": "KB-009",
@@ -158,18 +417,43 @@
         "subtopic": "Exclusive Breastfeeding Duration",
         "user_intent": "Infant Feeding Guidance",
         "pregnancy_stage": "Postpartum / Newborn (0–6 months)",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "how long to breastfeed",
             "exclusive breastfeeding months",
             "when to start solid food",
             "infant nutrition guidelines"
         ],
+        "summary": "WHO recommends exclusive breastfeeding for the first 6 months (180 days), followed by safe complementary solid foods at 6 months alongside continued breastfeeding up to 2 years or beyond.",
+        "possible_causes": [
+            "Breast milk provides complete hydration, macro/micronutrients, and maternal antibodies tailored to the first 6 months of infant immunity and gut development."
+        ],
         "recommendation": "Exclusive breastfeeding is recommended for the first 6 months of life (180 days) to provide optimal nutrition, antibodies, and gastrointestinal protection. Complementary solid foods should be introduced at 6 months of age alongside continued breastfeeding up to 2 years or beyond.",
-        "evidence_level": "Strong Recommendation",
+        "recommended_actions": [
+            "Feed on demand (typically 8–12 times per 24 hours in newborns) with breast milk only for the first 6 months.",
+            "Introduce iron-rich, age-appropriate complementary solid foods at 6 months while continuing breastfeeding.",
+            "Seek lactation support early if experiencing latch pain or supply concerns."
+        ],
+        "precautions": [
+            "Do not give water, juice, or solid foods before 6 months unless specifically directed by your pediatrician."
+        ],
+        "warning_signs": [
+            "Fewer than 6 wet diapers per day after day 4–5 of life, poor infant weight gain, or maternal breast fever/redness (mastitis)."
+        ],
+        "when_to_seek_care": [
+            "Contact your pediatrician or lactation consultant if your infant shows poor feeding, dehydration signs, or inadequate weight gain."
+        ],
+        "evidence_level": "WHO Clinical Guideline",
         "source_org": "WHO",
         "guideline_reference": "WHO Guideline: Infant and Young Child Feeding Practices",
         "source_url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
-        "verified": true
+        "verified": true,
+        "publication_date": "December 2023",
+        "follow_up_questions": [
+            "How old is your baby, and are you experiencing any pain, latching difficulty, or low milk supply concerns?",
+            "Is your baby having regular wet and dirty diapers each day?"
+        ]
     },
     {
         "id": "KB-010",
@@ -177,18 +461,44 @@
         "subtopic": "Dietary Restrictions & Caffeine Limits",
         "user_intent": "Nutritional Safety",
         "pregnancy_stage": "All Trimesters",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "can I drink coffee pregnant",
             "caffeine limit mg",
             "can I eat sushi",
             "foods to avoid pregnancy"
         ],
+        "summary": "Keep daily caffeine under 200 mg/day and avoid unpasteurized dairy, raw/undercooked fish or meats, and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infection.",
+        "possible_causes": [
+            "Pregnancy alters maternal immune function, increasing susceptibility to foodborne pathogens (e.g., Listeria monocytogenes) that can cross the placenta.",
+            "Caffeine crosses the placenta, and fetal clearance is slower than adult metabolism."
+        ],
         "recommendation": "Limit daily caffeine consumption to under 200 mg per day (approximately one 12-ounce cup of brewed coffee). Completely avoid unpasteurized soft cheeses, unpasteurized milk, undercooked meats, raw fish, and unheated deli meats to prevent Listeria, Salmonella, and Toxoplasma infections.",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Keep total daily caffeine (coffee, tea, soda, chocolate) under 200 mg/day.",
+            "Choose pasteurized dairy, thoroughly cooked meats/poultry, and low-mercury cooked seafood.",
+            "Wash raw fruits and vegetables thoroughly before eating."
+        ],
+        "precautions": [
+            "Avoid raw sushi/shellfish, unpasteurized soft cheeses, unheated deli meats, and high-mercury fish (shark, swordfish, king mackerel)."
+        ],
+        "warning_signs": [
+            "Fever, chills, severe diarrhea, persistent vomiting, or flu-like muscle aches after eating high-risk foods."
+        ],
+        "when_to_seek_care": [
+            "Contact your obstetrician if you develop fever, gastrointestinal illness, or flu-like symptoms after potential foodborne exposure."
+        ],
+        "evidence_level": "ACOG Patient Education",
         "source_org": "ACOG",
         "guideline_reference": "Clinical Guidelines: Nutrition During Pregnancy (Reaffirmed 2023)",
         "source_url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
-        "verified": true
+        "verified": true,
+        "publication_date": "Reaffirmed 2023",
+        "follow_up_questions": [
+            "What trimester are you in, and are you having trouble keeping food or fluids down?",
+            "Do you follow any specific dietary pattern (e.g., vegetarian, dairy-free) or have food allergies?"
+        ]
     },
     {
         "id": "KB-011",
@@ -196,6 +506,8 @@
         "subtopic": "Early Pregnancy & First Weeks (Weeks 1 to 4)",
         "user_intent": "General Inquiry",
         "pregnancy_stage": "First Trimester (Weeks 1–4)",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "first week of pregnancy",
             "early pregnancy signs",
@@ -205,12 +517,35 @@
             "conception timeline",
             "what to expect early"
         ],
+        "summary": "Obstetric dating begins from the first day of your last menstrual period (LMP); ovulation occurs around week 2 and implantation by weeks 3–4, making early folic acid and prenatal scheduling key.",
+        "possible_causes": [
+            "Standard 40-week obstetric gestational age counts from LMP day 1, ~2 weeks before ovulation and fertilization."
+        ],
         "recommendation": "In obstetric practice, pregnancy dating begins from the first day of your last menstrual period (LMP), meaning weeks 1-2 represent conception preparation and ovulation. By week 3-4, fertilization and implantation occur. Key early steps include taking 400-800 mcg of daily folic acid, confirming pregnancy with a urine hCG test, scheduling your first prenatal visit (usually around 8 weeks), and avoiding alcohol, smoking, and unpasteurized foods.",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Take 400–800 mcg of folic acid daily.",
+            "Confirm pregnancy with a urine hCG test after a missed period and schedule your first prenatal visit (~8 weeks).",
+            "Review any prescription or over-the-counter medications with your clinician."
+        ],
+        "precautions": [
+            "Avoid alcohol, tobacco/nicotine, recreational drugs, and unpasteurized or undercooked foods."
+        ],
+        "warning_signs": [
+            "One-sided severe pelvic pain, heavy vaginal bleeding, dizziness, or shoulder pain in early pregnancy (possible ectopic pregnancy)."
+        ],
+        "when_to_seek_care": [
+            "Seek immediate medical evaluation if you experience sharp one-sided abdominal pain, heavy bleeding, or fainting."
+        ],
+        "evidence_level": "ACOG Patient Education",
         "source_org": "ACOG",
         "guideline_reference": "ACOG Patient Education: Having a Baby - Weeks 1 to 4",
         "source_url": "https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy",
-        "verified": true
+        "verified": true,
+        "publication_date": "ACOG Patient Education",
+        "follow_up_questions": [
+            "What week of pregnancy are you in, and have you had your first antenatal booking visit yet?",
+            "Are you taking a daily prenatal vitamin with at least 400 mcg of folic acid?"
+        ]
     },
     {
         "id": "KB-012",
@@ -218,17 +553,280 @@
         "subtopic": "Morning Sickness & Nausea",
         "user_intent": "Symptom Guidance",
         "pregnancy_stage": "First Trimester (Weeks 4–12)",
+        "priority_level": "normal",
+        "status_type": "routine",
         "clinical_triggers": [
             "morning sickness",
             "nausea in pregnancy",
             "vomiting early pregnancy",
             "first trimester sickness"
         ],
+        "summary": "Mild to moderate first-trimester nausea and vomiting is common and managed with small frequent meals, hydration, and Vitamin B6 (with or without doxylamine); inability to keep fluids down requires evaluation.",
+        "possible_causes": [
+            "Rising human chorionic gonadotropin (hCG) and estrogen levels in early pregnancy, along with heightened olfactory sensitivity and slower gastric emptying."
+        ],
         "recommendation": "Mild to moderate nausea and vomiting ('morning sickness') is common in the first trimester. Recommended initial management includes eating small, frequent meals rich in protein and complex carbohydrates, staying hydrated, taking Vitamin B6 (pyridoxine) with doxylamine if advised by your provider, and avoiding triggers. Seek medical evaluation if unable to keep fluids down for 24 hours (hyperemesis gravidarum).",
-        "evidence_level": "Level A",
+        "recommended_actions": [
+            "Eat small, bland, frequent meals (e.g., crackers before getting out of bed) and sip fluids steadily.",
+            "Ask your obstetrician or midwife about Vitamin B6 (pyridoxine) alone or combined with doxylamine.",
+            "Avoid strong odors, greasy foods, and lying flat immediately after eating."
+        ],
+        "precautions": [
+            "Do not start prescription or herbal anti-nausea remedies without checking pregnancy safety with your provider."
+        ],
+        "warning_signs": [
+            "Inability to keep liquids down for 24 hours.",
+            "Dark urine or very infrequent urination, dizziness on standing, or weight loss > 5% of pre-pregnancy weight."
+        ],
+        "when_to_seek_care": [
+            "Contact your obstetrician promptly if you cannot keep fluids down for 24 hours or show signs of dehydration (hyperemesis gravidarum)."
+        ],
+        "evidence_level": "ACOG Practice Bulletin No. 189",
         "source_org": "ACOG",
         "guideline_reference": "Practice Bulletin No. 189: Nausea and Vomiting of Pregnancy",
         "source_url": "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2018/01/nausea-and-vomiting-of-pregnancy",
+        "verified": true,
+        "publication_date": "January 2018",
+        "follow_up_questions": [
+            "Are you able to keep liquids down for at least 12–24 hours without vomiting?",
+            "How many times a day are you vomiting, and have you noticed dark urine or dizziness when standing?"
+        ]
+    },
+    {
+        "id": "KB-013",
+        "topic": "Maternal Complications",
+        "subtopic": "Blood Pressure & Pre-eclampsia Care (NICE NG133)",
+        "user_intent": "Risk & Symptom Management",
+        "pregnancy_stage": "Second / Third Trimester & Postnatal",
+        "priority_level": "high",
+        "status_type": "routine",
+        "clinical_triggers": [
+            "nice ng133",
+            "gestational hypertension",
+            "high blood pressure pregnancy",
+            "aspirin preeclampsia",
+            "proteinuria",
+            "blood pressure 140/90"
+        ],
+        "summary": "High blood pressure during pregnancy (140/90 mmHg or higher) needs prompt medical assessment to check for pre-eclampsia (a pregnancy condition affecting blood pressure and organs) and keep both you and your baby safe.",
+        "possible_causes": [
+            "Pregnancy-related changes in how the placenta (afterbirth) develops blood vessels, which can raise blood pressure.",
+            "Pre-existing (chronic) high blood pressure or kidney/vascular risk factors present before pregnancy."
+        ],
+        "recommendation": "NICE NG133 recommends prompt assessment for blood pressure >= 140/90 mmHg, urine protein testing, and individualized blood pressure targets (aiming for 135/85 mmHg or lower if on treatment). Low-dose aspirin (75–150 mg daily) from 12 weeks may be advised by your doctor if you have risk factors for pre-eclampsia.",
+        "recommended_actions": [
+            "Contact your midwife, GP, or maternity assessment unit the same day if your blood pressure is 140/90 mmHg or higher.",
+            "Ask your clinician whether low-dose aspirin is recommended for your pregnancy if you have risk factors.",
+            "Bring a written log of any home blood pressure readings (with dates and times) to your appointment."
+        ],
+        "precautions": [
+            "Never start, stop, or change blood pressure medication or aspirin without speaking to your doctor or midwife first.",
+            "Rest comfortably and avoid strenuous exertion while waiting to be assessed."
+        ],
+        "warning_signs": [
+            "Severe headache that does not go away with simple pain relief.",
+            "Vision changes such as blurring, flashing lights, or spots.",
+            "Severe pain just below the ribs (upper belly pain), sudden vomiting, or sudden swelling of the face, hands, or feet."
+        ],
+        "when_to_seek_care": [
+            "Seek emergency care immediately if your blood pressure reaches 160/110 mmHg or higher, or if you have any severe warning signs above.",
+            "Contact your maternity unit the same day for readings of 140/90–159/109 mmHg."
+        ],
+        "follow_up_questions": [
+            "How many weeks pregnant are you, and what were your exact blood pressure numbers?",
+            "Have you ever had high blood pressure or pre-eclampsia in a past pregnancy?",
+            "Are you experiencing any headache, vision changes, or upper belly pain?"
+        ],
+        "evidence_level": "NICE Guideline NG133",
+        "source_org": "NICE",
+        "guideline_reference": "NICE Guideline NG133: Hypertension in pregnancy: diagnosis and management",
+        "publication_date": "Published June 25, 2019; Updated April 17, 2023",
+        "source_url": "https://www.nice.org.uk/guidance/ng133",
+        "verified": true
+    },
+    {
+        "id": "KB-014",
+        "topic": "Antenatal Care",
+        "subtopic": "Routine Antenatal Check-ups & Screening (NICE NG201)",
+        "user_intent": "Routine Education",
+        "pregnancy_stage": "All Trimesters",
+        "priority_level": "normal",
+        "status_type": "routine",
+        "clinical_triggers": [
+            "antenatal care",
+            "prenatal appointments",
+            "nice ng201",
+            "booking appointment",
+            "routine checkup",
+            "pregnancy screening"
+        ],
+        "summary": "Regular antenatal (pregnancy) check-ups help your care team monitor your blood pressure, urine, baby's growth, and emotional wellbeing while answering your questions at every stage.",
+        "possible_causes": [
+            "Routine monitoring catches common pregnancy changes early (such as anemia, high blood pressure, or blood sugar changes) before they cause complications."
+        ],
+        "recommendation": "NICE NG201 recommends starting antenatal care early (ideally by 10 weeks) with a structured schedule of appointments, blood pressure and urine checks at every visit, routine blood tests, ultrasound scans, and open discussion of mental health and warning signs.",
+        "recommended_actions": [
+            "Attend all scheduled midwife or obstetrician visits and keep your maternity notes handy.",
+            "Share any new physical symptoms, emotional changes, or family medical history early in pregnancy.",
+            "Ask your care team who to call 24/7 if you ever feel worried between visits."
+        ],
+        "precautions": [
+            "Do not skip routine blood pressure or urine checks even if you feel completely well, as some conditions have no early symptoms."
+        ],
+        "warning_signs": [
+            "Any vaginal bleeding, fluid leaking, severe headache, vision changes, fever, or a noticeable drop in your baby's movements."
+        ],
+        "when_to_seek_care": [
+            "Contact your midwife or maternity triage unit right away between appointments if anything feels unusual or concerning."
+        ],
+        "follow_up_questions": [
+            "How many weeks pregnant are you right now?",
+            "Have you had your first booking appointment and routine blood/ultrasound checks yet?"
+        ],
+        "evidence_level": "NICE Guideline NG201",
+        "source_org": "NICE",
+        "guideline_reference": "NICE Guideline NG201: Antenatal care",
+        "publication_date": "Published August 19, 2021",
+        "source_url": "https://www.nice.org.uk/guidance/ng201",
+        "verified": true
+    },
+    {
+        "id": "KB-015",
+        "topic": "Maternal Complications",
+        "subtopic": "Reduced Baby Movements (RCOG Green-top No. 57)",
+        "user_intent": "Symptom Triage",
+        "pregnancy_stage": "Second / Third Trimester (>24 weeks)",
+        "priority_level": "emergency",
+        "status_type": "emergency",
+        "clinical_triggers": [
+            "reduced fetal movements",
+            "baby moving less",
+            "baby stopped moving",
+            "rcog 57",
+            "fetal movement",
+            "kick counts"
+        ],
+        "summary": "If you notice your baby is moving less than usual or has stopped moving, do not wait — contact your maternity unit or midwife straight away so your baby's heartbeat and wellbeing can be checked.",
+        "possible_causes": [
+            "Sometimes a baby is simply resting, but reduced movements can also be an important early sign that the placenta (afterbirth) is not working as well as it should."
+        ],
+        "recommendation": "RCOG Green-top Guideline No. 57 advises that women who feel their baby's movements have slowed down, changed, or stopped should contact their maternity unit immediately for assessment rather than waiting until the next day.",
+        "recommended_actions": [
+            "Contact your maternity assessment unit or midwife immediately — day or night.",
+            "Arrange safe transport or have someone drive you to the maternity unit for prompt assessment."
+        ],
+        "expected_assessment": [
+            "Check of your baby's heartbeat using electronic fetal monitoring (CTG trace) and maternal vital signs.",
+            "Ultrasound scan for fetal growth and amniotic fluid volume if clinically indicated."
+        ],
+        "precautions": [
+            "Do NOT rely on a home Doppler (handheld heartbeat monitor), as hearing a heartbeat does not replace a full medical check.",
+            "Do NOT wait until the next morning or drink cold/sugary drinks to try to force movements instead of calling."
+        ],
+        "warning_signs": [
+            "Noticeably fewer movements than your baby's normal pattern, weaker movements, or no movements felt."
+        ],
+        "when_to_seek_care": [
+            "Immediately — call your maternity triage unit right away if your baby's movements have slowed down or stopped."
+        ],
+        "follow_up_questions": [],
+        "evidence_level": "RCOG Green-top Guideline No. 57",
+        "source_org": "RCOG",
+        "guideline_reference": "RCOG Green-top Guideline No. 57: Reduced Fetal Movements",
+        "publication_date": "First Edition 2011; Second Edition April 2026",
+        "source_url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/reduced-fetal-movements-green-top-guideline-no-57/",
+        "verified": true
+    },
+    {
+        "id": "KB-016",
+        "topic": "Postpartum & Recovery",
+        "subtopic": "Heavy Bleeding After Birth (RCOG Green-top No. 52)",
+        "user_intent": "Symptom Triage",
+        "pregnancy_stage": "Postpartum & Breastfeeding",
+        "priority_level": "emergency",
+        "status_type": "emergency",
+        "clinical_triggers": [
+            "heavy bleeding after birth",
+            "postpartum hemorrhage",
+            "postpartum haemorrhage",
+            "soaking pad",
+            "blood clots after delivery",
+            "rcog 52"
+        ],
+        "summary": "Very heavy vaginal bleeding after giving birth (such as soaking through a sanitary pad in under an hour or passing large clots) is a medical emergency that needs immediate hospital care.",
+        "possible_causes": [
+            "The womb (uterus) not tightening firmly enough after birth, small pieces of placenta remaining inside, or a tear in the birth canal."
+        ],
+        "recommendation": "RCOG Green-top Guideline No. 52 defines primary postpartum haemorrhage as 500 ml or more of blood loss within 24 hours of birth (and secondary PPH as abnormal heavy bleeding up to 12 weeks after birth), requiring urgent clinical assessment, fluid/blood support, and targeted treatment.",
+        "recommended_actions": [
+            "Call emergency services (999 / 911 / 112) or an ambulance immediately—do not drive yourself.",
+            "Tell the medical team right away that you recently gave birth (and the date of birth)."
+        ],
+        "expected_assessment": [
+            "Immediate maternal resuscitation and vital signs monitoring for circulatory shock.",
+            "Examination of uterine tone, blood loss estimation, blood tests (FBC, clotting, cross-match), IV fluids, and uterotonic or targeted treatment."
+        ],
+        "precautions": [
+            "Do NOT drive yourself if you feel dizzy, lightheaded, weak, or faint.",
+            "Lie down flat with your legs slightly raised while waiting for emergency help."
+        ],
+        "warning_signs": [
+            "Soaking a pad every 30–60 minutes, passing clots larger than a golf ball, dizziness, fainting, racing heartbeat, or feeling cold/clammy."
+        ],
+        "when_to_seek_care": [
+            "Immediately — seek emergency medical care right away for heavy postpartum bleeding or any signs of shock."
+        ],
+        "follow_up_questions": [],
+        "evidence_level": "RCOG Green-top Guideline No. 52",
+        "source_org": "RCOG",
+        "guideline_reference": "RCOG Green-top Guideline No. 52: Prevention and Management of Postpartum Haemorrhage",
+        "publication_date": "Published December 2016",
+        "source_url": "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/prevention-and-management-of-postpartum-haemorrhage-green-top-guideline-no-52/",
+        "verified": true
+    },
+    {
+        "id": "KB-017",
+        "topic": "Antenatal Care",
+        "subtopic": "NHS Pregnancy Care & Warning Signs Guidance",
+        "user_intent": "Routine Education",
+        "pregnancy_stage": "All Trimesters",
+        "priority_level": "normal",
+        "status_type": "routine",
+        "clinical_triggers": [
+            "nhs pregnancy",
+            "warning signs nhs",
+            "when to call midwife",
+            "maternity triage",
+            "trust instincts pregnancy"
+        ],
+        "summary": "NHS pregnancy guidance encourages you to trust your instincts: if anything feels wrong or you notice new pain, bleeding, fever, severe headaches, or fewer baby movements, always contact your midwife or maternity unit.",
+        "possible_causes": [
+            "Many pregnancy symptoms are harmless body changes, while others need a quick check by a midwife or doctor to rule out conditions like infection or pre-eclampsia."
+        ],
+        "recommendation": "NHS guidance advises keeping your maternity unit's 24/7 triage phone number saved, attending all routine antenatal checks, and calling promptly for any red-flag symptoms rather than waiting to see if they pass.",
+        "recommended_actions": [
+            "Save your midwife and 24-hour maternity triage phone numbers in your phone.",
+            "Write down when a symptom started and how strong it feels before calling so your care team can advise you quickly."
+        ],
+        "precautions": [
+            "Never feel embarrassed about calling your midwife or maternity unit — checking early is always the safest choice."
+        ],
+        "warning_signs": [
+            "Any vaginal bleeding, fluid leaking, severe or constant tummy pain, severe headache, blurred vision, high fever, or reduced baby movements."
+        ],
+        "when_to_seek_care": [
+            "Call emergency services immediately for heavy bleeding, severe constant pain, trouble breathing, or fainting.",
+            "Call your midwife or maternity triage unit the same day for any new worrying symptoms."
+        ],
+        "follow_up_questions": [
+            "How many weeks pregnant are you, and what specific symptom are you noticing?",
+            "How long has it been happening, and is it mild, moderate, or severe?"
+        ],
+        "evidence_level": "NHS Official Patient Guidance",
+        "source_org": "NHS",
+        "guideline_reference": "NHS Pregnancy Guide: Care, Checks & Warning Signs",
+        "publication_date": "NHS Live Clinical Guidance",
+        "source_url": "https://www.nhs.uk/pregnancy/",
         "verified": true
     }
 ]
